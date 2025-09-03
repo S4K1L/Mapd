@@ -1,3 +1,4 @@
+import 'package:wanderlink/services/initial_binding.dart';
 import 'package:wanderlink/themes/light_theme.dart';
 import 'package:wanderlink/utils/app_constants.dart';
 import 'package:wanderlink/utils/message.dart';
@@ -46,6 +47,7 @@ class MyApp extends StatelessWidget {
                 AppConstants.languages[0].countryCode,
               ),
               transitionDuration: const Duration(milliseconds: 500),
+              initialBinding: InitialBinding(),
               getPages: AppRoutes.pages,
               // initialRoute: AppRoutes.splash,
               home: Splash(),

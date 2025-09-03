@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/auth_controller.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_text_field.dart';
+import 'package:wanderlink/views/screens/auth/create_profile.dart';
 import 'package:wanderlink/views/screens/auth/login.dart';
 import 'package:wanderlink/views/screens/auth/otp_verification.dart';
+
+import '../../../utils/show_snackbar.dart';
 
 class Register extends StatefulWidget {
   const Register({super.key});
@@ -14,12 +18,23 @@ class Register extends StatefulWidget {
 }
 
 class _RegisterState extends State<Register> {
+  final AuthController controller = Get.put(AuthController());
   final emailCtrl = TextEditingController();
   final passCtrl = TextEditingController();
   final conPassCtrl = TextEditingController();
 
   void onClick() async {
-    Get.to(() => OtpVerification(isResettingPass: false));
+    String email = emailCtrl.text.trim();
+    String password = passCtrl.text.trim();
+    String confirmPassword = conPassCtrl.text.trim();
+    if(email.isEmpty || password.isEmpty || confirmPassword.isEmpty){
+      customSnackBar("Validation failed.","Field cannot be empty.");
+    }
+   if(passCtrl.text == conPassCtrl.text){
+     controller.signup(email, password, confirmPassword);
+   }else{
+     customSnackBar("Validation failed.","Password and confirm password do not match.");
+   }
   }
 
   @override
@@ -85,7 +100,7 @@ class _RegisterState extends State<Register> {
                     CustomTextField(
                       leading: "assets/icons/password.svg",
                       hintText: "Retype Password . . .",
-                      controller: passCtrl,
+                      controller: conPassCtrl,
                       isPassword: true,
                       darkerShadow: false,
                     ),

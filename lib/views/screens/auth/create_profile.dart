@@ -3,6 +3,7 @@ import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inner_shadow/flutter_inner_shadow.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/user_controller.dart';
 import 'package:wanderlink/utils/app_constants.dart';
 import 'package:wanderlink/utils/app_icons.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
@@ -21,13 +22,19 @@ import 'package:wanderlink/views/screens/onboarding/onboarding1.dart';
 
 class CreateProfile extends StatefulWidget {
   final bool editProfile;
-  const CreateProfile({super.key, this.editProfile = false});
+  final String? email;
+  const CreateProfile({super.key, this.editProfile = false, this.email});
 
   @override
   State<CreateProfile> createState() => _CreateProfileState();
 }
 
 class _CreateProfileState extends State<CreateProfile> {
+  final UserController controller = Get.put(UserController());
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController usernameController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
+
   Widget? overlay;
   File? _image;
   bool publicProfile = false;
@@ -105,7 +112,7 @@ class _CreateProfileState extends State<CreateProfile> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            "wasiul0491@gmail.com",
+                            widget.email ?? "Loading..",
                             style: TextStyle(
                               fontFamily: "roboto",
                               fontSize: 10,
@@ -152,6 +159,7 @@ class _CreateProfileState extends State<CreateProfile> {
                       ),
                       Expanded(
                         child: TextField(
+                          controller: nameController,
                           textDirection: TextDirection.rtl,
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
@@ -183,7 +191,7 @@ class _CreateProfileState extends State<CreateProfile> {
                         ),
                         Spacer(),
                         Text(
-                          "wasiul0491@gmail.com",
+                          widget.email ?? "Loading..",
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
                             fontSize: 13,
@@ -261,6 +269,7 @@ class _CreateProfileState extends State<CreateProfile> {
                         ),
                         Expanded(
                           child: TextField(
+                            controller: nameController,
                             textDirection: TextDirection.rtl,
                             style: TextStyle(
                               fontWeight: FontWeight.w500,
@@ -541,7 +550,22 @@ class _CreateProfileState extends State<CreateProfile> {
                       onSubmit: (p0) {
                         setState(() {
                           userName = p0;
-                          Get.to(() => Onboarding1());
+                          controller.updateInfo(
+                            {
+                              "email": widget.email,
+                              "full_name": nameController.text,
+                              "username": userName,
+                              "profile_pic": _image,
+                              "phone": phoneController.text,
+                              "dob": birthDate,
+                              "country": countryFrom,
+                              "lives_in": livesIn,
+                              "public_profile": publicProfile,
+                              "connect_contacts": connectContacts,
+
+                            },
+                          );
+                          // Get.to(() => Onboarding1());
                         });
                       },
                     );

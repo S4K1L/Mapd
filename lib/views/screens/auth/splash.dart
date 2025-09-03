@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/screens/auth/login.dart';
+import 'package:wanderlink/views/screens/home/home.dart';
+
+import '../../../controllers/auth_controller.dart';
 
 class Splash extends StatefulWidget {
   const Splash({super.key});
@@ -24,19 +27,32 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
     _animation = Tween<double>(begin: 0, end: 1).animate(_controller)
       ..addListener(() {
         setState(() {});
-        if (_animation.isCompleted) {
-          Get.to(() => Login(), transition: Transition.fadeIn);
+      })
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed) {
+          verifyToken();
         }
       });
 
     _controller.forward();
   }
 
+
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
+
+  void verifyToken() async {
+    bool isVerified = await Get.find<AuthController>().previouslyLoggedIn();
+    if (isVerified) {
+      Get.offAll(() => Home());
+    } else {
+      Get.offAll(() => Login());
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
