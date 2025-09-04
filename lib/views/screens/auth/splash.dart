@@ -17,6 +17,7 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
   final duration = Duration(seconds: 2);
+  final AuthController controller = Get.put(AuthController());
 
   @override
   void initState() {
@@ -45,7 +46,7 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
   }
 
   void verifyToken() async {
-    bool isVerified = await Get.find<AuthController>().previouslyLoggedIn();
+    bool isVerified = await controller.previouslyLoggedIn();
     if (isVerified) {
       Get.offAll(() => Home());
     } else {

@@ -109,6 +109,56 @@ class ApiService {
     }
   }
 
+  // Put (Update)
+  Future<http.Response> put(
+      String endpoint,
+      Map<String, dynamic> data, {
+        bool authReq = false,
+      }) async {
+    try {
+      final headers = await _getHeaders(authReq);
+      final uri = Uri.parse('$baseUrl$endpoint');
+
+      http.Response response;
+
+      bool hasFile = data.values.any((value) => value is File);
+
+      if (hasFile) {
+        var request = http.MultipartRequest('PUT', uri);
+        request.headers.addAll(headers);
+
+        for (final entry in data.entries) {
+          final key = entry.key;
+          final value = entry.value;
+          if (value is File) {
+            request.files.add(
+              await http.MultipartFile.fromPath(key, value.path),
+            );
+          } else {
+            request.fields[key] = value.toString();
+          }
+        }
+
+        var streamedResponse = await request.send();
+        response = await http.Response.fromStream(streamedResponse);
+      } else {
+        response = await http.put(
+          uri,
+          headers: headers,
+          body: jsonEncode(data),
+        );
+      }
+
+      if (showAPICalls) _logResponse(response, 'PUT', uri);
+      _checkTokenExpiry(authReq, response);
+
+      return response;
+    } catch (e) {
+      debugPrint('❗ PUT Error: $e');
+      throw Exception('Something went wrong. Please try again.');
+    }
+  }
+
   // Patch (Update)
   Future<http.Response> patch(
     String endpoint,

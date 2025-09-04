@@ -3,15 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/controllers/user_controller.dart';
 
+import '../models/user.dart';
 import '../services/api_service.dart';
 import '../services/shared_prefs_service.dart';
+import '../utils/handle_error_response.dart';
 import '../utils/show_snackbar.dart';
-import '../views/screens/auth/create_profile.dart';
 import '../views/screens/auth/login.dart';
 
 class AuthController extends GetxController {
   RxBool isLoggedIn = RxBool(false);
   final api = ApiService();
+  final user = Rxn<User>();
+  final UserController controller = Get.put(UserController());
+
   // Controller for email input
   final emailController = TextEditingController();
 
@@ -20,6 +24,8 @@ class AuthController extends GetxController {
 
   // Simple email regex pattern for validation
   final RegExp emailRegex = RegExp(r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$");
+
+  final RxBool isLoading = false.obs;
 
   // Validate email, returns true if valid
   bool validateEmail() {
@@ -42,33 +48,41 @@ class AuthController extends GetxController {
     String password, {
     bool rememberMe = true,
   }) async {
+    isLoading.value = true;
     try {
-      final response = await api.post("/api-auth/login/", {
+      final response = await api.post("api/v1/accounts/login/", {
         "email": email.trim(),
         "password": password.trim(),
       });
       var body = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
-        Get.find<UserController>().setInfo(body['data']);
+        user.value = User.fromJson(body['data']);
+        controller.setInfo(body['data']);
         if (rememberMe) {
           setToken(body['access_token']);
         }
+        isLoading.value = false;
 
         return "success";
       } else {
-        if (body['error'] == "Please verify your email address.") {
-          return "verify";
-        }
-
+        isLoading.value = false;
+        handleErrorResponse(response.body);
         return body['message'] ?? "Connection Error";
       }
     } catch (e) {
+      isLoading.value = false;
       return "Unexpected error: ${e.toString()}";
     }
   }
 
-  Future<String> signup( String email, String password,String confirmPassword) async {
+  Future<String> signup(
+    String email,
+    String password,
+    String confirmPassword,
+  ) async {
+    isLoading.value = true;
+
     try {
       final response = await api.post("api/v1/accounts/signup/", {
         "email": email.trim(),
@@ -79,38 +93,48 @@ class AuthController extends GetxController {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         setToken(body['access_token']);
-        Get.to(() => CreateProfile(email: email));
+        isLoading.value = false;
         return "success";
       } else {
+        isLoading.value = false;
+        handleErrorResponse(response.body);
         return jsonDecode(response.body)['message'] ?? "Connection Error";
       }
     } catch (e) {
+      isLoading.value = false;
       return "Unexpected error: ${e.toString()}";
     }
   }
 
   Future<String> sendOtp(String email) async {
+    isLoading.value = true;
+
     try {
-      final response = await api.post("/api-auth/resend_code/", {
+      final response = await api.post("api/v1/accounts/forget-password/", {
         "email": email.trim(),
       });
 
       if (response.statusCode == 200) {
+        isLoading.value = false;
+
         return "success";
       } else {
+        isLoading.value = false;
+        handleErrorResponse(response.body);
         return jsonDecode(response.body)['message'] ?? "Connection Error";
       }
     } catch (e) {
+      isLoading.value = false;
+
       return "Unexpected error: ${e.toString()}";
     }
   }
 
-  Future<String> verifyEmail(String email, String code) async {
+  Future<String> verifyEmail(String code) async {
     try {
-      final response = await api.post("/api-auth/verify_email/", {
-        "email": email.trim(),
+      final response = await api.post("api/v1/accounts/verify/pass/otp/", {
         "otp": code.trim(),
-      });
+      }, authReq: true);
       var body = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
@@ -119,6 +143,7 @@ class AuthController extends GetxController {
 
         return "success";
       } else {
+        handleErrorResponse(response.body);
         return body['message'] ?? "Connection Error";
       }
     } catch (e) {
@@ -128,7 +153,7 @@ class AuthController extends GetxController {
 
   Future<String> resetPassword(String pass, String conPass) async {
     try {
-      final response = await api.post("/api-auth/forgot_password/", {
+      final response = await api.post("api/v1/accounts/reset-password/", {
         "new_password": pass.trim(),
         "confirm_password": conPass.trim(),
       }, authReq: true);
@@ -137,6 +162,7 @@ class AuthController extends GetxController {
       if (response.statusCode == 200) {
         return "success";
       } else {
+        handleErrorResponse(response.body);
         return body['message'] ?? "Connection Error";
       }
     } catch (e) {
@@ -148,13 +174,14 @@ class AuthController extends GetxController {
     String? token = await SharedPrefsService.get('token');
     if (token != null) {
       debugPrint('🔍 Token found. Fetching user info...');
-      final message = await Get.find<UserController>().getInfo();
+      final message = await controller.getInfo();
       if (message == "success") {
         debugPrint("🟡 Token: $token");
         isLoggedIn.value = true;
         return true;
       }
     }
+    debugPrint("🟡 Token: $token");
     isLoggedIn.value = false;
     return false;
   }
@@ -162,7 +189,7 @@ class AuthController extends GetxController {
   Future<void> logout() async {
     await SharedPrefsService.clear();
     Get.offAll(() => Login());
-    customSnackBar("Successfully","You have been logged out");
+    customSnackBar("Successfully", "You have been logged out");
     isLoggedIn.value = false;
   }
 

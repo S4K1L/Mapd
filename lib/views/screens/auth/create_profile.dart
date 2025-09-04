@@ -18,7 +18,7 @@ import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:wanderlink/views/screens/modal_sheets/country_picker.dart';
 import 'package:wanderlink/views/screens/modal_sheets/create_username.dart';
 import 'package:wanderlink/views/screens/modal_sheets/custom_date_picker.dart';
-import 'package:wanderlink/views/screens/onboarding/onboarding1.dart';
+
 
 class CreateProfile extends StatefulWidget {
   final bool editProfile;
@@ -43,6 +43,34 @@ class _CreateProfileState extends State<CreateProfile> {
   String? livesIn;
   DateTime? birthDate;
   String? userName;
+  String? lockEmail;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    if(widget.editProfile == true){
+      isEditProfile();
+    }
+  }
+
+  void isEditProfile(){
+    nameController.value = TextEditingValue(text: controller.userInfo.value!.fullName);
+    usernameController.value = TextEditingValue(text: controller.userInfo.value!.username);
+    phoneController.value = TextEditingValue(text: controller.userInfo.value!.phone);
+    if(controller.userInfo.value!.profilePic.isNotEmpty){
+      _image = File(controller.userInfo.value!.profilePic);
+    }
+    countryFrom = controller.userInfo.value!.country;
+    livesIn = controller.userInfo.value!.livesIn;
+    publicProfile = controller.userInfo.value!.publicProfile;
+    lockEmail = controller.userInfo.value!.email;
+    if (controller.userInfo.value!.dob.isNotEmpty) {
+      birthDate = DateTime.tryParse(controller.userInfo.value!.dob);
+    } else {
+      birthDate = null;
+    }
+  }
 
   void clearOverlay() {
     setState(() {
@@ -64,10 +92,15 @@ class _CreateProfileState extends State<CreateProfile> {
             children: [
               const SizedBox(width: 28),
               ProfilePicture(
-                image: "https://thispersondoesnotexist.com",
+                image: controller.getImageUrl() ?? "https://thispersondoesnotexist.com",
                 imageFile: _image,
                 size: 70,
                 isEditable: true,
+                imagePickerCallback: (File image) {
+                  setState(() {
+                    _image = image;
+                  });
+                },
               ),
               Spacer(),
               InnerShadow(
@@ -112,6 +145,7 @@ class _CreateProfileState extends State<CreateProfile> {
                           ),
                           const SizedBox(height: 2),
                           Text(
+                            widget.editProfile ? lockEmail ?? "Loading.." :
                             widget.email ?? "Loading..",
                             style: TextStyle(
                               fontFamily: "roboto",
@@ -191,6 +225,7 @@ class _CreateProfileState extends State<CreateProfile> {
                         ),
                         Spacer(),
                         Text(
+                          widget.editProfile ? lockEmail ?? "Loading.." :
                           widget.email ?? "Loading..",
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
@@ -269,7 +304,7 @@ class _CreateProfileState extends State<CreateProfile> {
                         ),
                         Expanded(
                           child: TextField(
-                            controller: nameController,
+                            controller: phoneController,
                             textDirection: TextDirection.rtl,
                             style: TextStyle(
                               fontWeight: FontWeight.w500,
@@ -543,34 +578,47 @@ class _CreateProfileState extends State<CreateProfile> {
             padding: const EdgeInsets.symmetric(horizontal: 60),
             child: CustomButton(
               text: "Save",
-              onTap: () {
+              onTap: ()async{
                 if (!widget.editProfile && userName == null) {
                   setState(() {
                     overlay = CreateUsername(
-                      onSubmit: (p0) {
+                      onSubmit: (p0) async {
                         setState(() {
                           userName = p0;
-                          controller.updateInfo(
-                            {
-                              "email": widget.email,
-                              "full_name": nameController.text,
-                              "username": userName,
-                              "profile_pic": _image,
-                              "phone": phoneController.text,
-                              "dob": birthDate,
-                              "country": countryFrom,
-                              "lives_in": livesIn,
-                              "public_profile": publicProfile,
-                              "connect_contacts": connectContacts,
-
-                            },
-                          );
-                          // Get.to(() => Onboarding1());
                         });
                       },
+                      email: widget.email!,
+                      name: nameController.text,
+                      image: _image!,
+                      phone: phoneController.text,
+                      livesIn: livesIn!,
+                      birthDate: birthDate,
+                      countryFrom: countryFrom!,
+                      publicProfile: publicProfile,
+                      connectContacts: connectContacts,
+
                     );
                   });
                 } else {
+                  final message = await Get.find<UserController>().updateInfo(
+                    {
+                      "email": widget.email,
+                      "full_name": nameController.text,
+                      "username": controller.userInfo.value!.username,
+                      "profile_pic": _image,
+                      "phone": phoneController.text,
+                      "dob": birthDate != null
+                          ? "${birthDate!.year.toString().padLeft(4, '0')}-"
+                          "${birthDate!.month.toString().padLeft(2, '0')}-"
+                          "${birthDate!.day.toString().padLeft(2, '0')}"
+                          : null,
+                      "country": countryFrom,
+                      "lives_in": livesIn,
+                      "public_profile": publicProfile,
+                      "connect_contacts": controller.userInfo.value!.connectContacts,
+                    },
+                  );
+
                   Get.back();
                 }
               },

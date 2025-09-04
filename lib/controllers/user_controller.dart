@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:get/get.dart';
+import 'package:wanderlink/utils/handle_error_response.dart';
 import '../models/user.dart';
 import '../services/api_service.dart';
 
@@ -16,16 +17,43 @@ class UserController extends GetxController {
   Future<String> getInfo() async {
     isLoading.value = true;
     try {
-      final response = await api.get("/api-auth/user_profile/", authReq: true);
+      final response = await api.get(
+        "api/v1/accounts/update-profile/",
+        authReq: true,
+      );
       var body = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
-        setInfo(body);
-
+        final userData = body['data']['user'];
+        userInfo.value = User.fromJson(userData);
         isLoading.value = false;
         return "success";
       } else {
         isLoading.value = false;
+        return body['message'] ?? "Connection Error";
+      }
+    } catch (e) {
+      isLoading.value = false;
+      return "Unexpected error: ${e.toString()}";
+    }
+  }
+
+  Future<String> getAllData(String endPoint) async {
+    isLoading.value = true;
+    try {
+      final response = await api.get(
+        "api/v1/privacy_policy/$endPoint",
+        authReq: true,
+      );
+      var body = jsonDecode(response.body);
+
+      if (response.statusCode == 200) {
+        final description = body['data']['description'];
+        isLoading.value = false;
+        return description;
+      } else {
+        isLoading.value = false;
+        handleErrorResponse(response.body);
         return body['message'] ?? "Connection Error";
       }
     } catch (e) {
@@ -43,7 +71,7 @@ class UserController extends GetxController {
   Future<String> updateInfo(Map<String, dynamic> data) async {
     isLoading.value = true;
     try {
-      final response = await api.patch(
+      final response = await api.put(
         "api/v1/accounts/update-profile/",
         data,
         authReq: true,
@@ -55,6 +83,30 @@ class UserController extends GetxController {
         return "success";
       } else {
         isLoading.value = false;
+        handleErrorResponse(response.body);
+        return jsonDecode(response.body)['message'] ?? "Connection Error";
+      }
+    } catch (e) {
+      isLoading.value = false;
+      return "Unexpected error: ${e.toString()}";
+    }
+  }
+
+  Future<String> sendForm(Map<String, dynamic> data) async {
+    isLoading.value = true;
+    try {
+      final response = await api.post(
+        "api/v1/privacy_policy/contact-form/",
+        data,
+        authReq: true,
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        isLoading.value = false;
+        return "success";
+      } else {
+        isLoading.value = false;
+        handleErrorResponse(response.body);
         return jsonDecode(response.body)['message'] ?? "Connection Error";
       }
     } catch (e) {
@@ -70,8 +122,7 @@ class UserController extends GetxController {
   ) async {
     isLoading.value = true;
     try {
-      final response = await api.post("/api-auth/change_password/", {
-        "old_password": oldPass,
+      final response = await api.post("api/v1/accounts/reset-password/", {
         "new_password": newPass,
         "confirm_password": conPass,
       }, authReq: true);
@@ -89,13 +140,20 @@ class UserController extends GetxController {
     }
   }
 
-  // String? getImageUrl() {
-  //   if (userInfo.value == null || userInfo.value!.profilePic == null) {
-  //     return null;
-  //   }
+  String? getImageUrl() {
+    if (userInfo.value == null || userInfo.value!.profilePic.isEmpty) {
+      return null;
+    }
 
-  //   String baseUrl = api.baseUrl;
+    final baseUrl = api.baseUrl.endsWith("/")
+        ? api.baseUrl.substring(0, api.baseUrl.length - 1)
+        : api.baseUrl;
 
-  //   return baseUrl + userInfo.value!.profilePic!;
-  // }
+    final path = userInfo.value!.profilePic.startsWith("/")
+        ? userInfo.value!.profilePic
+        : "/${userInfo.value!.profilePic}";
+
+    return "$baseUrl$path";
+  }
+
 }

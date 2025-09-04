@@ -1,8 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:wanderlink/controllers/user_controller.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 
-class AboutUs extends StatelessWidget {
+class AboutUs extends StatefulWidget {
   const AboutUs({super.key});
+
+  @override
+  State<AboutUs> createState() => _AboutUsState();
+}
+
+class _AboutUsState extends State<AboutUs> {
+  final UserController controller = Get.put(UserController());
+
+  String des = "";
+  String story = "";
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAboutUs();
+  }
+
+  Future<void> _loadAboutUs() async {
+    final result = await controller.getAllData("about-us/");
+    final data = await controller.getAllData("our-story/");
+    setState(() {
+      des = result;
+      story = data;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -13,6 +41,7 @@ class AboutUs extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Container(
+            width: double.infinity,
             padding: EdgeInsets.symmetric(horizontal: 32, vertical: 24),
             decoration: BoxDecoration(
               color: Colors.white,
@@ -39,7 +68,7 @@ class AboutUs extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  "Tap to change phone number Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et. Tap to change phone number Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et. Tap to change phone number Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor ",
+                  des.isNotEmpty ? des : "Loading...",
                   style: TextStyle(fontSize: 13, color: Color(0xff929292)),
                 ),
               ],
@@ -76,7 +105,7 @@ class AboutUs extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  "Tap to change phone number Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et. Tap to change phone number Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut. ",
+                    story.isNotEmpty ? story : "Loading...",
                   style: TextStyle(fontSize: 13, color: Color(0xff929292)),
                 ),
               ],

@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pinput/pinput.dart';
+import 'package:wanderlink/controllers/auth_controller.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/screens/auth/create_profile.dart';
 import 'package:wanderlink/views/screens/auth/reset_password.dart';
 
+import '../../../utils/show_snackbar.dart';
+
 class OtpVerification extends StatefulWidget {
   final bool isResettingPass;
-  const OtpVerification({super.key, required this.isResettingPass});
+  final String email;
+  const OtpVerification({super.key, required this.isResettingPass, required this.email});
 
   @override
   State<OtpVerification> createState() => _OtpVerificationState();
@@ -16,10 +20,16 @@ class OtpVerification extends StatefulWidget {
 
 class _OtpVerificationState extends State<OtpVerification> {
   final FocusNode _focusNode = FocusNode();
+  final AuthController controller = Get.put(AuthController());
+  final TextEditingController otpController = TextEditingController();
 
   void onClick() async {
     if (widget.isResettingPass) {
-      Get.to(() => ResetPassword());
+      final message = await controller.verifyEmail(otpController.text);
+      if(message == "success"){
+        customSnackBar("Success", "OTP verified successfully");
+        Get.to(() => ResetPassword());
+      }
     }else{
       Get.to(() => CreateProfile());
     }
@@ -38,12 +48,13 @@ class _OtpVerificationState extends State<OtpVerification> {
         const SizedBox(height: 21),
         Text("Please enter code we just send to", textAlign: TextAlign.center),
         Text(
-          "dereksmith@gmail.com",
+          widget.email,
           textAlign: TextAlign.center,
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 21),
         Pinput(
+          controller: otpController,
           length: 4,
           focusNode: _focusNode,
           preFilledWidget: Text(
@@ -65,15 +76,23 @@ class _OtpVerificationState extends State<OtpVerification> {
         ),
         const SizedBox(height: 21),
         Text("Didn’t receive OTP?"),
-        Text(
-          "Resend OTP",
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: Color(0xffFF5069),
-            decorationColor: Color(0xffFF5069),
-            decoration: TextDecoration.underline,
-            decorationThickness: 2,
-            decorationStyle: TextDecorationStyle.solid,
+        GestureDetector(
+          onTap: () async {
+            final message = await controller.sendOtp(widget.email);
+            if(message == "success"){
+              customSnackBar("Success", "OTP sent successfully");
+            }
+          },
+          child: Text(
+            "Resend OTP",
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: Color(0xffFF5069),
+              decorationColor: Color(0xffFF5069),
+              decoration: TextDecoration.underline,
+              decorationThickness: 2,
+              decorationStyle: TextDecorationStyle.solid,
+            ),
           ),
         ),
         const SizedBox(height: 35),

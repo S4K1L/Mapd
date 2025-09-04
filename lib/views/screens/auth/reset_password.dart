@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:wanderlink/controllers/auth_controller.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/custom_text_field.dart';
+import 'package:wanderlink/views/screens/auth/login.dart';
+
+import '../../../utils/show_snackbar.dart';
 
 class ResetPassword extends StatefulWidget {
   const ResetPassword({super.key});
@@ -11,6 +16,7 @@ class ResetPassword extends StatefulWidget {
 }
 
 class _ResetPasswordState extends State<ResetPassword> {
+  final AuthController controller = Get.put(AuthController());
   final passCtrl = TextEditingController();
   final conPassCtrl = TextEditingController();
 
@@ -45,7 +51,27 @@ class _ResetPasswordState extends State<ResetPassword> {
         const SizedBox(height: 96),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 40),
-          child: CustomButton(text: "Save"),
+          child: CustomButton(
+            text: "Save",
+            onTap: () async {
+              if(passCtrl.text.isEmpty || conPassCtrl.text.isEmpty){
+                customSnackBar("Error", "Passwords cannot be empty");
+                return;
+              }
+              if (passCtrl.text != conPassCtrl.text) {
+                customSnackBar("Error", "Passwords do not match");
+                return;
+              }
+              final message = await controller.resetPassword(
+                passCtrl.text,
+                conPassCtrl.text,
+              );
+              if (message == "success") {
+                customSnackBar("Success", "Password changed successfully");
+                Get.offAll(() => Login());
+              }
+            },
+          ),
         ),
       ],
     );

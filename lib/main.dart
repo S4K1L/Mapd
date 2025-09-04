@@ -47,7 +47,6 @@ class MyApp extends StatelessWidget {
                 AppConstants.languages[0].countryCode,
               ),
               transitionDuration: const Duration(milliseconds: 500),
-              initialBinding: InitialBinding(),
               getPages: AppRoutes.pages,
               // initialRoute: AppRoutes.splash,
               home: Splash(),

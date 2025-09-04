@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get/route_manager.dart';
+import 'package:wanderlink/controllers/auth_controller.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/screens/auth/create_profile.dart';
@@ -10,7 +12,8 @@ import 'package:wanderlink/views/screens/settings/my_countries.dart';
 import 'package:wanderlink/views/screens/settings/preferences.dart';
 
 class Settings extends StatelessWidget {
-  const Settings({super.key});
+  Settings({super.key});
+  final AuthController controller = Get.put(AuthController());
 
   @override
   Widget build(BuildContext context) {
@@ -41,22 +44,42 @@ class Settings extends StatelessWidget {
                   options(
                     "pen",
                     "Profile Settings",
-                    CreateProfile(editProfile: true),
+                        () {
+                      Get.to(() => CreateProfile(editProfile: true));
+                    },
                   ),
-                  options("world", "My Countries", MyCountries()),
+                  options("world", "My Countries", () {
+                    Get.to(() => MyCountries());
+                  },),
                   options(
                     "social",
                     "Friends and Followers",
-                    FriendsAndFollowers(),
+                        () {
+                      Get.to(() => FriendsAndFollowers());
+                    },
                   ),
-                  options("bell", "Preferences", Preferences()),
-                  options("about", "About Us", AboutUs()),
+                  options("bell", "Preferences",() {
+                    Get.to(() => Preferences());
+                  },),
+                  options("about", "About Us",() {
+                    Get.to(() => AboutUs());
+                  },),
                   options(
                     "help",
                     "Help Centre",
-                    HelpCenter(),
+                        () {
+                      Get.to(() => HelpCenter());
+                    },
+                  ),
+                  options(
+                    "lock",
+                    "Logout",
+                    (){
+                      controller.logout();
+                    },
                     hasBorder: false,
                   ),
+
                 ],
               ),
             ),
@@ -69,14 +92,13 @@ class Settings extends StatelessWidget {
   GestureDetector options(
     String iconName,
     String title,
-    Widget page, {
+    VoidCallback onPress,
+      {
     bool hasBorder = true,
   }) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTap: () {
-        Get.to(() => page);
-      },
+      onTap: onPress,
       child: Container(
         height: 76,
         decoration: BoxDecoration(

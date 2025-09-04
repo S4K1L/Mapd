@@ -6,8 +6,6 @@ import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_text_field.dart';
 import 'package:wanderlink/views/screens/auth/create_profile.dart';
 import 'package:wanderlink/views/screens/auth/login.dart';
-import 'package:wanderlink/views/screens/auth/otp_verification.dart';
-
 import '../../../utils/show_snackbar.dart';
 
 class Register extends StatefulWidget {
@@ -27,14 +25,22 @@ class _RegisterState extends State<Register> {
     String email = emailCtrl.text.trim();
     String password = passCtrl.text.trim();
     String confirmPassword = conPassCtrl.text.trim();
-    if(email.isEmpty || password.isEmpty || confirmPassword.isEmpty){
-      customSnackBar("Validation failed.","Field cannot be empty.");
+    if (email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
+      customSnackBar("Validation failed.", "Field cannot be empty.");
     }
-   if(passCtrl.text == conPassCtrl.text){
-     controller.signup(email, password, confirmPassword);
-   }else{
-     customSnackBar("Validation failed.","Password and confirm password do not match.");
-   }
+    if (passCtrl.text == conPassCtrl.text) {
+      final message = await controller.signup(email, password, confirmPassword);
+      if (message == "success") {
+        Get.to(() => CreateProfile(email: email));
+      } else {
+        customSnackBar("Validation failed.", message);
+      }
+    } else {
+      customSnackBar(
+        "Validation failed.",
+        "Password and confirm password do not match.",
+      );
+    }
   }
 
   @override

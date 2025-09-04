@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/auth_controller.dart';
+import 'package:wanderlink/utils/show_snackbar.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/custom_text_field.dart';
@@ -13,10 +15,20 @@ class ForgotPassword extends StatefulWidget {
 }
 
 class _ForgotPasswordState extends State<ForgotPassword> {
+  final AuthController controller = Get.put(AuthController());
   final emailCtrl = TextEditingController();
 
   void onClick() async {
-    Get.to(() => OtpVerification(isResettingPass: true));
+    if (emailCtrl.text.isEmpty) {
+      customSnackBar("Error", "Please enter your email address");
+      return;
+    }else{
+      final message = await controller.sendOtp(emailCtrl.text);
+      if(message == "success"){
+        customSnackBar("Success", "OTP sent successfully");
+        Get.to(() => OtpVerification(isResettingPass: true,email: emailCtrl.text,));
+      }
+    }
   }
 
   @override
@@ -38,7 +50,9 @@ class _ForgotPasswordState extends State<ForgotPassword> {
         const SizedBox(height: 38),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: CustomTextField(hintText: "Email Address"),
+          child: CustomTextField(
+              controller: emailCtrl,
+              hintText: "Email Address"),
         ),
         const SizedBox(height: 84),
         Padding(

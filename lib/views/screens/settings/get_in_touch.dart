@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/user_controller.dart';
+import 'package:wanderlink/utils/show_snackbar.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/screens/settings/get_in_touch_confirmation.dart';
@@ -12,8 +14,9 @@ class GetInTouch extends StatefulWidget {
 }
 
 class _GetInTouchState extends State<GetInTouch> {
-  final titleCtrl = TextEditingController();
-  final detailsCtrl = TextEditingController();
+  final UserController controller = Get.put(UserController());
+  final subjectCtrl = TextEditingController();
+  final messageCtrl = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -48,12 +51,12 @@ class _GetInTouchState extends State<GetInTouch> {
           ),
           child: Center(
             child: TextField(
-              controller: titleCtrl,
-              decoration: InputDecoration( 
+              controller: subjectCtrl,
+              decoration: InputDecoration(
                 border: InputBorder.none,
                 hintText: "Type the subject line . . .",
                 hintStyle: TextStyle(fontSize: 14, color: Color(0xffACACAC)),
-                isDense: true
+                isDense: true,
               ),
             ),
           ),
@@ -73,12 +76,14 @@ class _GetInTouchState extends State<GetInTouch> {
             ],
           ),
           child: TextField(
-            controller: detailsCtrl,
+            controller: messageCtrl,
             maxLines: 15,
-            decoration: InputDecoration(border: InputBorder.none,
-                hintText: "What’s up? . . .",
-                hintStyle: TextStyle(fontSize: 14, color: Color(0xffACACAC)),
-                isDense: true),
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              hintText: "What’s up? . . .",
+              hintStyle: TextStyle(fontSize: 14, color: Color(0xffACACAC)),
+              isDense: true,
+            ),
           ),
         ),
         const SizedBox(height: 24),
@@ -86,6 +91,18 @@ class _GetInTouchState extends State<GetInTouch> {
           padding: const EdgeInsets.symmetric(horizontal: 60),
           child: CustomButton(
             onTap: () {
+              final email = controller.userInfo.value?.email;
+              if (subjectCtrl.text.isEmpty || messageCtrl.text.isEmpty) {
+                customSnackBar("Error", "All fields are required");
+                return;
+              }
+              controller.sendForm({
+                "email": email,
+                "subject": subjectCtrl.text,
+                "message": messageCtrl.text,
+              });
+              subjectCtrl.clear();
+              messageCtrl.clear();
               Get.to(() => GetInTouchConfirmation());
             },
             text: "Send form",

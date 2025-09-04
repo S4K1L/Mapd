@@ -10,6 +10,11 @@ class User {
   final String livesIn;
   final bool publicProfile;
   final bool connectContacts;
+  final bool isVerified;
+  final bool isSuperuser;
+  final bool isStaff;
+  final int followersCount;
+  final int followingCount;
   final DateTime dateJoined;
   final DateTime updatedAt;
 
@@ -25,6 +30,11 @@ class User {
     required this.livesIn,
     required this.publicProfile,
     required this.connectContacts,
+    required this.isVerified,
+    required this.isSuperuser,
+    required this.isStaff,
+    required this.followersCount,
+    required this.followingCount,
     required this.dateJoined,
     required this.updatedAt,
   });
@@ -42,6 +52,11 @@ class User {
       livesIn: json['lives_in'] ?? '',
       publicProfile: json['public_profile'] ?? false,
       connectContacts: json['connect_contacts'] ?? false,
+      isVerified: json['is_verified'] ?? false,
+      isSuperuser: json['is_superuser'] ?? false,
+      isStaff: json['is_staff'] ?? false,
+      followersCount: json['followers_count'] ?? 0,
+      followingCount: json['following_count'] ?? 0,
       dateJoined: DateTime.tryParse(json['date_joined'] ?? '') ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json['updated_at'] ?? '') ?? DateTime.now(),
     );
@@ -60,6 +75,11 @@ class User {
       "lives_in": livesIn,
       "public_profile": publicProfile,
       "connect_contacts": connectContacts,
+      "is_verified": isVerified,
+      "is_superuser": isSuperuser,
+      "is_staff": isStaff,
+      "followers_count": followersCount,
+      "following_count": followingCount,
       "date_joined": dateJoined.toIso8601String(),
       "updated_at": updatedAt.toIso8601String(),
     };

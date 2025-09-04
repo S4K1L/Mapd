@@ -5,6 +5,8 @@ import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/screens/settings/get_in_touch.dart';
 
+import '../../../controllers/user_controller.dart';
+
 class HelpCenter extends StatefulWidget {
   const HelpCenter({super.key});
 
@@ -19,8 +21,30 @@ class _HelpCenterState extends State<HelpCenter> {
     "Account Management",
     "Payment Queries",
   ];
-  String placeHolder =
-      "Tap to change phone number Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et. Tap to change phone number Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et. Tap to change phone number Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor ";
+
+  final UserController controller = Get.put(UserController());
+
+  String data = "";
+  String account = "";
+  String payment = "";
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final result = await controller.getAllData("data-management/");
+    final result2 = await controller.getAllData("account-management/");
+    final result3 = await controller.getAllData("payment-queries/");
+    setState(() {
+      data = result;
+      account = result2;
+      payment = result3;
+    });
+  }
+  String loading = "Loading...";
 
   @override
   Widget build(BuildContext context) {
@@ -41,11 +65,11 @@ class _HelpCenterState extends State<HelpCenter> {
           ),
         ),
         const SizedBox(height: 30),
-        dropDownInfoBox(titles[0], placeHolder, 0),
+        dropDownInfoBox(titles[0], data.isEmpty ? loading : data, 0),
         const SizedBox(height: 20),
-        dropDownInfoBox(titles[1], placeHolder, 1),
+        dropDownInfoBox(titles[1], account.isEmpty ? loading : account, 1),
         const SizedBox(height: 20),
-        dropDownInfoBox(titles[2], placeHolder, 2),
+        dropDownInfoBox(titles[2], payment.isEmpty ? loading : payment, 2),
       ],
     );
   }

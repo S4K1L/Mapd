@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/user_controller.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/country_widget.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
@@ -12,6 +13,7 @@ import 'package:wanderlink/views/screens/explore/post_details.dart';
 import 'package:wanderlink/views/screens/friends/inbox.dart';
 import 'package:wanderlink/views/screens/settings/report_form.dart';
 import 'package:wanderlink/views/screens/settings/settings.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 
 class UserProfile extends StatefulWidget {
   final bool myProfile;
@@ -22,9 +24,16 @@ class UserProfile extends StatefulWidget {
 }
 
 class _UserProfileState extends State<UserProfile> {
+  final UserController controller = Get.put(UserController());
   int index = 0;
   bool enableBlur = false;
   bool compare = false;
+
+  @override
+  void initState() {
+    super.initState();
+    controller.getInfo();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,11 +83,11 @@ class _UserProfileState extends State<UserProfile> {
               ],
             ),
       children: [
-        Row(
+        Obx(()=> Row(
           children: [
             const SizedBox(width: 24),
             ProfilePicture(
-              image: "https://thispersondoesnotexist.com",
+              image: controller.getImageUrl(),
               size: 68.5,
               borderWidth: 3.25,
             ),
@@ -87,15 +96,17 @@ class _UserProfileState extends State<UserProfile> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Derek",
-                  style: TextStyle(
+                  (controller.userInfo.value?.fullName.split(" ").first) ?? '',
+                  style: const TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 22,
                     color: Colors.black,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  "@derektravels",
+                  "@${controller.userInfo.value!.username}",
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 12,
@@ -118,7 +129,7 @@ class _UserProfileState extends State<UserProfile> {
                   ),
                 ),
                 Text(
-                  "236",
+                  controller.userInfo.value!.followersCount.toString(),
                   style: TextStyle(
                     fontFamily: "nunito",
                     fontWeight: FontWeight.w700,
@@ -142,7 +153,7 @@ class _UserProfileState extends State<UserProfile> {
                   ),
                 ),
                 Text(
-                  "15",
+    controller.userInfo.value!.followingCount.toString(),
                   style: TextStyle(
                     fontFamily: "nunito",
                     fontWeight: FontWeight.w700,
@@ -154,7 +165,7 @@ class _UserProfileState extends State<UserProfile> {
             ),
             const SizedBox(width: 24),
           ],
-        ),
+        ),),
         const SizedBox(height: 18),
         Row(
           spacing: 12,
@@ -551,6 +562,7 @@ class _UserProfileState extends State<UserProfile> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 ],

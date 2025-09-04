@@ -7,6 +7,9 @@ import 'package:wanderlink/views/screens/auth/forgot_password.dart';
 import 'package:wanderlink/views/screens/auth/register.dart';
 import 'package:wanderlink/views/screens/home/home.dart';
 
+import '../../../controllers/auth_controller.dart';
+import '../../../utils/show_snackbar.dart';
+
 class Login extends StatefulWidget {
   const Login({super.key});
 
@@ -19,7 +22,17 @@ class _LoginState extends State<Login> {
   final passCtrl = TextEditingController();
 
   void onClick() async {
-    Get.to(() => Home());
+    String email = emailCtrl.text.trim();
+    String password = passCtrl.text.trim();
+    if (email.isEmpty || password.isEmpty) {
+      customSnackBar("Validation failed.", "Field cannot be empty.");
+    }
+    final message = await Get.find<AuthController>().login(email, password);
+    if (message == "success") {
+      Get.offAll(() => Home());
+    } else {
+      customSnackBar("Validation failed.", message);
+    }
   }
 
   @override
