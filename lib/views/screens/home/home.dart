@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:get/route_manager.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wanderlink/utils/app_icons.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
-import 'package:wanderlink/views/base/country_widget.dart';
 import 'package:wanderlink/views/base/custom_modal_sheet.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/custom_search_bar.dart';
 import 'package:wanderlink/views/base/world_map.dart';
 import 'package:wanderlink/views/screens/explore/explore.dart';
 import 'package:wanderlink/views/screens/home/world_summery.dart';
-import 'package:wanderlink/views/screens/modal_sheets/country_picker.dart';
-import 'package:wanderlink/views/screens/modal_sheets/record_country.dart';
+import 'package:wanderlink/controllers/home_controller.dart';
+import '../modal_sheets/record_a_country.dart';
 
 class Home extends StatefulWidget {
   final bool demo;
@@ -22,11 +21,12 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
+  final HomeController controller = Get.put(HomeController());
   Widget? overlay;
 
   @override
   Widget build(BuildContext context) {
-    return CustomModalSheet(
+    return Obx(() => CustomModalSheet(
       overlay: overlay,
       showModal: overlay != null,
       onTapOutside: () {
@@ -82,9 +82,12 @@ class _HomeState extends State<Home> {
           const SizedBox(height: 35),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: progressBar(0.15),
+            child: progressBar(
+                controller.countriesVisited.value /
+                    controller.countriesTotal.value),
           ),
-          Expanded(child: WorldMap(myCountries: ["ru", "cn", "br"])),
+          Expanded(
+              child: WorldMap(myCountries: controller.visitedCountries.toList())),
           Column(
             children: [
               SingleChildScrollView(
@@ -93,8 +96,16 @@ class _HomeState extends State<Home> {
                 child: Row(
                   spacing: 10,
                   children: [
-                    progressCard("Countries", 9, 17),
-                    progressCard("Continents", 2, 7),
+                    progressCard(
+                      "Countries",
+                      controller.countriesVisited.value,
+                      controller.countriesTotal.value,
+                    ),
+                    progressCard(
+                      "Continents",
+                      controller.continentsVisited.value,
+                      controller.continentsTotal.value,
+                    ),
                   ],
                 ),
               ),
@@ -108,9 +119,21 @@ class _HomeState extends State<Home> {
                 child: Row(
                   spacing: 10,
                   children: [
-                    progressCard("Asia", 1, 30),
-                    progressCard("Europe", 18, 55),
-                    progressCard("Africa", 5, 40),
+                    progressCard(
+                      "Asia",
+                      controller.perContinent["Asia"]?["visited"] ?? 0,
+                      controller.perContinent["Asia"]?["total"] ?? 1,
+                    ),
+                    progressCard(
+                      "Europe",
+                      controller.perContinent["Europe"]?["visited"] ?? 0,
+                      controller.perContinent["Europe"]?["total"] ?? 1,
+                    ),
+                    progressCard(
+                      "Africa",
+                      controller.perContinent["Africa"]?["visited"] ?? 0,
+                      controller.perContinent["Africa"]?["total"] ?? 1,
+                    ),
                   ],
                 ),
               ),
@@ -120,11 +143,13 @@ class _HomeState extends State<Home> {
           if (widget.demo) const SizedBox(height: 70),
         ],
       ),
-    );
+    ));
   }
 
   Container progressCard(String title, int value, int total) {
-    double progress = (value / total) * 100;
+    // Prevent division by zero and invalid values
+    double progress = (total > 0) ? (value / total) * 100 : 0;
+    progress = progress.isFinite ? progress : 0;
 
     return Container(
       padding: EdgeInsets.symmetric(vertical: 12, horizontal: 15),
@@ -214,11 +239,16 @@ class _HomeState extends State<Home> {
     );
   }
 
+
   Stack progressBar(double progress) {
+    // Ensure progress is valid: clamp between 0.0 and 1.0
+    progress = (progress.isNaN || progress.isInfinite) ? 0.0 : progress.clamp(0.0, 1.0);
+
     return Stack(
       clipBehavior: Clip.none,
       alignment: Alignment.centerLeft,
       children: [
+        // Background bar
         Container(
           height: 22,
           width: double.infinity,
@@ -229,6 +259,7 @@ class _HomeState extends State<Home> {
           ),
         ),
 
+        // Filled progress
         Padding(
           padding: const EdgeInsets.only(left: 4),
           child: FractionallySizedBox(
@@ -244,6 +275,7 @@ class _HomeState extends State<Home> {
           ),
         ),
 
+        // Earth icon at the end
         Positioned(
           right: 0,
           child: Container(
@@ -257,6 +289,7 @@ class _HomeState extends State<Home> {
           ),
         ),
 
+        // Progress circle indicator
         Padding(
           padding: const EdgeInsets.only(left: 21),
           child: FractionallySizedBox(
@@ -282,7 +315,7 @@ class _HomeState extends State<Home> {
                     ),
                     child: FittedBox(
                       child: Text(
-                        "${(progress * 100).toInt().toString()}%",
+                        "${(progress * 100).toInt()}%",
                         style: GoogleFonts.nunito(
                           fontWeight: FontWeight.w900,
                           fontSize: 8,
@@ -298,61 +331,8 @@ class _HomeState extends State<Home> {
       ],
     );
   }
+
 }
 
-class RecordACountry extends StatefulWidget {
-  final void Function(String) onSubmit;
-  const RecordACountry({super.key, required this.onSubmit});
 
-  @override
-  State<RecordACountry> createState() => _RecordACountryState();
-}
 
-class _RecordACountryState extends State<RecordACountry> {
-  String? selectedCountry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 30, left: 24, right: 24),
-      child: Column(
-        children: [
-          Text(
-            "RECORD A NEW COUNTRY",
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-              color: Color(0xff0289F2),
-            ),
-          ),
-          if (selectedCountry == null)
-            Padding(
-              padding: const EdgeInsets.only(top: 24),
-              child: CountryPicker(
-                onSubmit: (country) {
-                  setState(() {
-                    selectedCountry = country;
-                  });
-                },
-              ),
-            ),
-          if (selectedCountry != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 20),
-              child: CountryWidget(
-                countryCode: selectedCountry!,
-                isSelected: false,
-                showShadow: true,
-              ),
-            ),
-          if (selectedCountry != null)
-            RecordCountry(
-              onSubmit: () {
-                widget.onSubmit(selectedCountry!);
-              },
-            ),
-        ],
-      ),
-    );
-  }
-}

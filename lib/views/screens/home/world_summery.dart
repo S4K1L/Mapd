@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_file_dialog/flutter_file_dialog.dart';
-import 'package:get/route_manager.dart';
+import 'package:get/get.dart';
+import 'package:wanderlink/controllers/user_controller.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/base/world_map.dart';
 import 'package:widgets_to_image/widgets_to_image.dart';
+import 'package:wanderlink/controllers/home_controller.dart';
 
 class WorldSummery extends StatefulWidget {
   const WorldSummery({super.key});
@@ -16,10 +18,12 @@ class WorldSummery extends StatefulWidget {
 
 class _WorldSummeryState extends State<WorldSummery> {
   final controller = WidgetsToImageController();
+  final HomeController homeController = Get.find<HomeController>();
+  final UserController userController = Get.find<UserController>();
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    return Obx(() => Stack(
       children: [
         Scaffold(body: Center(child: generateImage())),
         CustomScaffold(
@@ -54,7 +58,7 @@ class _WorldSummeryState extends State<WorldSummery> {
                     children: [
                       const SizedBox(width: 6),
                       ProfilePicture(
-                        image: "https://thispersondoesnotexist.com",
+                        image: userController.getImageUrl() ?? "https://thispersondoesnotexist.com",
                         borderWidth: 0,
                         size: 50,
                       ),
@@ -63,14 +67,18 @@ class _WorldSummeryState extends State<WorldSummery> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Derek",
+                            userController.userInfo.value!.fullName.isNotEmpty
+                                ? (userController.userInfo.value?.fullName.split(" ").first) ?? ''
+                                : "Loading",
                             style: TextStyle(
                               fontWeight: FontWeight.w500,
                               fontSize: 25,
                             ),
                           ),
                           Text(
-                            "@derektravels",
+                            userController.userInfo.value!.username.isNotEmpty
+                                ? "@${userController.userInfo.value!.username}"
+                                : "Loading",
                             style: TextStyle(
                               fontWeight: FontWeight.w500,
                               fontSize: 12,
@@ -79,19 +87,26 @@ class _WorldSummeryState extends State<WorldSummery> {
                           ),
                         ],
                       ),
-
                       Spacer(),
                       CustomSvg(asset: "assets/icons/logo.svg", height: 36),
                       const SizedBox(width: 6),
                     ],
                   ),
-                  WorldMap(myCountries: ["ru", "cn", "br"]),
+                  WorldMap(myCountries: homeController.visitedCountries),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: 10,
                     children: [
-                      progressCard("Countries", 9, 17),
-                      progressCard("Continents", 2, 7),
+                      progressCard(
+                        "Countries",
+                        homeController.countriesVisited.value,
+                        homeController.countriesTotal.value,
+                      ),
+                      SizedBox(width: 10),
+                      progressCard(
+                        "Continents",
+                        homeController.continentsVisited.value,
+                        homeController.continentsTotal.value,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 15),
@@ -134,11 +149,12 @@ class _WorldSummeryState extends State<WorldSummery> {
           ],
         ),
       ],
-    );
+    ));
+
   }
 
   Widget generateImage() {
-    return WidgetsToImage(
+    return Obx(() => WidgetsToImage(
       controller: controller,
       child: Stack(
         children: [
@@ -175,7 +191,7 @@ class _WorldSummeryState extends State<WorldSummery> {
                   children: [
                     const SizedBox(width: 6),
                     ProfilePicture(
-                      image: "https://thispersondoesnotexist.com",
+                      image: userController.getImageUrl() ?? "https://thispersondoesnotexist.com",
                       borderWidth: 0,
                       size: 50,
                     ),
@@ -184,14 +200,18 @@ class _WorldSummeryState extends State<WorldSummery> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Derek",
+                          userController.userInfo.value!.fullName.isNotEmpty
+                              ? (userController.userInfo.value?.fullName.split(" ").first) ?? ''
+                              : "Loading",
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
                             fontSize: 25,
                           ),
                         ),
                         Text(
-                          "@derektravels",
+                          userController.userInfo.value!.username.isNotEmpty
+                              ? "@${userController.userInfo.value!.username}"
+                              : "Loading",
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
                             fontSize: 12,
@@ -200,19 +220,26 @@ class _WorldSummeryState extends State<WorldSummery> {
                         ),
                       ],
                     ),
-
                     Spacer(),
                     CustomSvg(asset: "assets/icons/logo.svg", height: 36),
                     const SizedBox(width: 6),
                   ],
                 ),
-                WorldMap(myCountries: ["ru", "cn", "br"]),
+                WorldMap(myCountries: homeController.visitedCountries),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 10,
                   children: [
-                    progressCard("Countries", 9, 17),
-                    progressCard("Continents", 2, 7),
+                    progressCard(
+                      "Countries",
+                      homeController.countriesVisited.value,
+                      homeController.countriesTotal.value,
+                    ),
+                    SizedBox(width: 10),
+                    progressCard(
+                      "Continents",
+                      homeController.continentsVisited.value,
+                      homeController.continentsTotal.value,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 15),
@@ -223,11 +250,12 @@ class _WorldSummeryState extends State<WorldSummery> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   Container progressCard(String title, int value, int total) {
-    double progress = (value / total) * 100;
+    double progress = (total > 0) ? (value / total) * 100 : 0;
+    progress = progress.isFinite ? progress : 0;
 
     return Container(
       padding: EdgeInsets.symmetric(vertical: 12, horizontal: 15),

@@ -18,6 +18,7 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
+  final AuthController authController = Get.put(AuthController());
   final emailCtrl = TextEditingController();
   final passCtrl = TextEditingController();
 
@@ -105,11 +106,12 @@ class _LoginState extends State<Login> {
                       ),
                     ),
                     const SizedBox(height: 43),
-                    CustomButton(
+                    Obx(()=>CustomButton(
+                      isLoading: authController.isLoading.value,
                       text: "Login",
                       trailing: "assets/icons/arrow_right.svg",
                       onTap: onClick,
-                    ),
+                    ),),
                     const SizedBox(height: 20),
 
                     Row(
@@ -131,41 +133,22 @@ class _LoginState extends State<Login> {
                       spacing: 12,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Container(
-                          height: 45,
-                          width: 45,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: CustomSvg(
-                              asset: "assets/icons/facebook.svg",
-                            ),
-                          ),
-                        ),
-                        Container(
-                          height: 45,
-                          width: 45,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: CustomSvg(asset: "assets/icons/google.svg"),
-                          ),
-                        ),
-                        Container(
-                          height: 45,
-                          width: 45,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: CustomSvg(asset: "assets/icons/apple.svg"),
-                          ),
-                        ),
+                        //TODO: Add other login options
+                        otherLogin(() => authController.facebookLogin().then((message) {
+                          if (message == "success") {
+                            Get.offAll(() => Home());
+                          } else {
+                            customSnackBar("Error", message);
+                          }
+                        }), "facebook"),
+                        otherLogin(() => authController.googleLogin().then((message) {
+                          if (message == "success") {
+                            Get.offAll(() => Home());
+                          } else {
+                            customSnackBar("Error", message);
+                          }
+                        }), "google"),
+                        otherLogin(() {}, "apple"),
                       ],
                     ),
                     const SizedBox(height: 26),
@@ -202,6 +185,18 @@ class _LoginState extends State<Login> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  GestureDetector otherLogin(VoidCallback onPress, String image) {
+    return GestureDetector(
+      onTap: onPress,
+      child: Container(
+        height: 45,
+        width: 45,
+        decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+        child: Center(child: CustomSvg(asset: "assets/icons/$image.svg")),
       ),
     );
   }

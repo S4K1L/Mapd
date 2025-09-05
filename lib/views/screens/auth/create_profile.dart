@@ -49,6 +49,7 @@ class _CreateProfileState extends State<CreateProfile> {
   void initState() {
     // TODO: implement initState
     super.initState();
+    controller.getInfo();
     if(widget.editProfile == true){
       isEditProfile();
     }
@@ -58,9 +59,6 @@ class _CreateProfileState extends State<CreateProfile> {
     nameController.value = TextEditingValue(text: controller.userInfo.value!.fullName);
     usernameController.value = TextEditingValue(text: controller.userInfo.value!.username);
     phoneController.value = TextEditingValue(text: controller.userInfo.value!.phone);
-    if(controller.userInfo.value!.profilePic.isNotEmpty){
-      _image = File(controller.userInfo.value!.profilePic);
-    }
     countryFrom = controller.userInfo.value!.country;
     livesIn = controller.userInfo.value!.livesIn;
     publicProfile = controller.userInfo.value!.publicProfile;
@@ -576,7 +574,8 @@ class _CreateProfileState extends State<CreateProfile> {
           const SizedBox(height: 56),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 60),
-            child: CustomButton(
+            child: Obx(()=>CustomButton(
+              isLoading: controller.isLoading.value,
               text: "Save",
               onTap: ()async{
                 if (!widget.editProfile && userName == null) {
@@ -599,30 +598,37 @@ class _CreateProfileState extends State<CreateProfile> {
 
                     );
                   });
-                } else {
-                  final message = await Get.find<UserController>().updateInfo(
-                    {
-                      "email": widget.email,
-                      "full_name": nameController.text,
-                      "username": controller.userInfo.value!.username,
-                      "profile_pic": _image,
-                      "phone": phoneController.text,
-                      "dob": birthDate != null
-                          ? "${birthDate!.year.toString().padLeft(4, '0')}-"
-                          "${birthDate!.month.toString().padLeft(2, '0')}-"
-                          "${birthDate!.day.toString().padLeft(2, '0')}"
-                          : null,
-                      "country": countryFrom,
-                      "lives_in": livesIn,
-                      "public_profile": publicProfile,
-                      "connect_contacts": controller.userInfo.value!.connectContacts,
-                    },
-                  );
+                }else {
+                  // Build payload
+                  Map<String, dynamic> payload = {
+                    "email": widget.email,
+                    "full_name": nameController.text,
+                    "username": controller.userInfo.value!.username,
+                    "phone": phoneController.text,
+                    "dob": birthDate != null
+                        ? "${birthDate!.year.toString().padLeft(4, '0')}-"
+                        "${birthDate!.month.toString().padLeft(2, '0')}-"
+                        "${birthDate!.day.toString().padLeft(2, '0')}"
+                        : null,
+                    "country": countryFrom,
+                    "lives_in": livesIn,
+                    "public_profile": publicProfile,
+                    "connect_contacts": controller.userInfo.value!.connectContacts,
+                  };
 
+                  // Only send profile_pic if the user picked a new image
+                  if (_image != null) {
+                    payload["profile_pic"] = _image; // File from device
+                  }
+
+                  // Call updateInfo with the correct payload
+                  await Get.find<UserController>().updateInfo(payload);
+                  controller.getInfo();
                   Get.back();
                 }
+
               },
-            ),
+            ),),
           ),
         ],
       ),
@@ -639,7 +645,7 @@ class _CreateProfileState extends State<CreateProfile> {
         return await fetchContacts();
       } else {
         Get.snackbar(
-          "Error Occured",
+          "Error Occurred",
           "Permission denied, cannot access contacts.",
         );
         return false;

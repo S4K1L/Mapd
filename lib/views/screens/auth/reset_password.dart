@@ -51,7 +51,8 @@ class _ResetPasswordState extends State<ResetPassword> {
         const SizedBox(height: 96),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 40),
-          child: CustomButton(
+          child: Obx(()=>CustomButton(
+            isLoading: controller.isLoading.value,
             text: "Save",
             onTap: () async {
               if(passCtrl.text.isEmpty || conPassCtrl.text.isEmpty){
@@ -71,7 +72,7 @@ class _ResetPasswordState extends State<ResetPassword> {
                 Get.offAll(() => Login());
               }
             },
-          ),
+          ),),
         ),
       ],
     );

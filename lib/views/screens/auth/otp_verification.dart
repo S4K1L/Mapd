@@ -98,7 +98,9 @@ class _OtpVerificationState extends State<OtpVerification> {
         const SizedBox(height: 35),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 40),
-          child: CustomButton(text: "Verify", onTap: onClick),
+          child: Obx(()=>CustomButton(
+              isLoading: controller.isLoading.value,
+              text: "Verify", onTap: onClick),),
         ),
       ],
     );

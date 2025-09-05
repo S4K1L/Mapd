@@ -13,7 +13,8 @@ import 'package:wanderlink/views/screens/explore/post_details.dart';
 import 'package:wanderlink/views/screens/friends/inbox.dart';
 import 'package:wanderlink/views/screens/settings/report_form.dart';
 import 'package:wanderlink/views/screens/settings/settings.dart';
-import 'package:auto_size_text/auto_size_text.dart';
+import '../../../controllers/home_controller.dart';
+import '../../../controllers/my_countries_controller.dart';
 
 class UserProfile extends StatefulWidget {
   final bool myProfile;
@@ -25,6 +26,9 @@ class UserProfile extends StatefulWidget {
 
 class _UserProfileState extends State<UserProfile> {
   final UserController controller = Get.put(UserController());
+  final HomeController homeController = Get.put(HomeController());
+  final MyCountriesController myController = Get.put(MyCountriesController());
+
   int index = 0;
   bool enableBlur = false;
   bool compare = false;
@@ -33,6 +37,8 @@ class _UserProfileState extends State<UserProfile> {
   void initState() {
     super.initState();
     controller.getInfo();
+    homeController.fetchTravelStats();
+    myController.fetchTravelData();
   }
 
   @override
@@ -389,8 +395,7 @@ class _UserProfileState extends State<UserProfile> {
             : Column(
                 children: [
                   WorldMap(
-                    myCountries: compare ? ["ru", "in", "au", "us"] : [],
-                    otherCountries: ["cn", "in", "br"],
+                    myCountries: homeController.visitedCountries.toList(),
                   ),
                   if (compare)
                     Padding(
@@ -410,7 +415,7 @@ class _UserProfileState extends State<UserProfile> {
                           const SizedBox(width: 8),
                           Text(
                             "My Countries",
-                            style: TextStyle(fontFamily: "nunito", fontSize: 8),
+                            style: TextStyle(fontFamily: "Nunito", fontSize: 8),
                           ),
                           Spacer(),
                           Container(
@@ -475,95 +480,139 @@ class _UserProfileState extends State<UserProfile> {
                     spacing: 10,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      progressCard("Countries", 9, 17),
-                      progressCard("Continents", 2, 7),
+                      progressCard(
+                        "Countries",
+                        homeController.countriesVisited.value,
+                        homeController.countriesTotal.value,
+                      ),
+                      progressCard(
+                        "Continents",
+                        homeController.continentsVisited.value,
+                        homeController.continentsTotal.value,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: EdgeInsetsGeometry.symmetric(vertical: 20),
-                        child: Text(
-                          "Visited",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                            color: Color(0xff273430),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 46),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: EdgeInsetsGeometry.symmetric(vertical: 20),
+                          child: Text(
+                            "Visited",
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              color: Color(0xff273430),
+                            ),
                           ),
                         ),
-                      ),
-                      Row(
-                        spacing: 10,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CountryWidget(countryCode: "us", isSelected: false),
-                          CountryWidget(countryCode: "bd", isSelected: false),
-                        ],
-                      ),
-                      Padding(
-                        padding: EdgeInsetsGeometry.symmetric(vertical: 20),
-                        child: Text(
-                          "Bucket List",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                            color: Color(0xff273430),
+                        Obx(() {
+                          if (myController.isLoading.value) {
+                            return const Center(child: CircularProgressIndicator());
+                          }
+
+                          final countryList = myController.visitedCountries;
+
+                          if (countryList.isEmpty) {
+                            return const Center(child: Text("No visited countries yet"));
+                          }
+
+                          return SizedBox(
+                            height: 100,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: countryList.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 12),
+                              itemBuilder: (context, index) {
+                                return CountryWidget(
+                                  countryCode: countryList[index],
+                                  isSelected: false,
+                                );
+                              },
+                            ),
+                          );
+                        }),
+
+                        Padding(
+                          padding: EdgeInsetsGeometry.symmetric(vertical: 20),
+                          child: Text(
+                            "Bucket List",
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              color: Color(0xff273430),
+                            ),
                           ),
                         ),
-                      ),
-                      Row(
-                        spacing: 10,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CountryWidget(countryCode: "gd", isSelected: false),
-                          CountryWidget(countryCode: "cn", isSelected: false),
-                          Container(
-                            height: 90,
-                            width: 90,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
+                        Obx(() {
+                          if (myController.isLoading.value) {
+                            return const Center(child: CircularProgressIndicator());
+                          }
+
+                          final countryList = myController.bucketListCountries;
+
+                          if (countryList.isEmpty) {
+                            return const Center(child: Text("No visited countries yet"));
+                          }
+
+                          return SizedBox(
+                            height: 100,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: countryList.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 12),
+                              itemBuilder: (context, index) {
+                                return CountryWidget(
+                                  countryCode: countryList[index],
+                                  isSelected: false,
+                                );
+                              },
                             ),
-                            child: Center(
-                              child: CustomSvg(asset: "assets/icons/add.svg"),
+                          );
+                        }),
+                        Padding(
+                          padding: EdgeInsetsGeometry.symmetric(vertical: 20),
+                          child: Text(
+                            "Favourites",
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              color: Color(0xff273430),
                             ),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: EdgeInsetsGeometry.symmetric(vertical: 20),
-                        child: Text(
-                          "Favourites",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                            color: Color(0xff273430),
                           ),
                         ),
-                      ),
-                      Row(
-                        spacing: 10,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CountryWidget(countryCode: "br", isSelected: false),
-                          CountryWidget(countryCode: "ar", isSelected: false),
-                          Container(
-                            height: 90,
-                            width: 90,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
+                        Obx(() {
+                          if (myController.isLoading.value) {
+                            return const Center(child: CircularProgressIndicator());
+                          }
+
+                          final countryList = myController.favoriteCountries;
+
+                          if (countryList.isEmpty) {
+                            return const Center(child: Text("No visited countries yet"));
+                          }
+
+                          return SizedBox(
+                            height: 100,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: countryList.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 12),
+                              itemBuilder: (context, index) {
+                                return CountryWidget(
+                                  countryCode: countryList[index],
+                                  isSelected: false,
+                                );
+                              },
                             ),
-                            child: Center(
-                              child: CustomSvg(asset: "assets/icons/add.svg"),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                    ],
+                          );
+                        }),
+                        const SizedBox(height: 24),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -572,7 +621,7 @@ class _UserProfileState extends State<UserProfile> {
   }
 
   Container progressCard(String title, int value, int total) {
-    double progress = (value / total) * 100;
+    double progress = total > 0 ? (value / total) * 100 : 0;
 
     return Container(
       padding: EdgeInsets.symmetric(vertical: 12, horizontal: 15),

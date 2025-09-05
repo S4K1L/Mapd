@@ -57,7 +57,9 @@ class _ForgotPasswordState extends State<ForgotPassword> {
         const SizedBox(height: 84),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 50),
-          child: CustomButton(text: "Send", onTap: onClick),
+          child: Obx(()=>CustomButton(
+              isLoading: controller.isLoading.value,
+              text: "Send", onTap: onClick),),
         ),
       ],
     );

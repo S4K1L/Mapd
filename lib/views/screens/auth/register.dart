@@ -111,11 +111,12 @@ class _RegisterState extends State<Register> {
                       darkerShadow: false,
                     ),
                     const SizedBox(height: 69),
-                    CustomButton(
+                    Obx(()=>CustomButton(
+                      isLoading: controller.isLoading.value,
                       text: "Continue",
                       trailing: "assets/icons/arrow_right.svg",
                       onTap: onClick,
-                    ),
+                    ),),
                     const SizedBox(height: 56),
                     SafeArea(
                       top: false,
