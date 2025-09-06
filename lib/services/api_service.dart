@@ -86,6 +86,7 @@ class ApiService {
     }
   }
 
+
   // Read
   Future<http.Response> get(
     String endpoint, {
@@ -225,6 +226,58 @@ class ApiService {
       throw Exception('Something went wrong. Please try again.');
     }
   }
+
+  Future<http.Response> customDelete(
+      String endpoint,
+      Map<String, dynamic> data, {
+        bool isMultiPart = false,
+        bool authReq = false,
+      }) async {
+    try {
+      final headers = await _getHeaders(authReq);
+      final uri = Uri.parse('$baseUrl$endpoint');
+
+      http.Response response;
+
+      if (isMultiPart) {
+        var request = http.MultipartRequest('POST', uri);
+        request.headers.addAll(headers);
+
+        for (var entry in data.entries) {
+          if (entry.value is File) {
+            request.files.add(
+              await http.MultipartFile.fromPath(
+                entry.key,
+                (entry.value as File).path,
+              ),
+            );
+          } else {
+            request.fields[entry.key] = jsonEncode(entry.value);
+          }
+        }
+
+        var streamedResponse = await request.send();
+        response = await http.Response.fromStream(streamedResponse);
+      } else {
+        // Set content type for JSON body
+        headers['Content-Type'] = 'application/json';
+        response = await http.delete(
+          uri,
+          headers: headers,
+          body: jsonEncode(data),
+        );
+      }
+
+      if (showAPICalls) _logResponse(response, 'DELETE', uri);
+      _checkTokenExpiry(authReq, response);
+
+      return response;
+    } catch (e) {
+      debugPrint('❗ DELETE Error: $e');
+      throw Exception('Something went wrong. Please try again.');
+    }
+  }
+
 
   static String? getImgUrl(String? img) {
     if (img == "" || img == null) {

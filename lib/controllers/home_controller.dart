@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/user_controller.dart';
 import 'package:wanderlink/services/api_service.dart';
 
 class HomeController extends GetxController {
+  final UserController userController = Get.put(UserController());
   // Loading state
   var isLoading = true.obs;
 
@@ -40,9 +42,10 @@ class HomeController extends GetxController {
 
   /// Fetch travel stats from API
   Future<void> fetchTravelStats() async {
+    String id = userController.userInfo.value!.id.toString();
     try {
       isLoading.value = true;
-      final response = await getTravelStats();
+      final response = await getTravelStats(id);
 
       if (response['success'] == true && response['data'] != null) {
         final data = response['data'];
@@ -91,11 +94,11 @@ class HomeController extends GetxController {
   }
 
   /// API call to get travel stats
-  static Future<Map<String, dynamic>> getTravelStats() async {
+  static Future<Map<String, dynamic>> getTravelStats(String id) async {
     try {
       final api = ApiService();
       final response =
-      await api.get("api/v1/locations/api/user/travel-stats/1", authReq: true);
+      await api.get("api/v1/locations/api/user/travel-stats/$id", authReq: true);
 
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;

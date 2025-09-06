@@ -15,14 +15,14 @@ class FriendsAndFollowers extends StatefulWidget {
 
 class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
   int index = 0;
-  final FriendsController controller = Get.put(FriendsController());
+  final FriendsController friendController = Get.put(FriendsController());
 
   @override
   void initState() {
     super.initState();
-    controller.fetchFriends();
-    controller.fetchFollowers();
-    controller.fetchBlocked();
+    friendController.fetchFriends();
+    friendController.fetchFollowers();
+    friendController.getBlockListId();
   }
 
   @override
@@ -60,12 +60,12 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
         // List view
         Obx(() {
           final list = index == 0
-              ? controller.friends
+              ? friendController.friends
               : index == 1
-              ? controller.followers
-              : controller.blocked;
+              ? friendController.followers
+              : friendController.blocked;
 
-          if (controller.isLoading.value) {
+          if (friendController.isLoading.value) {
             return const Center(child: CircularProgressIndicator());
           }
 
@@ -75,8 +75,21 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
 
           return Column(
             children: list.map((user) {
-              final image = controller.getImageUrl(user['profile_pic']);
-              debugPrint("===> $image");
+              final image = friendController.getImageUrl(user['profile_pic']);
+              String buttonText;
+              VoidCallback onPressed;
+
+              if (index == 0) {
+                buttonText = "Unfriend";
+                onPressed = () => friendController.unfriendUser(user['id']);
+              } else if (index == 1) {
+                buttonText = "Follow Back";
+                onPressed = () => friendController.followBackUser(user['id']);
+              } else {
+                buttonText = "Unblock";
+                onPressed = () => friendController.unblockUser(user['blocked_user']);
+              }
+
               return Container(
                 height: 64,
                 margin: const EdgeInsets.only(bottom: 2),
@@ -95,7 +108,7 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
                     Text(
                       user['full_name']?.isNotEmpty == true
                           ? user['full_name']
-                          : user['username'] ?? "Unknown",
+                          : user['username'] ?? "Anonymous",
                       style: const TextStyle(
                         color: Color(0xff1B1A57),
                         fontWeight: FontWeight.w500,
@@ -103,20 +116,23 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
                       ),
                     ),
                     const Spacer(),
-                    Container(
-                      height: 25,
-                      width: 80,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(99),
-                        border: Border.all(color: const Color(0xff090909)),
-                      ),
-                      child: const Center(
-                        child: Text(
-                          "Following",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 10,
-                            fontFamily: "nunito",
+                    GestureDetector(
+                      onTap: onPressed,
+                      child: Container(
+                        height: 25,
+                        width: 90,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(color: const Color(0xff090909)),
+                        ),
+                        child: Center(
+                          child: Text(
+                            buttonText,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 10,
+                              fontFamily: "nunito",
+                            ),
                           ),
                         ),
                       ),

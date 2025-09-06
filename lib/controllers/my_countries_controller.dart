@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/user_controller.dart';
 import 'package:wanderlink/services/api_service.dart';
 
 class MyCountriesController extends GetxController {
   final api = ApiService();
+  final UserController userController = Get.put(UserController());
 
   // Observables
   var visitedCountries = <String>[].obs;
@@ -13,10 +15,11 @@ class MyCountriesController extends GetxController {
   var isLoading = false.obs;
 
   Future<void> fetchTravelData() async {
+    String id = userController.userInfo.value!.id.toString();
     try {
       isLoading.value = true;
 
-      final response = await api.get("api/v1/locations/api/user/travel-stats/1", authReq: true);
+      final response = await api.get("api/v1/locations/api/user/travel-stats/$id", authReq: true);
       final body = jsonDecode(response.body);
 
       if (response.statusCode == 200 && body['success'] == true) {

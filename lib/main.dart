@@ -1,4 +1,3 @@
-import 'package:wanderlink/services/initial_binding.dart';
 import 'package:wanderlink/themes/light_theme.dart';
 import 'package:wanderlink/utils/app_constants.dart';
 import 'package:wanderlink/utils/message.dart';

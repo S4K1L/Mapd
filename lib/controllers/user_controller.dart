@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/utils/handle_error_response.dart';
 import '../models/user.dart';
@@ -14,6 +15,10 @@ class UserController extends GetxController {
 
   RxBool isLoading = RxBool(false);
 
+  /// reactive country names
+  final fromCountryName = RxnString();
+  final livedInCountryName = RxnString();
+
   Future<String> getInfo() async {
     isLoading.value = true;
     try {
@@ -26,6 +31,10 @@ class UserController extends GetxController {
       if (response.statusCode == 200) {
         final userData = body['data']['user'];
         userInfo.value = User.fromJson(userData);
+
+        // fetch country names immediately after loading user
+        _loadCountryNames();
+
         isLoading.value = false;
         return "success";
       } else {
@@ -35,6 +44,37 @@ class UserController extends GetxController {
     } catch (e) {
       isLoading.value = false;
       return "Unexpected error: ${e.toString()}";
+    }
+  }
+
+  /// Load country names based on current user info
+  Future<void> _loadCountryNames() async {
+    if (userInfo.value == null) return;
+
+    final from = await getCountryByCode(userInfo.value!.country);
+    final lived = await getCountryByCode(userInfo.value!.livesIn);
+
+    fromCountryName.value = from;
+    livedInCountryName.value = lived;
+  }
+
+  Future<String?> getCountryByCode(String countryCode) async {
+    try {
+      final response = await api.get(
+        "api/v1/locations/countries/$countryCode/",
+        authReq: true,
+      );
+      final body = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && body['success'] == true) {
+        return body['data']['country_name'] as String;
+      } else {
+        Get.snackbar("Error", body['message'] ?? "Connection Error");
+        return null;
+      }
+    } catch (e) {
+      debugPrint("getCountryByCode error: $e");
+      return null;
     }
   }
 
@@ -65,6 +105,9 @@ class UserController extends GetxController {
   void setInfo(Map<String, dynamic>? json) {
     if (json != null) {
       userInfo.value = User.fromJson(json);
+
+      // refresh countries when user is updated
+      _loadCountryNames();
     }
   }
 
@@ -116,10 +159,10 @@ class UserController extends GetxController {
   }
 
   Future<String> changePassword(
-    String oldPass,
-    String newPass,
-    String conPass,
-  ) async {
+      String oldPass,
+      String newPass,
+      String conPass,
+      ) async {
     isLoading.value = true;
     try {
       final response = await api.post("api/v1/accounts/reset-password/", {
@@ -155,5 +198,4 @@ class UserController extends GetxController {
 
     return "$baseUrl$path";
   }
-
 }

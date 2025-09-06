@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:wanderlink/utils/app_constants.dart';
 import 'package:wanderlink/views/base/country_widget.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
