@@ -86,6 +86,60 @@ class ApiService {
     }
   }
 
+  Future<http.Response> customPost(
+      String endpoint,
+      Map<String, dynamic> data, {
+        bool isMultiPart = false,
+        bool authReq = false,
+      }) async {
+    try {
+      final headers = await _getHeaders(authReq);
+      final uri = Uri.parse('$baseUrl$endpoint');
+
+      http.Response response;
+
+      if (isMultiPart) {
+        final mpHeaders = Map<String, String>.from(headers);
+        // Let MultipartRequest set Content-Type with correct boundary
+        mpHeaders.remove('Content-Type');
+
+        final request = http.MultipartRequest('POST', uri)..headers.addAll(mpHeaders);
+
+        for (final entry in data.entries) {
+          final key = entry.key;
+          final value = entry.value;
+
+          if (value == null) continue;
+
+          if (value is File) {
+            request.files.add(await http.MultipartFile.fromPath(key, value.path));
+          } else if (value is bool || value is num) {
+            request.fields[key] = value.toString();
+          } else {
+            // Strings like "2024-06", "bd", caption …
+            request.fields[key] = value.toString();
+          }
+        }
+
+        final streamed = await request.send();
+        response = await http.Response.fromStream(streamed);
+      } else {
+        final jsonHeaders = Map<String, String>.from(headers)
+          ..putIfAbsent('Content-Type', () => 'application/json');
+        response = await http.post(uri, headers: jsonHeaders, body: jsonEncode(data));
+      }
+
+      if (showAPICalls) _logResponse(response, 'POST', uri);
+      _checkTokenExpiry(authReq, response);
+
+      return response;
+    } catch (e) {
+      debugPrint('❗ POST Error: $e');
+      throw Exception('Something went wrong. Please try again.');
+    }
+  }
+
+
 
   // Read
   Future<http.Response> get(

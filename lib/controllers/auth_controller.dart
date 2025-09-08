@@ -60,13 +60,10 @@ class AuthController extends GetxController {
       var body = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
-        user.value = User.fromJson(body['data']);
-        controller.setInfo(body['data']);
-        if (rememberMe) {
+        user.value = User.fromJson(body['data']['user']);
+        controller.setInfo(body['data']['user']);
           setToken(body['access_token']);
-        }
         isLoading.value = false;
-
         return "success";
       } else {
         isLoading.value = false;

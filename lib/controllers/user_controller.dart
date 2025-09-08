@@ -62,7 +62,7 @@ class UserController extends GetxController {
     try {
       final response = await api.get(
         "api/v1/locations/countries/$countryCode/",
-        authReq: true,
+        authReq: false,
       );
       final body = jsonDecode(response.body);
 

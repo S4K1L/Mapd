@@ -5,29 +5,51 @@ import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_networked_image.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
-import 'package:flutter/cupertino.dart'; // Import Cupertino widgets
-import 'package:intl/intl.dart'; // Import intl package
+import 'package:flutter/cupertino.dart';
+import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import '../../../models/photo_model.dart';
 
 class AddPhoto extends StatefulWidget {
-  final File image;
-  const AddPhoto({super.key, required this.image});
+  final File? initialFile;
+  final PhotoMeta? initial;
+
+  const AddPhoto({super.key, this.initialFile, this.initial})
+      : assert(initialFile != null || initial != null);
 
   @override
-  _AddPhotoState createState() => _AddPhotoState();
+  State<AddPhoto> createState() => _AddPhotoState();
 }
 
 class _AddPhotoState extends State<AddPhoto> {
-  DateTime _selectedDate = DateTime.now();  // Store the selected date
-  String _selectedMonth = '';  // Store the selected month (formatted)
-  String _selectedYear = '';   // Store the selected year
+  late File image;
+  final captionCtrl = TextEditingController();
+  DateTime selectedDate = DateTime.now();
 
   @override
   void initState() {
     super.initState();
-    // Initialize the selected month and year
-    _selectedMonth = DateFormat('MMM').format(_selectedDate); // Format as 3-letter month
-    _selectedYear = _selectedDate.year.toString();
+    if (widget.initial != null) {
+      image = widget.initial!.file;
+      captionCtrl.text = widget.initial!.title;
+      selectedDate = _parseYearMonth(widget.initial!.yearMonth) ?? DateTime.now();
+    } else {
+      image = widget.initialFile!;
+    }
   }
+
+  DateTime? _parseYearMonth(String ym) {
+    try {
+      final parts = ym.split('-');
+      return DateTime(int.parse(parts[0]), int.parse(parts[1]), 1);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String get monthLabel => DateFormat('MMM').format(selectedDate);
+  String get yearLabel => DateFormat('yyyy').format(selectedDate);
+  String get yearMonthApi => DateFormat('yyyy-MM').format(selectedDate); // <-- matches Postman
 
   @override
   Widget build(BuildContext context) {
@@ -39,27 +61,21 @@ class _AddPhotoState extends State<AddPhoto> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 42),
           child: Text(
-            "To make this photo even more of a memory, you can add a caption and even a date and/ year",
+            "Add a caption and month/year for this memory.",
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: Color(0xff65758C),
-              height: 26 / 13,
-            ),
+            style: const TextStyle(fontSize: 13, color: Color(0xff65758C), height: 26 / 13),
           ),
         ),
         const SizedBox(height: 8),
         ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.width,
-          ),
-          child: CustomNetworkedImage(file: widget.image, radius: 0),
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.width),
+          child: CustomNetworkedImage(file: image, radius: 0),
         ),
         const SizedBox(height: 20),
         Padding(
-          padding: EdgeInsetsGeometry.symmetric(horizontal: 42),
+          padding: const EdgeInsets.symmetric(horizontal: 42),
           child: Container(
-            constraints: BoxConstraints(minHeight: 70),
+            constraints: const BoxConstraints(minHeight: 70),
             decoration: BoxDecoration(
               color: Colors.white.withAlpha((70 * 2.55).toInt()),
               borderRadius: BorderRadius.circular(32),
@@ -67,13 +83,14 @@ class _AddPhotoState extends State<AddPhoto> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30),
               child: TextField(
-                decoration: InputDecoration(
+                controller: captionCtrl,
+                decoration: const InputDecoration(
                   hintText: "Add a caption...",
                   hintStyle: TextStyle(fontSize: 10, color: Color(0xb81B1F26)),
                   border: InputBorder.none,
                 ),
                 maxLines: 3,
-                style: TextStyle(fontSize: 14),
+                style: const TextStyle(fontSize: 14),
               ),
             ),
           ),
@@ -83,37 +100,25 @@ class _AddPhotoState extends State<AddPhoto> {
           padding: const EdgeInsets.symmetric(horizontal: 78),
           child: GestureDetector(
             onTap: () {
-              // Show CupertinoDatePicker
               showCupertinoModalPopup(
                 context: context,
-                builder: (BuildContext context) {
-                  return CupertinoActionSheet(
-                    title: const Text('Select Date'),
-                    actions: <Widget>[
-                      SizedBox(
-                        height: 200,
-                        child: CupertinoDatePicker(
-                          mode: CupertinoDatePickerMode.date,
-                          initialDateTime: _selectedDate,
-                          onDateTimeChanged: (DateTime newDate) {
-                            setState(() {
-                              _selectedDate = newDate;
-                              // Update the selected month and year
-                              _selectedMonth = DateFormat('MMM').format(newDate); // Format as 3-letter month
-                              _selectedYear = newDate.year.toString();
-                            });
-                          },
-                        ),
+                builder: (_) => CupertinoActionSheet(
+                  title: const Text('Select Date'),
+                  actions: [
+                    SizedBox(
+                      height: 200,
+                      child: CupertinoDatePicker(
+                        mode: CupertinoDatePickerMode.date,
+                        initialDateTime: selectedDate,
+                        onDateTimeChanged: (d) => setState(() => selectedDate = d),
                       ),
-                    ],
-                    cancelButton: CupertinoActionSheetAction(
-                      child: const Text('Done'),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
                     ),
-                  );
-                },
+                  ],
+                  cancelButton: CupertinoActionSheetAction(
+                    child: const Text('Done'),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
               );
             },
             child: Container(
@@ -125,29 +130,11 @@ class _AddPhotoState extends State<AddPhoto> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  Text(
-                    _selectedMonth,  // Display selected month (3-letter abbreviation)
-                    style: TextStyle(fontSize: 10, color: Color(0x4a3C3C43)),
-                  ),
-                  CustomSvg(
-                    asset: "assets/icons/arrow_down.svg",
-                    color: Color(0xB2AEAEAE),
-                  ),
-                  Text(
-                    "|",
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.black.withAlpha((8 * 2.55).toInt()),
-                    ),
-                  ),
-                  Text(
-                    _selectedYear,  // Display selected year
-                    style: TextStyle(fontSize: 10, color: Color(0x4a3C3C43)),
-                  ),
-                  CustomSvg(
-                    asset: "assets/icons/arrow_down.svg",
-                    color: Color(0xB2AEAEAE),
-                  ),
+                  Text(monthLabel, style: const TextStyle(fontSize: 10, color: Color(0x4a3C3C43))),
+                  const CustomSvg(asset: "assets/icons/arrow_down.svg", color: Color(0xB2AEAEAE)),
+                  Text("|", style: TextStyle(fontSize: 18, color: Colors.black.withAlpha((8 * 2.55).toInt()))),
+                  Text(yearLabel, style: const TextStyle(fontSize: 10, color: Color(0x4a3C3C43))),
+                  const CustomSvg(asset: "assets/icons/arrow_down.svg", color: Color(0xB2AEAEAE)),
                 ],
               ),
             ),
@@ -160,7 +147,8 @@ class _AddPhotoState extends State<AddPhoto> {
             child: CustomButton(
               text: "Save",
               onTap: () {
-                Get.back();
+                final meta = PhotoMeta(file: image, title: captionCtrl.text.trim(), yearMonth: yearMonthApi);
+                Get.back(result: meta);
               },
             ),
           ),
@@ -169,3 +157,4 @@ class _AddPhotoState extends State<AddPhoto> {
     );
   }
 }
+

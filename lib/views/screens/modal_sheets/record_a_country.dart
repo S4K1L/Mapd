@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:wanderlink/views/screens/modal_sheets/record_country.dart';
-
 import '../../base/country_widget.dart';
 import 'country_picker.dart';
 
@@ -21,40 +20,22 @@ class _RecordACountryState extends State<RecordACountry> {
       padding: const EdgeInsets.only(top: 30, left: 24, right: 24),
       child: Column(
         children: [
-          Text(
-            "RECORD A NEW COUNTRY",
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-              color: Color(0xff0289F2),
-            ),
-          ),
+          const Text("RECORD A NEW COUNTRY",
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xff0289F2))),
           if (selectedCountry == null)
             Padding(
               padding: const EdgeInsets.only(top: 24),
-              child: CountryPicker(
-                onSubmit: (country) {
-                  setState(() {
-                    selectedCountry = country;
-                  });
-                },
-              ),
+              child: CountryPicker(onSubmit: (c) => setState(() => selectedCountry = c)),
             ),
           if (selectedCountry != null)
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 20),
-              child: CountryWidget(
-                countryCode: selectedCountry!,
-                isSelected: false,
-                showShadow: true,
-              ),
+              child: CountryWidget(countryCode: selectedCountry!, isSelected: false, showShadow: true),
             ),
           if (selectedCountry != null)
             RecordCountry(
               selectedCountry: selectedCountry,
-              onSubmit: () {
-                widget.onSubmit(selectedCountry!);
-              },
+              onSubmit: () => widget.onSubmit(selectedCountry!),
             ),
         ],
       ),
