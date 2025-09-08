@@ -1,136 +1,129 @@
+// views/screens/friends/friend_request.dart
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
 
-class FriendRequest extends StatelessWidget {
-  const FriendRequest({super.key});
+import '../../../controllers/friend_and_followers_controller.dart';
+
+class FollowRequests extends StatelessWidget {
+  FollowRequests({super.key});
+
+  final FriendsAndFollowersController ctrl = Get.put(FriendsAndFollowersController());
 
   @override
   Widget build(BuildContext context) {
     return CustomScaffold(
       tabIndex: 2,
-      title: "Friend Requests",
+      title: "Follow Requests",
       children: [
-        for (int i = 0; i < 4; i++)
-          Container(
-            height: 64,
-            margin: EdgeInsets.only(bottom: 2),
-            decoration: BoxDecoration(
-              color: Colors.white.withAlpha((80 * 2.55).toInt()),
-            ),
-            child: Row(
-              children: [
-                const SizedBox(width: 16),
-                ProfilePicture(
-                  size: 48,
-                  borderWidth: 0,
-                  image: "https://thispersondoesnotexist.com",
-                ),
-                const SizedBox(width: 16),
-                Text(
-                  "Lee Williamson",
-                  style: TextStyle(
-                    color: Color(0xff1B1A57),
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                  ),
-                ),
-                Spacer(),
+        Obx(() {
+          if (ctrl.isLoading.value) {
+            return const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          if (ctrl.followerRequest.isEmpty) {
+            return const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(
+                child: Text("No pending requests", style: TextStyle(color: Color(0xff65758C))),
+              ),
+            );
+          }
 
-                if ([0, 3, 2].contains(i))
-                  Row(
-                    spacing: 3,
-                    children: [
-                      Container(
-                        height: 22,
-                        width: 60,
-                        decoration: BoxDecoration(
-                          color: Color(0xbf007AFF),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Accept",
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Container(
-                        height: 22,
-                        width: 60,
-                        decoration: BoxDecoration(
-                          color: Color(0x8c808080),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Reject",
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10,
-                              color: Colors.white,
-                            ),
-                          ),
+          return Column(
+            children: List.generate(ctrl.followerRequest.length, (i) {
+              final item = ctrl.followerRequest[i];
+              final followId = item['follow_id'] as int;
+              final image = ctrl.getImageUrl(item['profile_pic']);
+              final name = (item['follower_name'] ?? "").toString().trim();
+              final email = (item['follower_email'] ?? "").toString().trim();
+              final displayName = name.isNotEmpty ? name : email;
+
+              return Container(
+                height: 64,
+                margin: const EdgeInsets.only(bottom: 2),
+                decoration: BoxDecoration(
+                  color: Colors.white.withAlpha((80 * 2.55).toInt()),
+                ),
+                child: Row(
+                  children: [
+                    const SizedBox(width: 16),
+                    ProfilePicture(
+                      size: 48,
+                      borderWidth: 0,
+                      image: image,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Text(
+                        displayName,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xff1B1A57),
+                          fontWeight: FontWeight.w500,
+                          fontSize: 16,
                         ),
                       ),
-                    ],
-                  ),
-                if ([1].contains(i))
-                  Row(
-                    spacing: 3,
-                    children: [
-                      Container(
-                        height: 22,
-                        width: 60,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: Color(0xffd0d0d0)),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "Accept",
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10,
-                              color: Color(0xff434343),
+                    ),
+                    Row(
+                      spacing: 3,
+                      children: [
+                        // ACCEPT
+                        GestureDetector(
+                          onTap: () => ctrl.acceptRequest(followId),
+                          child: Container(
+                            height: 22,
+                            width: 60,
+                            decoration: BoxDecoration(
+                              color: const Color(0xbf007AFF),
+                              borderRadius: BorderRadius.circular(99),
                             ),
-                          ),
-                        ),
-                      ),
-                      Container(
-                        height: 22,
-                        width: 60,
-                        decoration: BoxDecoration(
-                          color: Color(0xbf007AFF),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Padding(
-                            padding: const EdgeInsets.all(4.0),
-                            child: Text(
-                              "Follow Back",
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 10,
-                                color: Colors.white,
+                            child: const Center(
+                              child: Text(
+                                "Accept",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 10,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-
-                const SizedBox(width: 20),
-              ],
-            ),
-          ),
+                        // REJECT
+                        GestureDetector(
+                          onTap: () => ctrl.rejectRequest(followId),
+                          child: Container(
+                            height: 22,
+                            width: 60,
+                            decoration: BoxDecoration(
+                              color: const Color(0x8c808080),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: const Center(
+                              child: Text(
+                                "Reject",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 10,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 20),
+                  ],
+                ),
+              );
+            }),
+          );
+        }),
       ],
     );
   }

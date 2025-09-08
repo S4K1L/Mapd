@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:wanderlink/utils/app_icons.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 
@@ -64,7 +65,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ? CustomSvg(asset: AppIcons.logo, height: 37)
                 : Text(
                     title ?? "",
-                    style: TextStyle(fontWeight: FontWeight.w500, fontSize: 22),
+                    style: GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: 22),
                   ),
             Spacer(),
             trailing ?? SizedBox(height: 48, width: 48),

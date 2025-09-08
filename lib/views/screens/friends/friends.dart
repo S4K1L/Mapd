@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/friend_and_followers_controller.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/custom_search_bar.dart';
@@ -10,7 +11,8 @@ import 'package:wanderlink/views/screens/friends/messages.dart';
 import 'package:wanderlink/views/screens/friends/user_profile.dart';
 
 class Friends extends StatelessWidget {
-  const Friends({super.key});
+  Friends({super.key});
+  final FriendsAndFollowersController controller = Get.put(FriendsAndFollowersController());
 
   @override
   Widget build(BuildContext context) {
@@ -19,15 +21,15 @@ class Friends extends StatelessWidget {
       appbarPadding: false,
       tabIndex: 2,
       children: [
-        Row(
+        Obx(()=>Row(
           children: [
             const SizedBox(width: 24),
             Expanded(child: card("Messages", Messages(), 5)),
             const SizedBox(width: 24),
-            Expanded(child: card("Friend Requests", FriendRequest(), 1)),
+            Expanded(child: card("Follow Requests", FollowRequests(), controller.followerRequest.length.toInt())),
             const SizedBox(width: 24),
           ],
-        ),
+        ),),
         const SizedBox(height: 30),
         Padding(
           padding: EdgeInsetsGeometry.symmetric(horizontal: 24),

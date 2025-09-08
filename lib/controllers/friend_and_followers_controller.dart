@@ -5,14 +5,22 @@ import 'package:wanderlink/controllers/user_controller.dart';
 import 'package:wanderlink/services/api_service.dart';
 import 'package:wanderlink/utils/show_snackbar.dart';
 
-class FriendsController extends GetxController {
+class FriendsAndFollowersController extends GetxController {
   final api = ApiService();
 
   final UserController userController = Get.put(UserController());
   var isLoading = false.obs;
+  final isActioning = false.obs;
+  final followerRequest = <Map<String, dynamic>>[].obs;
   var friends = <dynamic>[].obs;
   var followers = <dynamic>[].obs;
   var blocked = <dynamic>[].obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    getFollowRequest();
+  }
 
   Future<void> fetchFriends() async {
     String id = userController.userInfo.value!.id.toString();
@@ -35,7 +43,29 @@ class FriendsController extends GetxController {
       final res = await api.get("api/v1/friend/user/followers/$id/", authReq: true);
       if (res.statusCode == 200) {
         final body = jsonDecode(res.body);
-        followers.value = body['data'];
+        // make sure it's a List<Map<String,dynamic>>
+        followers.assignAll(List<Map<String, dynamic>>.from(body['data'] ?? []));
+      }else{
+        followers.clear();
+      }
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> getFollowRequest() async {
+    isLoading.value = true;
+    try {
+      final res = await api.get(
+        "api/v1/friend/follow-requests/pending/",
+        authReq: true,
+      );
+      if (res.statusCode == 200) {
+        final body = jsonDecode(res.body);
+        // make sure it's a List<Map<String,dynamic>>
+        followerRequest.assignAll(List<Map<String, dynamic>>.from(body['data'] ?? []));
+      } else {
+        followerRequest.clear();
       }
     } finally {
       isLoading.value = false;
@@ -116,8 +146,6 @@ class FriendsController extends GetxController {
     }
   }
 
-
-
   Future<void> unfriendUser(int userId) async {
     final res = await api.post("api/v1/friend/unfriend/", {"user_id": userId}, authReq: true);
     if (res.statusCode == 200) {
@@ -127,10 +155,50 @@ class FriendsController extends GetxController {
   }
 
   Future<void> followBackUser(int userId) async {
-    final res = await api.post("api/v1/friend/follow/", {"user_id": userId}, authReq: true);
+    final res = await api.patch("follow-followback/$userId/",{},authReq: true);
     if (res.statusCode == 200) {
-      fetchFollowers(); // refresh list
+      fetchFollowers();
       Get.snackbar("Success", "Followed back");
+    }
+  }
+
+
+  Future<void> acceptRequest(int followId) async {
+    await _handleAction("api/v1/friend/follow-accept/$followId/", followId, actionLabel: "accepted");
+  }
+
+  Future<void> rejectRequest(int followId) async {
+    await _handleAction("api/v1/friend/follow-reject/$followId/", followId, actionLabel: "rejected");
+  }
+
+  Future<void> _handleAction(String endpoint, int followId, {required String actionLabel}) async {
+    if (isActioning.value) return;
+    isActioning.value = true;
+    try {
+      final res = await api.patch(endpoint, {}, authReq: true);
+
+      final ok = res.statusCode == 200;
+      String? serverMsg;
+      try {
+        serverMsg = jsonDecode(res.body)['message']?.toString();
+      } catch (_) {}
+
+      if (ok) {
+        // Optimistic remove so UI updates instantly
+        followers.removeWhere((e) => e['follow_id'] == followId);
+        followers.refresh();
+
+        // Optional: refetch to stay perfectly in sync with backend
+        await getFollowRequest();
+
+        customSnackBar("Success", serverMsg ?? "Follow request $actionLabel");
+      } else {
+        customSnackBar("Error", serverMsg ?? "Failed to $actionLabel the request");
+      }
+    } catch (e) {
+      customSnackBar("Error", "Something went wrong. Please try again.");
+    } finally {
+      isActioning.value = false;
     }
   }
 

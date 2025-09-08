@@ -15,12 +15,13 @@ class FriendsAndFollowers extends StatefulWidget {
 
 class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
   int index = 0;
-  final FriendsController friendController = Get.put(FriendsController());
+  final FriendsAndFollowersController friendController =
+  Get.put(FriendsAndFollowersController());
 
   @override
   void initState() {
     super.initState();
-    friendController.fetchFriends();
+    // friendController.fetchFriends(); // ❌ commented (no friends tab)
     friendController.fetchFollowers();
     friendController.getBlockListId();
   }
@@ -48,9 +49,9 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
             ),
             child: Row(
               children: [
-                buildTab("Friends", 0),
-                buildTab("Followers", 1),
-                buildTab("Blocked", 2),
+                // buildTab("Friends", 0), // ❌ removed Friends tab
+                buildTab("Followers", 0),
+                buildTab("Blocked", 1),
               ],
             ),
           ),
@@ -60,10 +61,8 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
         // List view
         Obx(() {
           final list = index == 0
-              ? friendController.friends
-              : index == 1
-              ? friendController.followers
-              : friendController.blocked;
+              ? friendController.followers // ✅ followers for tab 0
+              : friendController.blocked;   // ✅ blocked for tab 1
 
           if (friendController.isLoading.value) {
             return const Center(child: CircularProgressIndicator());
@@ -80,14 +79,12 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
               VoidCallback onPressed;
 
               if (index == 0) {
-                buttonText = "Unfriend";
-                onPressed = () => friendController.unfriendUser(user['id']);
-              } else if (index == 1) {
                 buttonText = "Follow Back";
                 onPressed = () => friendController.followBackUser(user['id']);
               } else {
                 buttonText = "Unblock";
-                onPressed = () => friendController.unblockUser(user['blocked_user']);
+                onPressed =
+                    () => friendController.unblockUser(user['blocked_user']);
               }
 
               return Container(
@@ -108,7 +105,7 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
                     Text(
                       user['full_name']?.isNotEmpty == true
                           ? user['full_name']
-                          : user['username'] ?? "Anonymous",
+                          : user['username'] ?? user['name'] ?? "Anonymous",
                       style: const TextStyle(
                         color: Color(0xff1B1A57),
                         fontWeight: FontWeight.w500,
