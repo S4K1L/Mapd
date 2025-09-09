@@ -577,57 +577,67 @@ class _CreateProfileState extends State<CreateProfile> {
             child: Obx(()=>CustomButton(
               isLoading: controller.isLoading.value,
               text: "Save",
-              onTap: ()async{
-                if (!widget.editProfile && userName == null) {
-                  setState(() {
-                    overlay = CreateUsername(
-                      onSubmit: (p0) async {
-                        setState(() {
-                          userName = p0;
-                        });
-                      },
-                      email: widget.email!,
-                      name: nameController.text,
-                      image: _image!,
-                      phone: phoneController.text,
-                      livesIn: livesIn!,
-                      birthDate: birthDate,
-                      countryFrom: countryFrom!,
-                      publicProfile: publicProfile,
-                      connectContacts: connectContacts,
+                onTap: () async {
+                  if (!widget.editProfile && userName == null) {
+                    // Validate required fields
+                    if (_image == null) {
+                      Get.snackbar("Missing Field", "Please select a profile picture.");
+                      return;
+                    }
+                    if (countryFrom == null) {
+                      Get.snackbar("Missing Field", "Please select your country.");
+                      return;
+                    }
+                    if (livesIn == null) {
+                      Get.snackbar("Missing Field", "Please select where you live.");
+                      return;
+                    }
 
-                    );
-                  });
-                }else {
-                  // Build payload
-                  Map<String, dynamic> payload = {
-                    "email": widget.email,
-                    "full_name": nameController.text,
-                    "username": controller.userInfo.value!.username,
-                    "phone": phoneController.text,
-                    "dob": birthDate != null
-                        ? "${birthDate!.year.toString().padLeft(4, '0')}-"
-                        "${birthDate!.month.toString().padLeft(2, '0')}-"
-                        "${birthDate!.day.toString().padLeft(2, '0')}"
-                        : null,
-                    "country": countryFrom,
-                    "lives_in": livesIn,
-                    "public_profile": publicProfile,
-                    "connect_contacts": controller.userInfo.value!.connectContacts,
-                  };
+                    setState(() {
+                      overlay = CreateUsername(
+                        onSubmit: (p0) async {
+                          setState(() {
+                            userName = p0;
+                          });
+                        },
+                        email: widget.email!,
+                        name: nameController.text,
+                        image: _image!, // now safe, already validated
+                        phone: phoneController.text,
+                        livesIn: livesIn!,
+                        birthDate: birthDate,
+                        countryFrom: countryFrom!,
+                        publicProfile: publicProfile,
+                        connectContacts: connectContacts,
+                      );
+                    });
+                  } else {
+                    // Build payload for update
+                    Map<String, dynamic> payload = {
+                      "email": widget.email,
+                      "full_name": nameController.text,
+                      "username": controller.userInfo.value?.username ?? userName,
+                      "phone": phoneController.text,
+                      "dob": birthDate != null
+                          ? "${birthDate!.year.toString().padLeft(4, '0')}-"
+                          "${birthDate!.month.toString().padLeft(2, '0')}-"
+                          "${birthDate!.day.toString().padLeft(2, '0')}"
+                          : null,
+                      "country": countryFrom,
+                      "lives_in": livesIn,
+                      "public_profile": publicProfile,
+                      "connect_contacts": controller.userInfo.value?.connectContacts ?? false,
+                    };
 
-                  // Only send profile_pic if the user picked a new image
-                  if (_image != null) {
-                    payload["profile_pic"] = _image; // File from device
+                    if (_image != null) {
+                      payload["profile_pic"] = _image; // only if new image selected
+                    }
+
+                    await Get.find<UserController>().updateInfo(payload);
+                    controller.getInfo();
+                    Get.back();
                   }
-
-                  // Call updateInfo with the correct payload
-                  await Get.find<UserController>().updateInfo(payload);
-                  controller.getInfo();
-                  Get.back();
                 }
-
-              },
             ),),
           ),
         ],

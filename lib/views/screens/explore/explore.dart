@@ -55,21 +55,21 @@ class _ExploreState extends State<Explore> {
     temp.clear();
     temp.addAll([
       for (var i in AppConstants.countryNames.keys)
-        if (AppConstants.countryNames[i]!.toLowerCase().contains(
-          searchText?.toLowerCase() ?? "",
-        ))
+        if (AppConstants.countryNames[i]!
+            .toLowerCase()
+            .contains(searchText?.toLowerCase() ?? ""))
           CountryWidget(
             countryCode: i,
             isSelected: false,
             onClick: () {
-              Get.to(() => CountryDetails());
+              Get.to(() => CountryDetails(countryCode: i)); // <-- pass code
             },
           ),
     ]);
-    temp.sort((a, b) {
-      String first = a.countryName.toLowerCase();
-      String second = b.countryName.toLowerCase();
 
+    temp.sort((a, b) {
+      final first = a.countryName.toLowerCase();
+      final second = b.countryName.toLowerCase();
       return first.compareTo(second);
     });
 
@@ -84,6 +84,7 @@ class _ExploreState extends State<Explore> {
       }
     }
   }
+
 
   PopupMenuButton<dynamic> sortButton() {
     return PopupMenuButton(

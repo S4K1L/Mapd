@@ -22,6 +22,13 @@ class _WorldSummeryState extends State<WorldSummery> {
   final UserController userController = Get.find<UserController>();
 
   @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    homeController.fetchTravelStats();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Obx(() => Stack(
       children: [

@@ -14,8 +14,7 @@ class MyCountriesController extends GetxController {
 
   var isLoading = false.obs;
 
-  Future<void> fetchTravelData() async {
-    String id = userController.userInfo.value!.id.toString();
+  Future<void> fetchTravelData(String id) async {
     try {
       isLoading.value = true;
 

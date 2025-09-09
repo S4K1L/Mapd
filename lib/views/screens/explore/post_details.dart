@@ -7,8 +7,8 @@ import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/screens/settings/report_form.dart';
 
 class PostDetails extends StatefulWidget {
-  final String url;
-  const PostDetails({super.key, required this.url});
+  final Map<String, dynamic> photo; // full photo object
+  const PostDetails({super.key, required this.photo});
 
   @override
   State<PostDetails> createState() => _PostDetailsState();
@@ -19,28 +19,38 @@ class _PostDetailsState extends State<PostDetails> {
 
   @override
   Widget build(BuildContext context) {
+    final photo = widget.photo;
+    final String url = photo['url'] ?? '';
+    final String title = photo['title'] ?? '';
+    final int month = photo['month'] ?? 0;
+    final int year = photo['year'] ?? 0;
+
+    // Optional formatting
+    final String monthName = _monthName(month);
+
     return CustomScaffold(
       enableBlur: enableBlur,
       tabIndex: 2,
       trailing: actionButton(),
       children: [
+        // User row (replace with real user/country data later if available)
         Row(
           spacing: 10,
           children: [
             const SizedBox(width: 10),
             ProfilePicture(
-              image: "https://thispersondoesnotexist.com",
+              image: "https://thispersondoesnotexist.com", // placeholder
               borderWidth: 0,
               size: 40,
             ),
             Text(
-              "Person Name",
+              "Traveler",
               style: TextStyle(
                 fontSize: 11,
                 color: Colors.black.withAlpha((65 * 2.55).toInt()),
               ),
             ),
-            Text(
+            const Text(
               "|",
               style: TextStyle(
                 fontSize: 15,
@@ -49,34 +59,43 @@ class _PostDetailsState extends State<PostDetails> {
               ),
             ),
             Text(
-              "Country",
-              style: TextStyle(fontSize: 11, color: Colors.black),
+              photo['country']?.toUpperCase() ?? "Unknown",
+              style: const TextStyle(fontSize: 11, color: Colors.black),
             ),
           ],
         ),
+
         const SizedBox(height: 8),
+
+        // Actual photo
         CustomNetworkedImage(
-          url: "https://picsum.photos/seed/${widget.url}/800/800",
+          url: url,
           width: MediaQuery.of(context).size.width,
           fit: BoxFit.fitWidth,
           radius: 0,
         ),
+
         const SizedBox(height: 12),
+
+        // Caption (title)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Text(
-            "martin Andorra is literally the most picturesque place I’ve ever been to 😍",
-            style: TextStyle(fontSize: 14, color: Colors.black),
+            title.isNotEmpty ? title : "No caption",
+            style: const TextStyle(fontSize: 14, color: Colors.black),
           ),
         ),
+
         const SizedBox(height: 6),
+
+        // Date
         Align(
           alignment: Alignment.centerLeft,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Text(
-              "May 2023",
-              style: TextStyle(fontSize: 14, color: Color(0xB81B1F26)),
+              "$monthName $year",
+              style: const TextStyle(fontSize: 14, color: Color(0xB81B1F26)),
             ),
           ),
         ),
@@ -91,7 +110,7 @@ class _PostDetailsState extends State<PostDetails> {
           enableBlur = false;
         });
         if (value == 0) {
-          Get.to(() => ReportForm(isPost: true));
+          Get.to(() => const ReportForm(isPost: true));
         }
       },
       onCanceled: () {
@@ -114,8 +133,8 @@ class _PostDetailsState extends State<PostDetails> {
           child: Container(
             width: double.infinity,
             height: 25,
-            padding: EdgeInsets.only(left: 6),
-            child: Align(
+            padding: const EdgeInsets.only(left: 6),
+            child: const Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 'Report',
@@ -132,9 +151,17 @@ class _PostDetailsState extends State<PostDetails> {
       child: Container(
         height: 48,
         width: 48,
-        decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
         child: Center(child: CustomSvg(asset: "assets/icons/three_dot.svg")),
       ),
     );
+  }
+
+  String _monthName(int month) {
+    const months = [
+      "", "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    return (month > 0 && month <= 12) ? months[month] : "";
   }
 }

@@ -1,23 +1,26 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/country_details_controller.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/custom_modal_sheet.dart';
 import 'package:wanderlink/views/base/custom_networked_image.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/base/simple_switch.dart';
-import 'package:wanderlink/views/screens/explore/post_details.dart';
 import 'package:wanderlink/views/screens/modal_sheets/record_country.dart';
 
 class CountryDetails extends StatefulWidget {
-  const CountryDetails({super.key});
+  final String countryCode; // <-- REQUIRED
+  const CountryDetails({super.key, required this.countryCode});
 
   @override
   State<CountryDetails> createState() => _CountryDetailsState();
 }
 
 class _CountryDetailsState extends State<CountryDetails> {
+  final CountryDetailsController c = Get.put(CountryDetailsController());
+
   int buttonsIndex = 1;
   int imageIndex = 0;
   int postsIndex = 0;
@@ -31,21 +34,27 @@ class _CountryDetailsState extends State<CountryDetails> {
   bool lived = false;
 
   @override
+  void initState() {
+    super.initState();
+    // defer to after first frame to avoid setState during build issues
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      c.load(widget.countryCode);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return CustomModalSheet(
       overlay: overlay,
       showModal: overlay != null,
-      onTapOutside: () {
-        setState(() {
-          overlay = null;
-        });
-      },
+      onTapOutside: () => setState(() => overlay = null),
       child: CustomScaffold(
         hasAppbar: false,
         sidePadding: 0,
         floatingBackButton: true,
         tabIndex: 1,
         children: [
+          // HEADER IMAGE + FLAG
           Stack(
             clipBehavior: Clip.none,
             children: [
@@ -53,16 +62,10 @@ class _CountryDetailsState extends State<CountryDetails> {
                 height: MediaQuery.of(context).size.height / 2.5,
                 width: MediaQuery.of(context).size.width,
                 child: CachedNetworkImage(
-                  imageUrl:
-                      "https://picsum.photos/seed/country$imageIndex/400/400",
+                  imageUrl: "https://picsum.photos/seed/country$imageIndex/800/600",
                   fit: BoxFit.cover,
-                  progressIndicatorBuilder: (context, url, progress) {
-                    return Center(
-                      child: CircularProgressIndicator(
-                        color: Color(0xff007AFF),
-                      ),
-                    );
-                  },
+                  progressIndicatorBuilder: (_, __, ___) =>
+                  const Center(child: CircularProgressIndicator(color: Color(0xff007AFF))),
                 ),
               ),
               Positioned(
@@ -72,73 +75,26 @@ class _CountryDetailsState extends State<CountryDetails> {
                 right: 26,
                 child: Row(
                   children: [
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          imageIndex -= 1;
-                        });
-                      },
-                      child: Opacity(
-                        opacity: 0.50,
-                        child: Container(
-                          height: 24,
-                          width: 24,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white,
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              color: Color(0xff130F26),
-                              size: 16,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Spacer(),
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          imageIndex += 1;
-                        });
-                      },
-                      child: Opacity(
-                        opacity: 0.50,
-                        child: Container(
-                          height: 24,
-                          width: 24,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white,
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: Color(0xff130F26),
-                              size: 16,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    _arrowBtn(onTap: () => setState(() => imageIndex = (imageIndex - 1).clamp(0, 999))),
+                    const Spacer(),
+                    _arrowBtn(isForward: true, onTap: () => setState(() => imageIndex++)),
                   ],
                 ),
               ),
+              // FLAG BUBBLE
               Positioned(
                 bottom: -40,
                 left: 0,
                 right: 0,
-                child: Stack(
+                child: Obx(() => Stack(
                   alignment: Alignment.center,
                   children: [
                     Container(
                       height: 80,
                       width: 80,
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [Color(0xFF6DC3F2), Color(0xFF0289F2)],
@@ -148,7 +104,7 @@ class _CountryDetailsState extends State<CountryDetails> {
                     Container(
                       height: 70,
                       width: 70,
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
@@ -156,21 +112,23 @@ class _CountryDetailsState extends State<CountryDetails> {
                         child: ClipRRect(
                           borderRadius: BorderRadiusGeometry.circular(4),
                           child: CustomSvg(
-                            asset: "assets/flags/ad.svg",
+                            asset: c.flagAsset, // <-- dynamic
                             width: 52,
                           ),
                         ),
                       ),
                     ),
                   ],
-                ),
+                )),
               ),
             ],
           ),
           const SizedBox(height: 50),
+
+          // TITLE + META
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            child: Row(
+            child: Obx(() => Row(
               children: [
                 Expanded(
                   flex: 3,
@@ -179,18 +137,20 @@ class _CountryDetailsState extends State<CountryDetails> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(left: 4.0),
-                        child: Text("Andorra", style: TextStyle(fontSize: 17)),
+                        child: Text(
+                          c.countryName.value.isEmpty
+                              ? widget.countryCode.toUpperCase()
+                              : c.countryName.value,
+                          style: const TextStyle(fontSize: 17),
+                        ),
                       ),
                       const SizedBox(height: 5),
                       Row(
                         children: [
-                          CustomSvg(
-                            asset: "assets/icons/location.svg",
-                            size: 24,
-                          ),
+                          const CustomSvg(asset: "assets/icons/location.svg", size: 24),
                           Text(
-                            "Europe",
-                            style: TextStyle(
+                            c.continent.value.isEmpty ? "—" : c.continent.value,
+                            style: const TextStyle(
                               fontWeight: FontWeight.w500,
                               fontSize: 12,
                               color: Color(0xff7A7289),
@@ -201,6 +161,7 @@ class _CountryDetailsState extends State<CountryDetails> {
                     ],
                   ),
                 ),
+                // "Visited by friends" (still static, keep your design)
                 Expanded(
                   flex: 2,
                   child: Column(
@@ -219,7 +180,7 @@ class _CountryDetailsState extends State<CountryDetails> {
                         children: [
                           Stack(
                             clipBehavior: Clip.none,
-                            children: [
+                            children: const [
                               ProfilePicture(
                                 size: 32,
                                 image: "https://thispersondoesnotexist.com",
@@ -247,7 +208,7 @@ class _CountryDetailsState extends State<CountryDetails> {
                             ],
                           ),
                           const SizedBox(width: 42),
-                          Text(
+                          const Text(
                             "5",
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
@@ -256,13 +217,9 @@ class _CountryDetailsState extends State<CountryDetails> {
                             ),
                           ),
                           const SizedBox(width: 2),
-                          Text(
+                          const Text(
                             "friends",
-                            style: TextStyle(
-                              fontSize: 11,
-                              height: 1.1,
-                              color: Color(0xff999999),
-                            ),
+                            style: TextStyle(fontSize: 11, height: 1.1, color: Color(0xff999999)),
                           ),
                         ],
                       ),
@@ -270,54 +227,13 @@ class _CountryDetailsState extends State<CountryDetails> {
                   ),
                 ),
               ],
-            ),
+            )),
           ),
+
+          // TABS
           const SizedBox(height: 10),
-          Container(
-            height: 50,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              color: Colors.white.withAlpha(225),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  for (int i = 0; i < buttons.length; i++)
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          buttonsIndex = i;
-                        });
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8.5),
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: buttonsIndex == i
-                              ? Color(0xff007AFF)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Center(
-                          child: Text(
-                            buttons[i],
-                            style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 11,
-                              color: buttonsIndex == i
-                                  ? Colors.white
-                                  : Colors.black,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
+          _tabs(),
+
           const SizedBox(height: 20),
           if (buttonsIndex == 0) record(),
           if (buttonsIndex == 1) profile(),
@@ -327,6 +243,71 @@ class _CountryDetailsState extends State<CountryDetails> {
       ),
     );
   }
+
+  // --- UI helpers ---
+
+  Widget _arrowBtn({bool isForward = false, required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Opacity(
+        opacity: 0.50,
+        child: Container(
+          height: 24,
+          width: 24,
+          decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+          child: Center(
+            child: Icon(
+              isForward ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
+              color: const Color(0xff130F26),
+              size: 16,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tabs() {
+    return Container(
+      height: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: Colors.white.withAlpha(225),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (int i = 0; i < buttons.length; i++)
+              GestureDetector(
+                onTap: () => setState(() => buttonsIndex = i),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.5),
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: buttonsIndex == i ? const Color(0xff007AFF) : Colors.white,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Center(
+                    child: Text(
+                      buttons[i],
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 11,
+                        color: buttonsIndex == i ? Colors.white : Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // --- SECTIONS ---
 
   Widget record() {
     return Padding(
@@ -340,33 +321,27 @@ class _CountryDetailsState extends State<CountryDetails> {
                 overlay = Padding(
                   padding: const EdgeInsets.only(top: 33, left: 40, right: 40),
                   child: RecordCountry(
-                    onSubmit: () => setState(() {
-                      overlay = null;
-                    }),
+                    selectedCountry: widget.countryCode, // <-- pass code
+                    onSubmit: () => setState(() => overlay = null),
                   ),
                 );
               });
             },
             child: Container(
               height: 44,
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+              child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 5,
                 children: [
                   CustomSvg(asset: "assets/icons/edit_blue.svg"),
-                  Text(
-                    "Edit",
-                    style: TextStyle(color: Color(0xb81B1F26), fontSize: 11),
-                  ),
+                  Text("Edit", style: TextStyle(color: Color(0xb81B1F26), fontSize: 11)),
                 ],
               ),
             ),
           ),
+          // read-only preview (kept as-is)
           IgnorePointer(
             child: Column(
               spacing: 10,
@@ -375,39 +350,26 @@ class _CountryDetailsState extends State<CountryDetails> {
                   height: 35,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: Color(0xff34C759).withAlpha((45 * 2.55).toInt()),
+                    color: const Color(0xff34C759).withAlpha((45 * 2.55).toInt()),
                     borderRadius: BorderRadius.circular(99),
                   ),
-                  child: Row(
-                    children: [
-                      const SizedBox(width: 28),
-                      Text(
-                        "Visited",
-                        style: TextStyle(color: Colors.black, fontSize: 13),
-                      ),
-                      Spacer(),
-                      SimpleSwitch(
-                        value: visited,
-                        onChanged: () {
-                          setState(() {
-                            visited = !visited;
-                          });
-                        },
-                      ),
-                      const SizedBox(width: 24),
-                    ],
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text("Visited", style: TextStyle(color: Colors.black, fontSize: 13)),
+                        SimpleSwitch(value: visited, onChanged: () => setState(() => visited = !visited)),
+                      ],
+                    ),
                   ),
                 ),
+                // times visited + lived here (unchanged UI)
                 Padding(
-                  padding: const EdgeInsets.only(
-                    left: 7,
-                    right: 7,
-                    top: 2,
-                    bottom: 4,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 7),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const SizedBox(width: 12),
                       Expanded(
                         child: Container(
                           height: 25,
@@ -415,86 +377,57 @@ class _CountryDetailsState extends State<CountryDetails> {
                             color: Colors.white.withAlpha((90 * 2.55).toInt()),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Row(
-                            children: [
-                              const SizedBox(width: 12),
-                              Text(
-                                "Times Visited",
-                                style: TextStyle(
-                                  color: Color(0xff273430),
-                                  fontSize: 10,
-                                ),
-                              ),
-                              Spacer(),
-                              Container(
-                                height: 16,
-                                width: 16,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(3),
-                                  border: Border.all(color: Color(0x4a3C3C43)),
-                                ),
-                                child: TextField(
-                                  keyboardType: TextInputType.number,
-                                  decoration: InputDecoration(
-                                    isDense: true,
-                                    isCollapsed: true,
-                                    border: InputBorder.none,
-                                  ),
-                                  cursorColor: Color(0xff007AFF),
-                                  cursorHeight: 16,
-                                ),
-                              ),
-                              const SizedBox(width: 17),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              lived = !lived;
-                            });
-                          },
-                          child: Container(
-                            height: 25,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withAlpha(
-                                (90 * 2.55).toInt(),
-                              ),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 17),
                             child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const SizedBox(width: 12),
-                                Text(
-                                  "Lived here",
-                                  style: TextStyle(
-                                    color: Color(0xff273430),
-                                    fontSize: 10,
-                                  ),
-                                ),
-                                Spacer(),
+                                const Text("Times Visited", style: TextStyle(color: Color(0xff273430), fontSize: 10)),
                                 Container(
                                   height: 16,
                                   width: 16,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(3),
-                                    border: Border.all(
-                                      color: lived
-                                          ? Color(0xff007AFF)
-                                          : Color(0x4a3C3C43),
-                                    ),
+                                    border: Border.all(color: const Color(0x4a3C3C43)),
+                                  ),
+                                  child: const TextField(
+                                    keyboardType: TextInputType.number,
+                                    decoration: InputDecoration(isDense: true, isCollapsed: true, border: InputBorder.none),
+                                    cursorColor: Color(0xff007AFF),
+                                    cursorHeight: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 10,),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => lived = !lived),
+                          child: Container(
+                            height: 25,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withAlpha((90 * 2.55).toInt()),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                const SizedBox(width: 12),
+                                const Text("Lived here", style: TextStyle(color: Color(0xff273430), fontSize: 10)),
+                                const Spacer(),
+                                Container(
+                                  height: 16,
+                                  width: 16,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(3),
+                                    border: Border.all(color: lived ? const Color(0xff007AFF) : const Color(0x4a3C3C43)),
                                   ),
                                   child: Center(
                                     child: lived
-                                        ? Icon(
-                                            Icons.check_rounded,
-                                            size: 16,
-                                            color: Color(0xff007AFF),
-                                          )
-                                        : Container(),
+                                        ? const Icon(Icons.check_rounded, size: 16, color: Color(0xff007AFF))
+                                        : const SizedBox.shrink(),
                                   ),
                                 ),
                                 const SizedBox(width: 17),
@@ -503,85 +436,21 @@ class _CountryDetailsState extends State<CountryDetails> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
                     ],
                   ),
                 ),
-                Container(
-                  height: 35,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Color(0x1f767680),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Row(
-                    children: [
-                      const SizedBox(width: 28),
-                      Text(
-                        "Bucket List",
-                        style: TextStyle(color: Colors.black, fontSize: 13),
-                      ),
-                      Spacer(),
-                      SimpleSwitch(
-                        value: bucket,
-                        onChanged: () {
-                          setState(() {
-                            bucket = !bucket;
-                          });
-                        },
-                      ),
-                      const SizedBox(width: 28),
-                    ],
-                  ),
-                ),
-                Container(
-                  height: 35,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Color(0x1f767680),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Row(
-                    children: [
-                      const SizedBox(width: 28),
-                      Text(
-                        "Favourite",
-                        style: TextStyle(color: Colors.black, fontSize: 13),
-                      ),
-                      Spacer(),
-                      SimpleSwitch(
-                        value: fav,
-                        onChanged: () {
-                          setState(() {
-                            fav = !fav;
-                          });
-                        },
-                      ),
-                      const SizedBox(width: 28),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
+                _pill("Bucket List", bucket, () => setState(() => bucket = !bucket)),
+                _pill("Favourite", fav, () => setState(() => fav = !fav)),
+                // preview row (kept static)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8.0),
                   child: Row(
                     spacing: 20,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      CustomNetworkedImage(
-                        randomSeed: "country1",
-                        height: 50,
-                        width: 80,
-                      ),
-                      CustomNetworkedImage(
-                        randomSeed: "country2",
-                        height: 50,
-                        width: 80,
-                      ),
-                      CustomNetworkedImage(
-                        randomSeed: "country3",
-                        height: 50,
-                        width: 80,
-                      ),
+                      CustomNetworkedImage(randomSeed: "country1", height: 50, width: 80),
+                      CustomNetworkedImage(randomSeed: "country2", height: 50, width: 80),
+                      CustomNetworkedImage(randomSeed: "country3", height: 50, width: 80),
                     ],
                   ),
                 ),
@@ -594,58 +463,89 @@ class _CountryDetailsState extends State<CountryDetails> {
     );
   }
 
-  Widget profile() {
-    Map<String, String> data = {
-      "Constituent Of": "------",
-      "Region / Territory Of": "------",
-      "Capital City": "Andorra la Vella",
-      "Continent": "Europe",
-      "Neighbouring Countries": "France, Spain",
-      "Official Language": "Catalan",
-      "Population": "80,856",
-      "Status": "UN recognised country",
-    };
-    return Column(
-      children: [
-        for (var i in data.entries)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 20),
-            child: Row(
-              children: [
-                const SizedBox(width: 38),
-                Text(
-                  i.key,
-                  style: TextStyle(
-                    color: Color(0xff0078BC),
-                    fontWeight: FontWeight.w500,
-                    fontSize: 12,
-                  ),
-                ),
-                Spacer(),
-                Text(
-                  i.value,
-                  style: TextStyle(color: Color(0xff273430), fontSize: 12),
-                ),
-                const SizedBox(width: 38),
-              ],
-            ),
-          ),
-
-        const SizedBox(height: 10),
-        Container(width: double.infinity, height: 1, color: Color(0xffC4C4C4)),
-        const SizedBox(height: 24),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 27),
-          child: Text(
-            "Nestled in the Pyrenees between France and Spain, Andorra is one of Europe's smallest countries. Known for its ski resorts, tax-free shopping, and Romanesque churches, it’s a blend of Catalan culture and mountain charm. The official language is Catalan. Despite its size, Andorra maintains a high quality of life and robust tourism.",
-            style: TextStyle(),
-          ),
-        ),
-      ],
+  Widget _pill(String text, bool value, VoidCallback onChanged) {
+    return Container(
+      height: 35,
+      width: double.infinity,
+      decoration: BoxDecoration(color: const Color(0x1f767680), borderRadius: BorderRadius.circular(99)),
+      child: Row(
+        children: [
+          const SizedBox(width: 28),
+          Text(text, style: const TextStyle(color: Colors.black, fontSize: 13)),
+          const Spacer(),
+          SimpleSwitch(value: value, onChanged: onChanged),
+          const SizedBox(width: 28),
+        ],
+      ),
     );
   }
 
+  Widget profile() {
+    return Obx(() {
+      final info = {
+        "Constituent Of": c.constituentOf.value.isEmpty ? "—" : c.constituentOf.value,
+        "Region / Territory Of": c.region.value.isEmpty ? "—" : c.region.value,
+        "Capital City": c.capital.value.isEmpty ? "—" : c.capital.value,
+        "Continent": c.continent.value.isEmpty ? "—" : c.continent.value,
+        "Neighbouring Countries": c.neighboursText,
+        "Official Language": c.officialLanguage.value.isEmpty ? "—" : c.officialLanguage.value,
+        "Population": c.populationText,
+        "Status": c.status.value.isEmpty ? "—" : c.status.value,
+      };
+
+      if (c.isLoading.value && c.countryName.value.isEmpty) {
+        return const Padding(
+          padding: EdgeInsets.all(24.0),
+          child: Center(child: CircularProgressIndicator()),
+        );
+      }
+
+      return Column(
+        children: [
+          for (var e in info.entries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Row(
+                children: [
+                  const SizedBox(width: 38),
+                  Text(
+                    e.key,
+                    style: const TextStyle(
+                      color: Color(0xff0078BC),
+                      fontWeight: FontWeight.w500,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const Spacer(),
+                  Flexible(
+                    child: Text(
+                      e.value,
+                      textAlign: TextAlign.right,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0xff273430), fontSize: 12),
+                    ),
+                  ),
+                  const SizedBox(width: 38),
+                ],
+              ),
+            ),
+          const SizedBox(height: 10),
+          Container(width: double.infinity, height: 1, color: const Color(0xffC4C4C4)),
+          const SizedBox(height: 24),
+          // Description placeholder (keep your static copy or replace later with API field if provided)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 27),
+            child: Text(
+              "Nestled in the Pyrenees between France and Spain, Andorra is one of Europe's smallest countries. Known for its ski resorts, tax-free shopping, and Romanesque churches, it’s a blend of Catalan culture and mountain charm. The official language is Catalan. Despite its size, Andorra maintains a high quality of life and robust tourism.",
+            ),
+          ),
+        ],
+      );
+    });
+  }
+
   Widget friends() {
+    // unchanged UI (stub data)
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
@@ -653,13 +553,10 @@ class _CountryDetailsState extends State<CountryDetails> {
         children: [
           friendSection("Visited", 9),
           const SizedBox(height: 22),
-
           friendSection("Lived in", 2),
           const SizedBox(height: 22),
-
           friendSection("Bucket Listed", 1),
           const SizedBox(height: 22),
-
           friendSection("Favourited", 2),
           const SizedBox(height: 22),
         ],
@@ -673,17 +570,11 @@ class _CountryDetailsState extends State<CountryDetails> {
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 7, bottom: 10),
-          child: Text(
-            "$title:",
-            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
-          ),
+          child: Text(title + ":", style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
         ),
         Container(
           height: 90,
-          decoration: BoxDecoration(
-            color: Colors.white.withAlpha(125),
-            borderRadius: BorderRadius.circular(10),
-          ),
+          decoration: BoxDecoration(color: Colors.white.withAlpha(125), borderRadius: BorderRadius.circular(10)),
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
@@ -698,7 +589,7 @@ class _CountryDetailsState extends State<CountryDetails> {
                       Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          ProfilePicture(
+                          const ProfilePicture(
                             borderWidth: 0,
                             image: "https://thispersondoesnotexist.com",
                             size: 50,
@@ -707,9 +598,7 @@ class _CountryDetailsState extends State<CountryDetails> {
                             "Name",
                             style: TextStyle(
                               fontSize: 11,
-                              color: Colors.black.withAlpha(
-                                (65 * 2.55).toInt(),
-                              ),
+                              color: Colors.black.withAlpha((65 * 2.55).toInt()),
                             ),
                           ),
                         ],
@@ -724,9 +613,7 @@ class _CountryDetailsState extends State<CountryDetails> {
                             decoration: BoxDecoration(
                               border: Border.all(
                                 width: 0.5,
-                                color: Colors.black.withAlpha(
-                                  (40 * 2.55).toInt(),
-                                ),
+                                color: Colors.black.withAlpha((40 * 2.55).toInt()),
                               ),
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(99),
@@ -737,9 +624,7 @@ class _CountryDetailsState extends State<CountryDetails> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 9,
-                                  color: Colors.black.withAlpha(
-                                    (65 * 2.55).toInt(),
-                                  ),
+                                  color: Colors.black.withAlpha((65 * 2.55).toInt()),
                                 ),
                               ),
                             ),
@@ -764,13 +649,7 @@ class _CountryDetailsState extends State<CountryDetails> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(10),
-            boxShadow: [
-              BoxShadow(
-                offset: Offset(0, 2),
-                blurRadius: 4,
-                color: Colors.black12,
-              ),
-            ],
+            boxShadow: const [BoxShadow(offset: Offset(0, 2), blurRadius: 4, color: Colors.black12)],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -778,46 +657,31 @@ class _CountryDetailsState extends State<CountryDetails> {
               Expanded(
                 child: GestureDetector(
                   behavior: HitTestBehavior.translucent,
-                  onTap: () {
-                    setState(() {
-                      postsIndex = 0;
-                    });
-                  },
+                  onTap: () => setState(() => postsIndex = 0),
                   child: CustomSvg(
                     asset: "assets/icons/social.svg",
                     size: postsIndex == 0 ? 30 : 24,
-                    color: postsIndex == 0
-                        ? Color(0xff007AFF)
-                        : Color(0x4a3C3C43),
+                    color: postsIndex == 0 ? const Color(0xff007AFF) : const Color(0x4a3C3C43),
                   ),
                 ),
               ),
               Expanded(
                 child: GestureDetector(
                   behavior: HitTestBehavior.translucent,
-                  onTap: () {
-                    setState(() {
-                      postsIndex = 1;
-                    });
-                  },
+                  onTap: () => setState(() => postsIndex = 1),
                   child: CustomSvg(
                     asset: "assets/icons/world.svg",
                     size: postsIndex == 1 ? 30 : 24,
-                    color: postsIndex == 1
-                        ? Color(0xff007AFF)
-                        : Color(0x4a3C3C43),
+                    color: postsIndex == 1 ? const Color(0xff007AFF) : const Color(0x4a3C3C43),
                   ),
                 ),
               ),
             ],
           ),
         ),
-        Padding(
-          padding: EdgeInsetsGeometry.symmetric(vertical: 12),
-          child: Text(
-            postsIndex == 0 ? "friends feed" : "global feed",
-            style: TextStyle(fontSize: 11, color: Color(0xb81B1F26)),
-          ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 12),
+          child: Text("friends feed", style: TextStyle(fontSize: 11, color: Color(0xb81B1F26))),
         ),
         Wrap(
           spacing: 2,
@@ -826,7 +690,8 @@ class _CountryDetailsState extends State<CountryDetails> {
             for (int i = 0; i < 70; i++)
               GestureDetector(
                 onTap: () {
-                  Get.to(() => PostDetails(url: "countryPosts$postsIndex$i"));
+                  // Example: navigate to a post details, when you have real post & media data
+                  // Get.to(() => PostDetails(url: "countryPosts$postsIndex$i"));
                 },
                 child: CustomNetworkedImage(
                   randomSeed: "countryPosts$postsIndex$i",

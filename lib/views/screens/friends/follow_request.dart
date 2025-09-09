@@ -1,4 +1,4 @@
-// views/screens/friends/friend_request.dart
+// views/screens/friends/follow_request.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
@@ -38,8 +38,8 @@ class FollowRequests extends StatelessWidget {
               final item = ctrl.followerRequest[i];
               final followId = item['follow_id'] as int;
               final image = ctrl.getImageUrl(item['profile_pic']);
-              final name = (item['follower_name'] ?? "").toString().trim();
-              final email = (item['follower_email'] ?? "").toString().trim();
+              final name = (item['requester_name'] ?? "").toString().trim();
+              final email = (item['requester_email'] ?? "").toString().trim();
               final displayName = name.isNotEmpty ? name : email;
 
               return Container(

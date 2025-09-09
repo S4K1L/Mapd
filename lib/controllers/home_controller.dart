@@ -34,12 +34,6 @@ class HomeController extends GetxController {
   var bucketListCountries = <String>[].obs;
   var favoriteCountries = <String>[].obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-    fetchTravelStats();
-  }
-
   /// Fetch travel stats from API
   Future<void> fetchTravelStats() async {
     String id = userController.userInfo.value!.id.toString();

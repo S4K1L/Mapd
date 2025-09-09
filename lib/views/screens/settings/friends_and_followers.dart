@@ -21,9 +21,9 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
   @override
   void initState() {
     super.initState();
-    // friendController.fetchFriends(); // ❌ commented (no friends tab)
-    friendController.fetchFollowers();
-    friendController.getBlockListId();
+    friendController.fetchFriends();   // ✅ friends
+    friendController.fetchFollowers(); // ✅ followers
+    friendController.getBlockListId(); // ✅ blocked
   }
 
   @override
@@ -49,9 +49,9 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
             ),
             child: Row(
               children: [
-                // buildTab("Friends", 0), // ❌ removed Friends tab
-                buildTab("Followers", 0),
-                buildTab("Blocked", 1),
+                buildTab("Friends", 0),
+                buildTab("Followers", 1),
+                buildTab("Blocked", 2),
               ],
             ),
           ),
@@ -61,8 +61,10 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
         // List view
         Obx(() {
           final list = index == 0
-              ? friendController.followers // ✅ followers for tab 0
-              : friendController.blocked;   // ✅ blocked for tab 1
+              ? friendController.friends
+              : index == 1
+              ? friendController.followers
+              : friendController.blocked;
 
           if (friendController.isLoading.value) {
             return const Center(child: CircularProgressIndicator());
@@ -75,16 +77,21 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
           return Column(
             children: list.map((user) {
               final image = friendController.getImageUrl(user['profile_pic']);
-              String buttonText;
-              VoidCallback onPressed;
 
-              if (index == 0) {
-                buttonText = "Follow Back";
-                onPressed = () => friendController.followBackUser(user['id']);
-              } else {
-                buttonText = "Unblock";
-                onPressed =
-                    () => friendController.unblockUser(user['blocked_user']);
+              // Decide the trailing action (none for Friends tab)
+              Widget trailing = const SizedBox.shrink();
+              if (index == 1) {
+                // Followers -> Follow Back
+                trailing = _actionButton(
+                  label: "Follow Back",
+                  onTap: () => friendController.followBackUser(user['id']),
+                );
+              } else if (index == 2) {
+                // Blocked -> Unblock
+                trailing = _actionButton(
+                  label: "Unblock",
+                  onTap: () => friendController.unblockUser(user['blocked_user']),
+                );
               }
 
               return Container(
@@ -102,38 +109,21 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
                       image: image,
                     ),
                     const SizedBox(width: 16),
-                    Text(
-                      user['full_name']?.isNotEmpty == true
-                          ? user['full_name']
-                          : user['username'] ?? user['name'] ?? "Anonymous",
-                      style: const TextStyle(
-                        color: Color(0xff1B1A57),
-                        fontWeight: FontWeight.w500,
-                        fontSize: 16,
+                    Expanded(
+                      child: Text(
+                        user['full_name']?.isNotEmpty == true
+                            ? user['full_name']
+                            : user['username'] ?? user['name'] ?? "Anonymous",
+                        style: const TextStyle(
+                          color: Color(0xff1B1A57),
+                          fontWeight: FontWeight.w500,
+                          fontSize: 16,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const Spacer(),
-                    GestureDetector(
-                      onTap: onPressed,
-                      child: Container(
-                        height: 25,
-                        width: 90,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: const Color(0xff090909)),
-                        ),
-                        child: Center(
-                          child: Text(
-                            buttonText,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 10,
-                              fontFamily: "nunito",
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    // Only show trailing action on non-Friends tabs
+                    if (index != 0) trailing,
                     const SizedBox(width: 20),
                   ],
                 ),
@@ -142,6 +132,30 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
           );
         }),
       ],
+    );
+  }
+
+  Widget _actionButton({required String label, required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 25,
+        width: 90,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(99),
+          border: Border.all(color: const Color(0xff090909)),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 10,
+              fontFamily: "nunito",
+            ),
+          ),
+        ),
+      ),
     );
   }
 

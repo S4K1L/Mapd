@@ -1,8 +1,11 @@
+// leaderboard.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/screens/friends/user_profile_locked.dart';
+
+import '../../../controllers/leader_board_controller.dart';
 
 class Leaderboard extends StatefulWidget {
   const Leaderboard({super.key});
@@ -12,7 +15,31 @@ class Leaderboard extends StatefulWidget {
 }
 
 class _LeaderboardState extends State<Leaderboard> {
-  int tabIndex = 0;
+  int tabIndex = 0; // 0 = Global, 1 = Friends
+  final LeaderboardController lb = Get.put(LeaderboardController());
+
+  @override
+  void initState() {
+    super.initState();
+    // Defer Rx mutations until after first frame to avoid "during build" errors
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      lb.setSource(LeaderboardSource.global);
+      // Optionally preload both:
+      // lb.fetchGlobalLeaderboard();
+      // lb.fetchFriendsLeaderboard();
+    });
+  }
+
+  void _onTabChanged(int i) {
+    if (tabIndex == i) return;
+    setState(() => tabIndex = i);
+    // Defer the Rx update one frame to avoid mutating during the same build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      lb.setSource(i == 0 ? LeaderboardSource.global : LeaderboardSource.friends);
+      // If lazy-loading friends only when selected:
+      // if (i == 1 && lb.friendsEntries.isEmpty) lb.fetchFriendsLeaderboard();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,39 +47,34 @@ class _LeaderboardState extends State<Leaderboard> {
       tabIndex: 2,
       title: "Leaderboard",
       children: [
+        // Tabs (no Rx writes here directly)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Container(
             height: 60,
             width: double.infinity,
-            padding: EdgeInsets.all(5),
+            padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
               color: Colors.white.withAlpha(230),
               borderRadius: BorderRadius.circular(99),
               boxShadow: [
                 BoxShadow(
                   blurRadius: 24,
-                  offset: Offset(0, 4),
+                  offset: const Offset(0, 4),
                   color: Colors.black.withAlpha(59),
                 ),
               ],
             ),
-
             child: Row(
               children: [
                 Expanded(
                   child: InkWell(
-                    onTap: () {
-                      setState(() {
-                        tabIndex = 0;
-                      });
-                    },
+                    onTap: () => _onTabChanged(0),
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(99),
-                        color: tabIndex == 0 ? Color(0xffFC9300) : null,
+                        color: tabIndex == 0 ? const Color(0xffFC9300) : null,
                       ),
-
                       child: Center(
                         child: Text(
                           "Global",
@@ -68,17 +90,12 @@ class _LeaderboardState extends State<Leaderboard> {
                 ),
                 Expanded(
                   child: InkWell(
-                    onTap: () {
-                      setState(() {
-                        tabIndex = 1;
-                      });
-                    },
+                    onTap: () => _onTabChanged(1),
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(99),
-                        color: tabIndex == 1 ? Color(0xffFC9300) : null,
+                        color: tabIndex == 1 ? const Color(0xffFC9300) : null,
                       ),
-
                       child: Center(
                         child: Text(
                           "Friends",
@@ -96,7 +113,10 @@ class _LeaderboardState extends State<Leaderboard> {
             ),
           ),
         ),
+
         const SizedBox(height: 30),
+
+        // List — READ from Rx only; do not write here
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Container(
@@ -106,77 +126,105 @@ class _LeaderboardState extends State<Leaderboard> {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  offset: Offset(3, 0),
+                  offset: const Offset(3, 0),
                   color: Colors.black.withAlpha((15 * 2.55).toInt()),
                 ),
               ],
             ),
-            child: Column(
-              children: [
-                for (int i = 0; i < 7; i++)
-                  GestureDetector(
-                    onTap: () {
-                      Get.to(() => UserProfileLocked());
-                    },
+            child: Obx(() {
+              if (lb.isLoading.value) {
+                return const Padding(
+                  padding: EdgeInsets.all(24.0),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+
+              final data = lb.entries; // READ-ONLY use
+              if (data.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.all(24.0),
+                  child: Center(child: Text("No leaderboard data")),
+                );
+              }
+
+              return Column(
+                children: List.generate(data.length, (i) {
+                  final item = data[i];
+                  final rank = i + 1;
+
+                  final Widget rankWidget = (rank <= 3)
+                      ? Image.asset("assets/images/medal$rank.png", height: 25)
+                      : Text(
+                    "$rank",
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      color: Color(0xff273430),
+                    ),
+                  );
+
+                  final avatar = lb.getImageUrl(item['profile_pic']);
+                  final name = lb.displayName(item);
+                  final fraction = lb.progressFraction(item);
+                  final percent = lb.progressPercent(item);
+
+                  return GestureDetector(
+                    onTap: () => Get.to(() => const   UserProfileLocked()),
                     behavior: HitTestBehavior.translucent,
-                    child: Row(
+                    child: Column(
                       children: [
-                        SizedBox(
-                          height: 56,
-                          width: 60,
-                          child: Center(
-                            child: [0, 1, 2].contains(i)
-                                ? Image.asset(
-                                    "assets/images/medal${i + 1}.png",
-                                    height: 25,
-                                  )
-                                : Text(
-                                    "${i + 1}",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                      color: Color(0xff273430),
-                                    ),
-                                  ),
-                          ),
-                        ),
-                        ProfilePicture(
-                          image: "https://thispersondoesnotexist.com",
-                          size: 40,
-                          borderWidth: 2.5,
-                          whiteBorder: true,
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          "Name",
-                          style: TextStyle(color: Color(0xff273430)),
-                        ),
-                        Spacer(),
-                        Text(
-                          "130/195",
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.black.withAlpha((50 * 2.55).toInt()),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 60,
-                          child: Center(
-                            child: Text(
-                              "65%",
-                              style: TextStyle(
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14,
-                                color: Color(0xff6DA544),
+                        Row(
+                          children: [
+                            SizedBox(
+                              height: 56,
+                              width: 60,
+                              child: Center(child: rankWidget),
+                            ),
+                            ProfilePicture(
+                              image: avatar ?? "https://thispersondoesnotexist.com",
+                              size: 40,
+                              borderWidth: 2.5,
+                              whiteBorder: true,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Color(0xff273430)),
                               ),
                             ),
-                          ),
+                            Text(
+                              fraction,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.black.withAlpha((50 * 2.55).toInt()),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 60,
+                              child: Center(
+                                child: Text(
+                                  percent,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                    color: Color(0xff6DA544),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
+                        if (i != data.length - 1)
+                          const Divider(height: 1, thickness: 1, color: Color(0xffEEEAEE)),
                       ],
                     ),
-                  ),
-              ],
-            ),
+                  );
+                }),
+              );
+            }),
           ),
         ),
       ],

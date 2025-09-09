@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/user_controller.dart';
 import 'package:wanderlink/views/base/country_widget.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
@@ -16,11 +17,13 @@ class MyCountries extends StatefulWidget {
 class _MyCountriesState extends State<MyCountries> {
   int index = 0;
   final MyCountriesController controller = Get.put(MyCountriesController());
+  final UserController userController = Get.put(UserController());
 
   @override
   void initState() {
     super.initState();
-    controller.fetchTravelData();
+    String id = userController.userInfo.value!.id.toString();
+    controller.fetchTravelData(id);
   }
 
   List<String> _getCountryList() {

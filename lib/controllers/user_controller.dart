@@ -9,15 +9,20 @@ import '../services/api_service.dart';
 class UserController extends GetxController {
   final userInfo = Rxn<User>();
   final api = ApiService();
+  final photos = <Map<String, dynamic>>[].obs;
   final RxnString privacyPolicy = RxnString();
   final RxInt unreadNotifications = RxInt(0);
   final notificationRefreshTime = Duration(minutes: 10);
-
   RxBool isLoading = RxBool(false);
-
   /// reactive country names
   final fromCountryName = RxnString();
   final livedInCountryName = RxnString();
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchAllPhotos();
+  }
 
   Future<String> getInfo() async {
     isLoading.value = true;
@@ -197,5 +202,51 @@ class UserController extends GetxController {
         : "/${userInfo.value!.profilePic}";
 
     return "$baseUrl$path";
+  }
+
+  String _fullUrl(String path) {
+    // Normalize base URL and path
+    final base = api.baseUrl.endsWith('/')
+        ? api.baseUrl.substring(0, api.baseUrl.length - 1)
+        : api.baseUrl;
+    final p = path.startsWith('/') ? path : '/$path';
+    return '$base$p';
+  }
+
+  Future<void> fetchAllPhotos() async {
+    isLoading.value = true;
+    try {
+      final res = await api.get("api/v1/locations/travel-records/", authReq: true);
+      if (res.statusCode != 200) {
+        photos.clear();
+        return;
+      }
+      final body = jsonDecode(res.body);
+      final List<dynamic> records = body['data'] ?? [];
+
+      final out = <Map<String, dynamic>>[];
+      for (final rec in records) {
+        final int recordId = rec['id'] as int;
+        final String country = (rec['country'] ?? '').toString();
+        final List<dynamic> recPhotos = rec['photos'] ?? [];
+        for (final ph in recPhotos) {
+          final String raw = (ph['image'] ?? '').toString();
+          if (raw.isEmpty) continue;
+          out.add({
+            'id': ph['id'],
+            'recordId': recordId,
+            'country': country,
+            'url': _fullUrl(raw),
+            'title': (ph['title'] ?? '').toString(),
+            'month': ph['month'] ?? 0,
+            'year': ph['year'] ?? 0,
+          });
+        }
+      }
+
+      photos.assignAll(out);
+    } finally {
+      isLoading.value = false;
+    }
   }
 }

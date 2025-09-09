@@ -44,7 +44,8 @@ class _UserProfileState extends State<UserProfile> {
   Future<void> _initData() async {
     await userController.getInfo();
     await homeController.fetchTravelStats();
-    await myController.fetchTravelData();
+    String id = userController.userInfo.value!.id.toString();
+    await myController.fetchTravelData(id);
   }
 
   Widget? overlay;
@@ -387,26 +388,32 @@ class _UserProfileState extends State<UserProfile> {
           // const SizedBox(height: 28),
           index == 1
               ? Padding(
-                  padding: const EdgeInsets.only(top: 28),
-                  child: Wrap(
-                    spacing: 2,
-                    runSpacing: 2,
-                    children: [
-                      for (int i = 0; i < 70; i++)
-                        GestureDetector(
-                          onTap: () {
-                            Get.to(() => PostDetails(url: "profile$i"));
-                          },
-                          child: CustomNetworkedImage(
-                            randomSeed: "profile$i",
-                            radius: 0,
-                            height: MediaQuery.of(context).size.width / 3 - 1.5,
-                            width: MediaQuery.of(context).size.width / 3 - 1.5,
-                          ),
-                        ),
-                    ],
-                  ),
-                )
+            padding: const EdgeInsets.only(top: 28),
+            child: Obx(() {
+              if (userController.isLoading.value) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (userController.photos.isEmpty) {
+                return const Center(child: Text("No photos yet"));
+              }
+
+              final itemSize = MediaQuery.of(context).size.width / 3 - 1.5;
+
+              return Wrap(
+                spacing: 2,
+                runSpacing: 2,
+                children: userController.photos.map((p) {
+                  final imgUrl = p['url'] as String;
+                  return GestureDetector(
+                    onTap: () {
+                      Get.to(() => PostDetails(photo: p)); // pass full photo object
+                    },
+                    child: _GridThumb(url: p['url'], size: itemSize),
+                  );
+                }).toList(),
+              );
+            }),
+          )
               : Column(
                   children: [
                     Obx(()=>WorldMap(
@@ -876,3 +883,32 @@ class _UserProfileState extends State<UserProfile> {
     );
   }
 }
+
+class _GridThumb extends StatelessWidget {
+  final String url;
+  final double size;
+  const _GridThumb({required this.url, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    // If your CustomNetworkedImage supports a `url:` param, use it:
+    return CustomNetworkedImage(
+      url: url,           // <-- change to 'imageUrl' or proper param if needed
+      radius: 0,
+      height: size,
+      width: size,
+    );
+
+    // If not, comment the above and use:
+    // return ClipRRect(
+    //   borderRadius: BorderRadius.zero,
+    //   child: Image.network(
+    //     url,
+    //     height: size,
+    //     width: size,
+    //     fit: BoxFit.cover,
+    //   ),
+    // );
+  }
+}
+

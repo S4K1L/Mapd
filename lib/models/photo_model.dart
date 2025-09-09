@@ -1,4 +1,4 @@
-import 'dart:io';
+   import 'dart:io';
 
 class PhotoMeta {
   final File file;

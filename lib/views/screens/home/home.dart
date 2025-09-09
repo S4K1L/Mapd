@@ -26,6 +26,14 @@ class _HomeState extends State<Home> {
   final UserController userController = Get.put(UserController());
   Widget? overlay;
 
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    controller.fetchTravelStats();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Obx(() => CustomModalSheet(

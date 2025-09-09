@@ -5,14 +5,26 @@ import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/custom_search_bar.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
-import 'package:wanderlink/views/screens/friends/friend_request.dart';
+import 'package:wanderlink/views/screens/friends/follow_request.dart';
 import 'package:wanderlink/views/screens/friends/leaderboard.dart';
 import 'package:wanderlink/views/screens/friends/messages.dart';
 import 'package:wanderlink/views/screens/friends/user_profile.dart';
 
-class Friends extends StatelessWidget {
-  Friends({super.key});
-  final FriendsAndFollowersController controller = Get.put(FriendsAndFollowersController());
+import '../../../controllers/leader_board_controller.dart';
+
+class Friends extends StatefulWidget {
+  const Friends({super.key});
+
+  @override
+  State<Friends> createState() => _FriendsState();
+}
+
+class _FriendsState extends State<Friends> {
+  final FriendsAndFollowersController controller =
+  Get.put(FriendsAndFollowersController());
+  final LeaderboardController lb = Get.put(LeaderboardController());
+
+  String _query = "";
 
   @override
   Widget build(BuildContext context) {
@@ -21,32 +33,172 @@ class Friends extends StatelessWidget {
       appbarPadding: false,
       tabIndex: 2,
       children: [
-        Obx(()=>Row(
+        Obx(() => Row(
           children: [
             const SizedBox(width: 24),
-            Expanded(child: card("Messages", Messages(), 5)),
+            Expanded(child: card("Messages", const Messages(), 5)),
             const SizedBox(width: 24),
-            Expanded(child: card("Follow Requests", FollowRequests(), controller.followerRequest.length.toInt())),
+            Expanded(
+              child: card(
+                "Follow Requests",
+                FollowRequests(),
+                controller.followerRequest.length,
+              ),
+            ),
             const SizedBox(width: 24),
           ],
-        ),),
+        )),
         const SizedBox(height: 30),
+
+        // 🔎 Search
         Padding(
-          padding: EdgeInsetsGeometry.symmetric(horizontal: 24),
-          child: CustomSearchBar(hintText: "Search User..."),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: CustomSearchBar(
+            hintText: "Search User...",
+            autoFocus: false,
+            onChanged: (val) => setState(() => _query = val.trim()),
+            onSubmitted: (val) => setState(() => _query = val.trim()),
+          ),
         ),
+
+        const SizedBox(height: 16),
+
+        // Results (live filter over the currently selected leaderboard source)
+        Obx(() {
+          // While leaderboard loads, show loader when searching
+          if (lb.isLoading.value && _query.isNotEmpty) {
+            return const Padding(
+              padding: EdgeInsets.only(top: 12),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          final List<Map<String, dynamic>> all =
+          List<Map<String, dynamic>>.from(lb.entries);
+          final List<Map<String, dynamic>> results = _query.isEmpty
+              ? const []
+              : all.where((e) => _matches(e, _query)).toList();
+
+          if (_query.isEmpty) return const SizedBox(height: 8);
+
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white.withAlpha(230),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    offset: const Offset(0, 2),
+                    blurRadius: 8,
+                    color: Colors.black.withAlpha((12 * 2.55).toInt()),
+                  ),
+                ],
+              ),
+              child: results.isEmpty
+                  ? const Padding(
+                padding: EdgeInsets.all(12.0),
+                child: Center(child: Text("No users found")),
+              )
+                  : Column(
+                children: List.generate(results.length, (i) {
+                  final item = results[i];
+                  final avatar = lb.getImageUrl(item['profile_pic']);
+                  final name = lb.displayName(item);
+                  final fraction = lb.progressFraction(item);
+                  final percent = lb.progressPercent(item);
+
+                  return Column(
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          // Navigate to user profile (adjust if you have user id)
+                          Get.to(() => const UserProfile());
+                        },
+                        behavior: HitTestBehavior.translucent,
+                        child: Row(
+                          children: [
+                            const SizedBox(width: 12),
+                            ProfilePicture(
+                              image: avatar ??
+                                  "https://thispersondoesnotexist.com",
+                              size: 40,
+                              borderWidth: 2.5,
+                              whiteBorder: true,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xff273430),
+                                ),
+                              ),
+                            ),
+                            Text(
+                              fraction,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.black
+                                    .withAlpha((50 * 2.55).toInt()),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 60,
+                              child: Center(
+                                child: Text(
+                                  percent,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                    color: Color(0xff6DA544),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                          ],
+                        ),
+                      ),
+                      if (i != results.length - 1)
+                        const Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: Color(0xffEEEAEE),
+                        ),
+                    ],
+                  );
+                }),
+              ),
+            ),
+          );
+        }),
+
         const SizedBox(height: 30),
+
+        // Keep your leaderboard preview section
         const SizedBox(height: 30),
         leaderboardSection(),
       ],
     );
   }
 
+  bool _matches(Map<String, dynamic> item, String q) {
+    final query = q.toLowerCase();
+    final fullName = (item['full_name'] ?? "").toString().toLowerCase();
+    final username = (item['username'] ?? "").toString().toLowerCase();
+    final email = (item['email'] ?? "").toString().toLowerCase();
+    return fullName.contains(query) ||
+        username.contains(query) ||
+        email.contains(query);
+  }
+
   Widget card(String name, Widget link, int unreadCount) {
     return GestureDetector(
-      onTap: () {
-        Get.to(() => link);
-      },
+      onTap: () => Get.to(() => link),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -57,19 +209,18 @@ class Friends extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
-              mainAxisSize: MainAxisSize.max,
               children: [
                 const SizedBox(width: 12),
                 Text(
                   name,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 12,
                     color: Color(0xff273430),
                   ),
                 ),
-                Spacer(),
-                CustomSvg(asset: "assets/icons/arrow_forward.svg"),
+                const Spacer(),
+                const CustomSvg(asset: "assets/icons/arrow_forward.svg"),
                 const SizedBox(width: 16),
               ],
             ),
@@ -80,14 +231,14 @@ class Friends extends StatelessWidget {
             child: Container(
               height: 20,
               width: 20,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: Color(0xffF7002D),
                 shape: BoxShape.circle,
               ),
               child: Center(
                 child: Text(
                   unreadCount.toString(),
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 10,
                     color: Colors.white,
@@ -103,224 +254,175 @@ class Friends extends StatelessWidget {
 
   Padding leaderboardSection() {
     return Padding(
-      padding: EdgeInsetsGeometry.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 25, vertical: 18),
+        padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 18),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: () {
-                Get.to(() => Leaderboard());
-              },
-              child: Row(
-                children: [
-                  Container(
-                    height: 38,
-                    width: 38,
-                    decoration: BoxDecoration(
-                      color: Color(0xffE9F5FF),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Center(
-                      child: CustomSvg(asset: "assets/icons/leaderboard.svg"),
-                    ),
+        child: Obx(() {
+          final header = GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () => Get.to(() => const Leaderboard()),
+            child: Row(
+              children: [
+                Container(
+                  height: 38,
+                  width: 38,
+                  decoration: BoxDecoration(
+                    color: const Color(0xffE9F5FF),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    "Leaderboard",
-                    style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 15,
-                      color: Color(0xff273430),
-                    ),
+                  child: const Center(
+                    child: CustomSvg(asset: "assets/icons/leaderboard.svg"),
                   ),
-                  Spacer(),
-                  CustomSvg(asset: "assets/icons/arrow_right_colored.svg"),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.center,
-              child: CustomSvg(asset: "assets/icons/seperated.svg"),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4.0),
-              child: GestureDetector(
-                onTap: () {
-                  Get.to(() => UserProfile());
-                },
-                behavior: HitTestBehavior.translucent,
-                child: Row(
-                  children: [
-                    SizedBox(
-                      height: 56,
-                      width: 35,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Image.asset(
-                          "assets/images/medal1.png",
-                          height: 25,
-                        ),
-                      ),
-                    ),
-                    ProfilePicture(
-                      image: "https://thispersondoesnotexist.com",
-                      size: 40,
-                      borderWidth: 2.5,
-                      whiteBorder: true,
-                    ),
-                    const SizedBox(width: 12),
-                    Text("Name", style: TextStyle(color: Color(0xff273430))),
-                    Spacer(),
-                    Text(
-                      "130/195",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.black.withAlpha((50 * 2.55).toInt()),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 60,
-                      child: Center(
-                        child: Text(
-                          "65%",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14,
-                            color: Color(0xff6DA544),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
-              ),
-            ),
-            Divider(height: 1, thickness: 1, color: Color(0xffEEEAEE)),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4.0),
-              child: GestureDetector(
-                onTap: () {
-                  Get.to(() => UserProfile());
-                },
-                behavior: HitTestBehavior.translucent,
-                child: Row(
-                  children: [
-                    SizedBox(
-                      height: 56,
-                      width: 35,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Image.asset(
-                          "assets/images/medal2.png",
-                          height: 25,
-                        ),
-                      ),
-                    ),
-                    ProfilePicture(
-                      image: "https://thispersondoesnotexist.com",
-                      size: 40,
-                      borderWidth: 2.5,
-                      whiteBorder: true,
-                    ),
-                    const SizedBox(width: 12),
-                    Text("Name", style: TextStyle(color: Color(0xff273430))),
-                    Spacer(),
-                    Text(
-                      "130/195",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.black.withAlpha((50 * 2.55).toInt()),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 60,
-                      child: Center(
-                        child: Text(
-                          "65%",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14,
-                            color: Color(0xff6DA544),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                const SizedBox(width: 8),
+                const Text(
+                  "Leaderboard",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 15,
+                    color: Color(0xff273430),
+                  ),
                 ),
-              ),
+                const Spacer(),
+                const CustomSvg(asset: "assets/icons/arrow_right_colored.svg"),
+              ],
             ),
-            Divider(height: 1, thickness: 1, color: Color(0xffEEEAEE)),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4.0),
-              child: GestureDetector(
-                onTap: () {
-                  Get.to(() => UserProfile());
-                },
-                behavior: HitTestBehavior.translucent,
-                child: Row(
-                  children: [
-                    SizedBox(
-                      height: 56,
-                      width: 35,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Image.asset(
-                          "assets/images/medal3.png",
-                          height: 25,
-                        ),
-                      ),
-                    ),
-                    ProfilePicture(
-                      image: "https://thispersondoesnotexist.com",
-                      size: 40,
-                      borderWidth: 2.5,
-                      whiteBorder: true,
-                    ),
-                    const SizedBox(width: 12),
-                    Text("Name", style: TextStyle(color: Color(0xff273430))),
-                    Spacer(),
-                    Text(
-                      "130/195",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.black.withAlpha((50 * 2.55).toInt()),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 60,
-                      child: Center(
-                        child: Text(
-                          "65%",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14,
-                            color: Color(0xff6DA544),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+          );
+
+          if (lb.isLoading.value) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                header,
+                const SizedBox(height: 16),
+                const Align(
+                  alignment: Alignment.center,
+                  child: CircularProgressIndicator(),
                 ),
+              ],
+            );
+          }
+
+          final top = lb.entries.take(3).toList();
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              header,
+              const SizedBox(height: 16),
+              const Align(
+                alignment: Alignment.center,
+                child: CustomSvg(asset: "assets/icons/seperated.svg"),
               ),
-            ),
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.center,
-              child: CustomSvg(asset: "assets/icons/friends_more.svg"),
-            ),
-            // const SizedBox(height: 16),
-          ],
-        ),
+              const SizedBox(height: 16),
+              if (top.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(8.0),
+                  child: Center(child: Text("No leaderboard data")),
+                )
+              else
+                ...List.generate(top.length, (i) {
+                  final item = top[i];
+                  final rank = i + 1;
+
+                  String medalAsset;
+                  if (rank == 1) {
+                    medalAsset = "assets/images/medal1.png";
+                  } else if (rank == 2) {
+                    medalAsset = "assets/images/medal2.png";
+                  } else {
+                    medalAsset = "assets/images/medal3.png";
+                  }
+
+                  final avatar = lb.getImageUrl(item['profile_pic']);
+                  final name = lb.displayName(item);
+                  final fraction = lb.progressFraction(item);
+                  final percent = lb.progressPercent(item);
+
+                  final row = Padding(
+                    padding: const EdgeInsets.only(bottom: 4.0),
+                    child: GestureDetector(
+                      onTap: () => Get.to(() => const UserProfile()),
+                      behavior: HitTestBehavior.translucent,
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            height: 56,
+                            width: 35,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Image.asset(medalAsset, height: 25),
+                            ),
+                          ),
+                          ProfilePicture(
+                            image: avatar ??
+                                "https://thispersondoesnotexist.com",
+                            size: 40,
+                            borderWidth: 2.5,
+                            whiteBorder: true,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style:
+                              const TextStyle(color: Color(0xff273430)),
+                            ),
+                          ),
+                          Text(
+                            fraction,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.black
+                                  .withAlpha((50 * 2.55).toInt()),
+                            ),
+                          ),
+                          SizedBox(
+                            width: 60,
+                            child: Center(
+                              child: Text(
+                                percent,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
+                                  color: Color(0xff6DA544),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+
+                  if (i == top.length - 1) return row;
+                  return Column(
+                    children: const [
+                      // row,
+                      // divider after each except last
+                    ],
+                  ).copyWith(children: [row, const Divider(height: 1, thickness: 1, color: Color(0xffEEEAEE))]);
+                }),
+              const SizedBox(height: 16),
+              const Align(
+                alignment: Alignment.center,
+                child: CustomSvg(asset: "assets/icons/friends_more.svg"),
+              ),
+            ],
+          );
+        }),
       ),
     );
   }
+}
+
+extension _ColumnCopy on Column {
+  Column copyWith({List<Widget>? children}) =>
+      Column(crossAxisAlignment: crossAxisAlignment, mainAxisSize: mainAxisSize, mainAxisAlignment: mainAxisAlignment, children: children ?? this.children);
 }
