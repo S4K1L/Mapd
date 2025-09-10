@@ -146,6 +146,8 @@ class FriendsAndFollowersController extends GetxController {
     }
   }
 
+
+
   Future<void> unfriendUser(int userId) async {
     final res = await api.post("api/v1/friend/unfriend/", {"user_id": userId}, authReq: true);
     if (res.statusCode == 200) {
@@ -161,6 +163,51 @@ class FriendsAndFollowersController extends GetxController {
       Get.snackbar("Success", "Followed back");
     }
   }
+
+
+  Future<bool> sendFollowRequest(String userId) async {
+    final int receiverId = int.parse(userId);
+
+    // Check if a request is already pending
+    final alreadySent = followerRequest.any((req) => req['receiver_id'] == receiverId);
+    if (alreadySent) {
+      customSnackBar("Info", "Follow request already sent");
+      return false;
+    }
+
+    if (isActioning.value) return false;
+    isActioning.value = true;
+
+    try {
+      final res = await api.post(
+        "api/v1/friend/follow/send/",
+        {"receiver_id": receiverId},
+        authReq: true,
+      );
+
+      final ok = res.statusCode == 200 || res.statusCode == 201;
+      String? serverMsg;
+      try {
+        serverMsg = jsonDecode(res.body)['message']?.toString();
+      } catch (_) {}
+
+      if (ok) {
+        customSnackBar("Success", serverMsg ?? "Follow request sent");
+        await getFollowRequest(); // refresh pending requests
+        return true;
+      } else {
+        customSnackBar("Error", serverMsg ?? "Failed to send follow request");
+        return false;
+      }
+    } catch (e) {
+      debugPrint("sendFollowRequest error: $e");
+      customSnackBar("Error", "Something went wrong. Please try again.");
+      return false;
+    } finally {
+      isActioning.value = false;
+    }
+  }
+
 
 
   Future<void> acceptRequest(int followId) async {

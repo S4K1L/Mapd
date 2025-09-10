@@ -9,8 +9,10 @@ import 'package:wanderlink/views/screens/friends/follow_request.dart';
 import 'package:wanderlink/views/screens/friends/leaderboard.dart';
 import 'package:wanderlink/views/screens/friends/messages.dart';
 import 'package:wanderlink/views/screens/friends/user_profile.dart';
+import 'package:wanderlink/views/screens/friends/user_profile_locked.dart';
 
 import '../../../controllers/leader_board_controller.dart';
+import '../onboarding/public_user_details.dart';
 
 class Friends extends StatefulWidget {
   const Friends({super.key});
@@ -105,6 +107,7 @@ class _FriendsState extends State<Friends> {
                 children: List.generate(results.length, (i) {
                   final item = results[i];
                   final avatar = lb.getImageUrl(item['profile_pic']);
+                  final id = lb.getImageUrl(item['id']);
                   final name = lb.displayName(item);
                   final fraction = lb.progressFraction(item);
                   final percent = lb.progressPercent(item);
@@ -113,8 +116,7 @@ class _FriendsState extends State<Friends> {
                     children: [
                       GestureDetector(
                         onTap: () {
-                          // Navigate to user profile (adjust if you have user id)
-                          Get.to(() => const UserProfile());
+                          Get.to(() => PublicUserDetails(userId: id ?? '',));
                         },
                         behavior: HitTestBehavior.translucent,
                         child: Row(
@@ -339,14 +341,23 @@ class _FriendsState extends State<Friends> {
                   }
 
                   final avatar = lb.getImageUrl(item['profile_pic']);
+                  final public = item['public_profile'];
+                  final id = item['id'];
                   final name = lb.displayName(item);
                   final fraction = lb.progressFraction(item);
                   final percent = lb.progressPercent(item);
-
+                  debugPrint("====> $id");
                   final row = Padding(
                     padding: const EdgeInsets.only(bottom: 4.0),
                     child: GestureDetector(
-                      onTap: () => Get.to(() => const UserProfile()),
+                      onTap: () async {
+                        bool? isPublic =  await lb.getUserPublicProfile(item['id'].toString());
+                        if(isPublic == true){
+                          Get.to(() => PublicUserDetails(userId: id.toString(),));
+                        }else{
+                          Get.to(() => UserProfileLocked(userId: id.toString(),));
+                        }
+                      },
                       behavior: HitTestBehavior.translucent,
                       child: Row(
                         children: [

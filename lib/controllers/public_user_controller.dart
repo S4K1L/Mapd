@@ -132,36 +132,32 @@ class PublicUserController extends GetxController {
   Future<void> _fetchTravelPhotos(String userId) async {
     try {
       final res = await api.get(
-        "api/v1/locations/travel-records/?user_id=$userId",
+        "api/v1/locations/feed/global/",
         authReq: true,
       );
+
       if (res.statusCode == 200) {
         final body = jsonDecode(res.body);
         final List recs = body['data'] ?? [];
-        final base = _baseUrl();
 
         final out = <Map<String, dynamic>>[];
+
         for (final r in recs) {
-          final String country = (r['country'] ?? '').toString();
-          final List ph = r['photos'] ?? [];
-          for (final p in ph) {
-            String img = (p['image'] ?? '').toString();
-            if (img.isNotEmpty &&
-                !(img.startsWith("http://") || img.startsWith("https://"))) {
-              final fixed = img.startsWith('/') ? img : '/$img';
-              img = "$base$fixed";
-            }
+          if (r['user_id'].toString() == userId) {
             out.add({
-              'id': p['id'],
-              'url': img,
-              'title': p['title'],
-              'month': p['month'],
-              'year': p['year'],
-              'country': country,
+              'user_id': r['user_id'],
+              'username': r['username'],
+              'profile_pic': r['profile_pic'],
+              'url': r['image'],
+              'title': r['title'],
+              'upload_date': r['upload_date'],
             });
           }
         }
-        photos.assignAll(out);
+
+        photos
+          ..clear()
+          ..assignAll(out);
       } else {
         photos.clear();
       }
@@ -170,6 +166,7 @@ class PublicUserController extends GetxController {
       photos.clear();
     }
   }
+
 
   Future<String?> getCountryByCode(String code) async {
     if (code.isEmpty) return null;

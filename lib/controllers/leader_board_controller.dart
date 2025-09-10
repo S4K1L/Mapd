@@ -1,5 +1,6 @@
 // lib/controllers/leaderboard_controller.dart
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/services/api_service.dart';
 
@@ -87,6 +88,29 @@ class LeaderboardController extends GetxController {
     final fixed = p.startsWith('/') ? p : '/$p';
     return "$base$fixed";
   }
+
+  Future<bool?> getUserPublicProfile(String userId) async {
+    try {
+      final api = ApiService();
+      final response =
+      await api.get("api/v1/accounts/user/$userId/", authReq: true);
+
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body);
+        final user = body['data']?['user'];
+        debugPrint("public_profile ====> ${user?['public_profile']}");
+        return user?['public_profile'] as bool?;
+      } else {
+        debugPrint(
+            "❌ Failed to fetch user data. Status: ${response.statusCode}");
+        return null;
+      }
+    } catch (e) {
+      debugPrint("❗ getUserPublicProfile Error: $e");
+      return null;
+    }
+  }
+
 
   String displayName(Map<String, dynamic> item) {
     final fullName = (item['full_name'] ?? "").toString().trim();

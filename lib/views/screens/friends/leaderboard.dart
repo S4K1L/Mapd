@@ -1,4 +1,3 @@
-// leaderboard.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
@@ -6,6 +5,7 @@ import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/screens/friends/user_profile_locked.dart';
 
 import '../../../controllers/leader_board_controller.dart';
+import '../onboarding/public_user_details.dart';
 
 class Leaderboard extends StatefulWidget {
   const Leaderboard({super.key});
@@ -21,12 +21,10 @@ class _LeaderboardState extends State<Leaderboard> {
   @override
   void initState() {
     super.initState();
-    // Defer Rx mutations until after first frame to avoid "during build" errors
     WidgetsBinding.instance.addPostFrameCallback((_) {
       lb.setSource(LeaderboardSource.global);
-      // Optionally preload both:
-      // lb.fetchGlobalLeaderboard();
-      // lb.fetchFriendsLeaderboard();
+      lb.fetchGlobalLeaderboard();
+      lb.fetchFriendsLeaderboard();
     });
   }
 
@@ -116,7 +114,6 @@ class _LeaderboardState extends State<Leaderboard> {
 
         const SizedBox(height: 30),
 
-        // List — READ from Rx only; do not write here
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Container(
@@ -139,7 +136,7 @@ class _LeaderboardState extends State<Leaderboard> {
                 );
               }
 
-              final data = lb.entries; // READ-ONLY use
+              final data = lb.entries;
               if (data.isEmpty) {
                 return const Padding(
                   padding: EdgeInsets.all(24.0),
@@ -169,7 +166,14 @@ class _LeaderboardState extends State<Leaderboard> {
                   final percent = lb.progressPercent(item);
 
                   return GestureDetector(
-                    onTap: () => Get.to(() => const   UserProfileLocked()),
+                    onTap: () async {
+                      bool? isPublic =  await lb.getUserPublicProfile(item['id'].toString());
+                      if(isPublic == true){
+                        Get.to(() => PublicUserDetails(userId: item['id'].toString(),));
+                      }else{
+                        Get.to(() => UserProfileLocked(userId: item['id'].toString(),));
+                      }
+                    },
                     behavior: HitTestBehavior.translucent,
                     child: Column(
                       children: [
