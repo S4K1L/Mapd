@@ -153,6 +153,7 @@ class ChatController extends GetxController {
     }
   }
 
+
   Future<void> loadMore() async {
     if (_nextUrl == null || _nextUrl!.isEmpty || isLoadingMore.value) return;
     isLoadingMore.value = true;
