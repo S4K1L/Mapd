@@ -87,7 +87,7 @@ class _UserProfileState extends State<UserProfile> {
                 children: [
                   GestureDetector(
                     onTap: () {
-                      Get.to(() => Inbox());
+                      // Get.to(() => Inbox());
                     },
                     child: Container(
                       height: 48,
@@ -536,10 +536,6 @@ class _UserProfileState extends State<UserProfile> {
                             ),
                           ),
                           Obx(() {
-                            if (myController.isLoading.value) {
-                              return const Center(child: CircularProgressIndicator());
-                            }
-
                             final countryList = myController.visitedCountries;
 
                             if (countryList.isEmpty) {
@@ -575,9 +571,6 @@ class _UserProfileState extends State<UserProfile> {
                             ),
                           ),
                           Obx(() {
-                            if (myController.isLoading.value) {
-                              return const Center(child: CircularProgressIndicator());
-                            }
 
                             final countryList = myController.bucketListCountries;
 
@@ -649,12 +642,7 @@ class _UserProfileState extends State<UserProfile> {
                           SizedBox(
                             height: 90,
                             child: Obx(() {
-                              if (myController.isLoading.value) {
-                                return const Center(child: CircularProgressIndicator());
-                              }
-
                               final countryList = myController.favoriteCountries;
-
                               if (countryList.isEmpty) {
                                 return const Center(child: Text("No favorite countries yet"));
                               }

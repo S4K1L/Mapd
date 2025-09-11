@@ -27,10 +27,11 @@ class _LoginState extends State<Login> {
     String password = passCtrl.text.trim();
     if (email.isEmpty || password.isEmpty) {
       customSnackBar("Validation failed.", "Field cannot be empty.");
+      return;
     }
     final message = await Get.find<AuthController>().login(email, password);
     if (message == "success") {
-      Get.offAll(() => Home());
+      Get.offAll(() => const Home());
     } else {
       customSnackBar("Validation failed.", message);
     }
@@ -38,164 +39,185 @@ class _LoginState extends State<Login> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+
     return Scaffold(
       body: Stack(
         children: [
           Image.asset(
             "assets/images/bg2.png",
-            height: MediaQuery.of(context).size.height,
-            fit: BoxFit.fitHeight,
+            height: size.height,
+            width: size.width,
+            fit: BoxFit.cover,
           ),
-          Column(
-            children: [
-              SafeArea(child: Container()),
-              Spacer(),
-              Hero(
-                tag: "logo",
-                child: CustomSvg(asset: "assets/icons/logo.svg"),
-              ),
-              Spacer(flex: 3),
-              Container(
-                padding: EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha((70 * 2.55).toInt()),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-                ),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 36),
-                    Text(
-                      "WELCOME!",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 25,
-                        color: Color(0xff0F9BE9),
+          SafeArea(
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: size.height),
+                child: IntrinsicHeight(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      Hero(
+                        tag: "logo",
+                        child: CustomSvg(asset: "assets/icons/logo.svg"),
                       ),
-                    ),
-                    const SizedBox(height: 26),
-                    Text(
-                      "Sign in to continue",
-                      style: TextStyle(fontSize: 17, color: Colors.black),
-                    ),
-                    const SizedBox(height: 38),
-                    CustomTextField(
-                      leading: "assets/icons/email.svg",
-                      hintText: "Email...",
-                      controller: emailCtrl,
-                      darkerShadow: false,
-                    ),
-                    const SizedBox(height: 21),
-                    CustomTextField(
-                      leading: "assets/icons/password.svg",
-                      hintText: "Password...",
-                      controller: passCtrl,
-                      isPassword: true,
-                      darkerShadow: false,
-                    ),
-                    const SizedBox(height: 24),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: InkWell(
-                        onTap: () {
-                          Get.to(() => ForgotPassword());
-                        },
-                        child: Text(
-                          "Forgot Password?",
-                          style: TextStyle(color: Color(0xff0F9BE9)),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 43),
-                    Obx(()=>CustomButton(
-                      isLoading: authController.isLoading.value,
-                      text: "Login",
-                      trailing: "assets/icons/arrow_right.svg",
-                      onTap: onClick,
-                    ),),
-                    const SizedBox(height: 20),
 
-                    Row(
-                      spacing: 12,
-                      children: [
-                        Expanded(child: Divider()),
-                        Text(
-                          "or continue with",
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Color(0xff20222C),
-                          ),
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withAlpha((70 * 2.55).toInt()),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
                         ),
-                        Expanded(child: Divider()),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      spacing: 12,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        //TODO: Add other login options
-                        otherLogin(() => authController.facebookLogin().then((message) {
-                          if (message == "success") {
-                            Get.offAll(() => Home());
-                          } else {
-                            customSnackBar("Error", message);
-                          }
-                        }), "facebook"),
-                        otherLogin(() => authController.googleLogin().then((message) {
-                          if (message == "success") {
-                            Get.offAll(() => Home());
-                          } else {
-                            customSnackBar("Error", message);
-                          }
-                        }), "google"),
-                        otherLogin(() {}, "apple"),
-                      ],
-                    ),
-                    const SizedBox(height: 26),
-                    SafeArea(
-                      top: false,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            "Don’t Have An Account?",
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Color(0xff20222C),
-                            ),
-                          ),
-                          InkWell(
-                            onTap: () {
-                              Get.to(() => Register());
-                            },
-                            child: Text(
-                              " Register Now ",
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            const SizedBox(height: 36),
+                            const Text(
+                              "WELCOME!",
                               style: TextStyle(
-                                fontWeight: FontWeight.w500,
-                                color: Color(0xffFC5C00),
+                                fontWeight: FontWeight.w600,
+                                fontSize: 25,
+                                color: Color(0xff0F9BE9),
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 26),
+                            const Text(
+                              "Sign in to continue",
+                              style: TextStyle(fontSize: 17, color: Colors.black),
+                            ),
+                            const SizedBox(height: 38),
+                            CustomTextField(
+                              leading: "assets/icons/email.svg",
+                              hintText: "Email...",
+                              controller: emailCtrl,
+                              darkerShadow: false,
+                            ),
+                            const SizedBox(height: 21),
+                            CustomTextField(
+                              leading: "assets/icons/password.svg",
+                              hintText: "Password...",
+                              controller: passCtrl,
+                              isPassword: true,
+                              darkerShadow: false,
+                            ),
+                            const SizedBox(height: 24),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: InkWell(
+                                onTap: () {
+                                  Get.to(() => const ForgotPassword());
+                                },
+                                child: const Text(
+                                  "Forgot Password?",
+                                  style: TextStyle(color: Color(0xff0F9BE9)),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 43),
+                            Obx(() => CustomButton(
+                              isLoading: authController.isLoading.value,
+                              text: "Login",
+                              trailing: "assets/icons/arrow_right.svg",
+                              onTap: onClick,
+                            )),
+                            const SizedBox(height: 20),
+                            Row(
+                              children: const [
+                                Expanded(child: Divider()),
+                                Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 12),
+                                  child: Text(
+                                    "or continue with",
+                                    style: TextStyle(fontSize: 12, color: Color(0xff20222C)),
+                                  ),
+                                ),
+                                Expanded(child: Divider()),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                otherLoginButton(
+                                  onPress: () => authController.facebookLogin().then((message) {
+                                    if (message == "success") {
+                                      Get.offAll(() => const Home());
+                                    } else {
+                                      customSnackBar("Error", message);
+                                    }
+                                  }),
+                                  image: "facebook",
+                                ),
+                                const SizedBox(width: 12),
+                                otherLoginButton(
+                                  onPress: () => authController.googleLogin().then((message) {
+                                    if (message == "success") {
+                                      Get.offAll(() => const Home());
+                                    } else {
+                                      customSnackBar("Error", message);
+                                    }
+                                  }),
+                                  image: "google",
+                                ),
+                                const SizedBox(width: 12),
+                                otherLoginButton(onPress: () {}, image: "apple"),
+                              ],
+                            ),
+                            const SizedBox(height: 26),
+                            SafeArea(
+                              top: false,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Text(
+                                    "Don’t Have An Account?",
+                                    style: TextStyle(fontSize: 12, color: Color(0xff20222C)),
+                                  ),
+                                  InkWell(
+                                    onTap: () {
+                                      Get.to(() => const Register());
+                                    },
+                                    child: const Text(
+                                      " Register Now ",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(0xffFC5C00),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ],
+            ),
           ),
         ],
       ),
     );
   }
+}
 
-  GestureDetector otherLogin(VoidCallback onPress, String image) {
+class otherLoginButton extends StatelessWidget {
+  final VoidCallback onPress;
+  final String image;
+
+  const otherLoginButton({super.key, required this.onPress, required this.image});
+
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onPress,
       child: Container(
         height: 45,
         width: 45,
-        decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
         child: Center(child: CustomSvg(asset: "assets/icons/$image.svg")),
       ),
     );

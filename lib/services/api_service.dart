@@ -351,4 +351,48 @@ class ApiService {
       // Get.find<AuthController>().logout();
     }
   }
+
+  /// POST multipart helper
+  Future<http.StreamedResponse> postMultipart(
+      String endpoint, {
+        required Map<String, String> fields,
+        required List<http.MultipartFile> files,
+        bool authReq = false,
+      }) async {
+    try {
+      // Build URL
+      final uri = Uri.parse('$baseUrl${endpoint.startsWith('/') ? endpoint : '/$endpoint'}');
+
+      // Headers (remove Content-Type to let MultipartRequest set the boundary)
+      final headers = await _getHeaders(authReq);
+      final mpHeaders = Map<String, String>.from(headers)..remove('Content-Type');
+
+      // Build request
+      final req = http.MultipartRequest('POST', uri)..headers.addAll(mpHeaders);
+      if (fields.isNotEmpty) req.fields.addAll(fields);
+      if (files.isNotEmpty) req.files.addAll(files);
+
+      // Send
+      final streamed = await req.send();
+
+      // Optional logging like the other methods
+      if (showAPICalls) {
+        // We don't have a full http.Response yet; create a lightweight one for logging
+        final cloneResp = http.Response('', streamed.statusCode,
+            request: streamed.request, headers: streamed.headers);
+        _logResponse(cloneResp, 'POST (multipart)', uri);
+      }
+
+      // Token expiry check (we only have status code here)
+      if (streamed.statusCode == 401 && authReq) {
+        // Get.find<AuthController>().logout();
+      }
+
+      return streamed;
+    } catch (e) {
+      debugPrint('❗ POST Multipart Error: $e');
+      rethrow;
+    }
+  }
+
 }

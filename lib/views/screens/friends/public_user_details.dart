@@ -13,7 +13,7 @@ import '../../../controllers/public_user_controller.dart';
 import '../../../controllers/user_controller.dart';
 import '../../base/custom_button.dart';
 import '../../base/custom_switch.dart';
-import '../friends/user_profile_locked.dart';
+import 'user_profile_locked.dart';
 
 class PublicUserDetails extends StatefulWidget {
   final String userId;
@@ -40,7 +40,6 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
       myCountries.where((c) => otherCountries.contains(c)).toList();
 
   int tab = 0;
-  bool success = false;
   bool compare = false;
 
   @override
@@ -197,12 +196,12 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
               const SizedBox(height: 24),
               CustomButton(
                 onTap: () async {
-                  success = await friendController.sendFollowRequest(
+                  controller.success.value = await friendController.sendFollowRequest(
                     widget.userId,
                   );
                 },
-                text: success ? 'Requested' : "Follow",
-                isDisabled: success,
+                text: controller.success.value ? 'Requested' : "Follow",
+                isDisabled: controller.success.value,
                 width: MediaQuery.of(context).size.width / 1.63,
                 leading: "assets/icons/follow.svg",
               ),

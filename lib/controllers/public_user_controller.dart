@@ -9,6 +9,8 @@ class PublicUserController extends GetxController {
 
   // state
   final isLoading = false.obs;
+  final success = false.obs;
+
   final travelStatsAccessible = true.obs;
 
   // core user

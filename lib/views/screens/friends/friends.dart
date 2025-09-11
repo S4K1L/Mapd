@@ -12,7 +12,7 @@ import 'package:wanderlink/views/screens/friends/user_profile.dart';
 import 'package:wanderlink/views/screens/friends/user_profile_locked.dart';
 
 import '../../../controllers/leader_board_controller.dart';
-import '../onboarding/public_user_details.dart';
+import 'public_user_details.dart';
 
 class Friends extends StatefulWidget {
   const Friends({super.key});
@@ -38,7 +38,7 @@ class _FriendsState extends State<Friends> {
         Obx(() => Row(
           children: [
             const SizedBox(width: 24),
-            Expanded(child: card("Messages", const Messages(), 5)),
+            Expanded(child: card("Messages", Messages(), 5)),
             const SizedBox(width: 24),
             Expanded(
               child: card(
@@ -67,14 +67,6 @@ class _FriendsState extends State<Friends> {
 
         // Results (live filter over the currently selected leaderboard source)
         Obx(() {
-          // While leaderboard loads, show loader when searching
-          if (lb.isLoading.value && _query.isNotEmpty) {
-            return const Padding(
-              padding: EdgeInsets.only(top: 12),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-
           final List<Map<String, dynamic>> all =
           List<Map<String, dynamic>>.from(lb.entries);
           final List<Map<String, dynamic>> results = _query.isEmpty

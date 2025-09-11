@@ -36,7 +36,9 @@ dependencies:
   google_sign_in: ^6.0.0
   flutter_facebook_auth: ^7.1.2
   sign_in_with_apple: ^7.0.1
-
+  web_socket_client: ^0.2.1
+  web_socket_channel: ^3.0.3
+  collection: ^1.19.1
 
 dev_dependencies:
   flutter_test:

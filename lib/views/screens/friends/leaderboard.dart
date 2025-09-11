@@ -5,7 +5,7 @@ import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/screens/friends/user_profile_locked.dart';
 
 import '../../../controllers/leader_board_controller.dart';
-import '../onboarding/public_user_details.dart';
+import 'public_user_details.dart';
 
 class Leaderboard extends StatefulWidget {
   const Leaderboard({super.key});

@@ -1,3 +1,4 @@
+import 'package:wanderlink/services/socket_manager.dart';
 import 'package:wanderlink/themes/light_theme.dart';
 import 'package:wanderlink/utils/app_constants.dart';
 import 'package:wanderlink/utils/message.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/views/screens/auth/splash.dart';
+import 'controllers/chat_controller.dart';
 import 'controllers/localization_controller.dart';
 import 'controllers/theme_controller.dart';
 import 'helpers/di.dart' as di;
@@ -12,6 +14,7 @@ import 'helpers/route.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SocketApi.init;
   Map<String, Map<String, String>> languages = await di.init();
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle(
@@ -20,6 +23,7 @@ void main() async {
     ),
   );
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  Get.put(ChatController(), permanent: true);
   runApp(MyApp(languages: languages));
 }
 

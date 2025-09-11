@@ -7,7 +7,7 @@ import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/guide_widget.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/screens/onboarding/demo_home.dart';
-import 'package:wanderlink/views/screens/onboarding/public_user_details.dart';
+import 'package:wanderlink/views/screens/friends/public_user_details.dart';
 
 class FriendSuggestions extends StatefulWidget {
   const FriendSuggestions({super.key});
