@@ -4,12 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/services/api_service.dart';
 
+import '../utils/show_snackbar.dart';
+
 class PublicUserController extends GetxController {
   final api = ApiService();
 
   // state
   final isLoading = false.obs;
   final success = false.obs;
+  final isActioning = false.obs;
 
   final travelStatsAccessible = true.obs;
 
@@ -169,6 +172,30 @@ class PublicUserController extends GetxController {
     }
   }
 
+  Future<bool> createThread(int userId) async {
+    if (isActioning.value) return false;
+    isActioning.value = true;
+
+    try {
+      final res = await api.post(
+        "api/v1/chat/threads/",
+        {"other_user_id": userId},
+        authReq: true,
+      );
+      if (res.statusCode == 201 || res.statusCode == 200) {
+        customSnackBar("Added to Messages", "New chat created. Say hi 👋");
+        return true;
+      }
+
+      return false;
+    } catch (e) {
+      debugPrint("error: $e");
+      customSnackBar("Network error", "Something went wrong. Please try again.");
+      return false;
+    } finally {
+      isActioning.value = false;
+    }
+  }
 
   Future<String?> getCountryByCode(String code) async {
     if (code.isEmpty) return null;

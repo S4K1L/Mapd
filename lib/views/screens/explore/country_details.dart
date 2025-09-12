@@ -180,7 +180,7 @@ class _CountryDetailsState extends State<CountryDetails> {
                         children: [
                           Stack(
                             clipBehavior: Clip.none,
-                            children: const [
+                            children: [
                               ProfilePicture(
                                 size: 32,
                                 image: "https://thispersondoesnotexist.com",
@@ -589,7 +589,7 @@ class _CountryDetailsState extends State<CountryDetails> {
                       Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const ProfilePicture(
+                          ProfilePicture(
                             borderWidth: 0,
                             image: "https://thispersondoesnotexist.com",
                             size: 50,

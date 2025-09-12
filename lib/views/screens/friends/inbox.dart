@@ -82,14 +82,6 @@ class _InboxState extends State<Inbox> {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Obx(() {
               final items = _dedupeMessages(chatController.messages);
-
-              if (items.isEmpty) {
-                return const Center(
-                  child:
-                  Text("Say hi 👋", style: TextStyle(color: Colors.black54)),
-                );
-              }
-
               return Align(
                 alignment: Alignment.bottomCenter,
                 child: ListView.builder(

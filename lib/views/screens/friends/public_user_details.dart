@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/controllers/friend_and_followers_controller.dart';
@@ -11,14 +12,15 @@ import 'package:wanderlink/views/screens/explore/post_details.dart';
 import '../../../controllers/my_countries_controller.dart';
 import '../../../controllers/public_user_controller.dart';
 import '../../../controllers/user_controller.dart';
+import '../../../utils/show_snackbar.dart';
 import '../../base/custom_button.dart';
 import '../../base/custom_switch.dart';
-import 'user_profile_locked.dart';
 
 class PublicUserDetails extends StatefulWidget {
   final String userId;
+  final bool? friend;
 
-  const PublicUserDetails({super.key, required this.userId});
+  const PublicUserDetails({super.key, required this.userId, this.friend = false});
 
   @override
   State<PublicUserDetails> createState() => _PublicUserDetailsState();
@@ -26,9 +28,7 @@ class PublicUserDetails extends StatefulWidget {
 
 class _PublicUserDetailsState extends State<PublicUserDetails> {
   final PublicUserController controller = Get.put(PublicUserController());
-  final MyCountriesController myCountriesController = Get.put(
-    MyCountriesController(),
-  );
+  final MyCountriesController myCountriesController = Get.put(MyCountriesController(),);
   final FriendsAndFollowersController friendController = Get.put(FriendsAndFollowersController());
   List<String> get myCountries =>
       myCountriesController.travelLists.value?.visitedCountries ?? [];
@@ -58,11 +58,46 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
       hasLeading: true,
       tabIndex: 2,
       appbarPadding: true,
-      trailing: Container(
-        height: 48,
-        width: 48,
-        decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-        child: Center(child: CustomSvg(asset: "assets/icons/three_dot.svg")),
+      trailing: Row(
+        children: [
+          GestureDetector(
+            onTap: () {
+              int id = int.parse(widget.userId);
+              controller.createThread(id);
+            },
+            child: Container(
+              height: 48,
+              width: 48,
+              decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              child: Center(child: CustomSvg(asset: "assets/icons/message.svg")),
+            ),
+          ),
+          SizedBox(width: 10,),
+          Container(
+            height: 48,
+            width: 48,
+            decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            child: PopupMenuButton<int>(
+              icon: CustomSvg(asset: "assets/icons/three_dot.svg"),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              onSelected: (value) {
+                if (value == 1) {
+                  int id = int.parse(widget.userId);
+                  showReportUserSheet(context,reportedUserId: id);
+                }else if (value == 2) {
+                  if(widget.friend == true){
+                    friendController.blockUser(int.parse(widget.userId));
+                  }
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(value: 1, child: Text("Report")),
+                // if(widget.friend == true) PopupMenuItem(value: 2, child: Text("Unfriend")),
+                if(widget.friend == true) PopupMenuItem(value: 2, child: Text("Block")),
+              ],
+            ),
+          ),
+        ],
       ),
       children: [
         Obx(() {
@@ -194,7 +229,7 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
                 ],
               ),
               const SizedBox(height: 24),
-              CustomButton(
+              if(widget.friend == false) Obx(()=>CustomButton(
                 onTap: () async {
                   controller.success.value = await friendController.sendFollowRequest(
                     widget.userId,
@@ -204,7 +239,7 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
                 isDisabled: controller.success.value,
                 width: MediaQuery.of(context).size.width / 1.63,
                 leading: "assets/icons/follow.svg",
-              ),
+              ),),
               const SizedBox(height: 24),
 
               // Two-icon tabs (world / camera)
@@ -337,7 +372,7 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
               const SizedBox(height: 30),
               if (compare)
               Padding(
-              padding: const EdgeInsets.only(bottom: 22),
+              padding: const EdgeInsets.only(bottom: 22,left: 24,right: 24),
               child: Row(
               children: [
               const SizedBox(width: 24),
@@ -454,7 +489,7 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(fontFamily: "nunito", fontSize: 8),
+          style: TextStyle(fontFamily: "Nunito", fontSize: 8,fontWeight: FontWeight.w600),
         ),
       ],
     );}
@@ -577,6 +612,95 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> showReportUserSheet(
+      BuildContext context, {
+        required int reportedUserId,
+      }) async {
+    final reasonCtrl = TextEditingController(text: "misinformation");
+    final detailsCtrl = TextEditingController();
+
+    bool submitting = false;
+
+    await showCupertinoModalPopup<bool>(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setState) {
+            return AnimatedPadding(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              child: CupertinoActionSheet(
+                title: const Text('Report user'),
+                message: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 8),
+                    const Text('Reason', style: TextStyle(fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 6),
+                    CupertinoTextField(
+                      controller: reasonCtrl,
+                      placeholder: 'e.g. misinformation, spam, harassment',
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text('Details', style: TextStyle(fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 6),
+                    CupertinoTextField(
+                      controller: detailsCtrl,
+                      placeholder: 'Add more context so our team can verify…',
+                      maxLines: 5,
+                    ),
+                  ],
+                ),
+                actions: [
+                  CupertinoActionSheetAction(
+                    isDefaultAction: true,
+                    onPressed: () async {
+                      if (submitting) return;
+
+                      final reason = reasonCtrl.text.trim();
+                      final details = detailsCtrl.text.trim();
+
+                      if (reason.isEmpty || details.isEmpty) {
+                        // Use your existing snackbar helper if you prefer:
+                        customSnackBar("Missing info", "Please provide both reason and details.");
+                        return;
+                      }
+
+                      setState(() => submitting = true);
+                      final ok = await friendController.reportUserApi(
+                        reportedUserId: reportedUserId,
+                        reason: reason,
+                        details: details,
+                      );
+                      setState(() => submitting = false);
+
+                      if (ok) {
+                        customSnackBar("Report sent", "Thanks for letting us know.");
+                        Navigator.of(ctx).pop(true);
+                      } else {
+                        customSnackBar("Error", "Could not send report. Please try again.");
+                      }
+                    },
+                    child: submitting
+                        ? const CupertinoActivityIndicator()
+                        : const Text('Submit'),
+                  ),
+                ],
+                cancelButton: CupertinoActionSheetAction(
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  isDestructiveAction: false,
+                  child: const Text('Cancel'),
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

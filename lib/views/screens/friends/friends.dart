@@ -10,7 +10,6 @@ import 'package:wanderlink/views/screens/friends/leaderboard.dart';
 import 'package:wanderlink/views/screens/friends/messages.dart';
 import 'package:wanderlink/views/screens/friends/user_profile.dart';
 import 'package:wanderlink/views/screens/friends/user_profile_locked.dart';
-
 import '../../../controllers/leader_board_controller.dart';
 import 'public_user_details.dart';
 
@@ -219,7 +218,7 @@ class _FriendsState extends State<Friends> {
               ],
             ),
           ),
-          Positioned(
+         if(name == 'Follow Requests') Positioned(
             right: -6,
             top: -8,
             child: Container(

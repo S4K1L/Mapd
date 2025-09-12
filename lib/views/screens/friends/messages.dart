@@ -14,7 +14,7 @@ class Messages extends StatefulWidget {
 }
 
 class _MessagesState extends State<Messages> {
-  final ChatController chatController = Get.find<ChatController>();
+  final ChatController chatController = Get.put(ChatController());
 
   @override
   void initState() {
@@ -34,7 +34,6 @@ class _MessagesState extends State<Messages> {
       isScrollable: false,
       tabIndex: 2,
       title: "Messages",
-      // We keep your "children" contract, but ensure the list fills remaining height.
       children: [
         Expanded(
           child: Obx(() {
@@ -45,7 +44,6 @@ class _MessagesState extends State<Messages> {
             }
 
             if (list.isEmpty) {
-              // Keep RefreshIndicator functional with an always-scrollable list.
               return RefreshIndicator(
                 onRefresh: _refresh,
                 child: MediaQuery.removePadding(
@@ -74,7 +72,7 @@ class _MessagesState extends State<Messages> {
                   itemCount: list.length,
                   separatorBuilder: (_, __) => const Divider(
                     height: 1,
-                    indent: 72, // align under text (after avatar)
+                    indent: 72,
                     endIndent: 16,
                     color: Color(0xFFE7ECF3),
                   ),
@@ -91,7 +89,6 @@ class _MessagesState extends State<Messages> {
                     final isPhoto = (lastMsg?.messageType == "image");
                     final sent = lastMsg?.isMe ?? false;
 
-                    // 🔹 Unread count (get it from your model if present)
                     final int unread =
                     (thread.unreadCount is int) ? thread.unreadCount : 0;
 
@@ -99,15 +96,15 @@ class _MessagesState extends State<Messages> {
                     _formatTime(thread.updatedAt ?? DateTime.now());
 
                     return GestureDetector(
-                      onTap: () async {
-                        int threadId = int.tryParse('${thread.id}') ?? 0;
-                        await chatController.openThread(threadId);
-                        Get.to(() =>
-                            Inbox(threadId: threadId, username: username))
+                      onTap: () {
+                        final threadId = int.tryParse('${thread.id}') ?? 0;
+
+                        // 👉 Don’t await any network here.
+                        // Inbox already calls chatController.openThread in initState.
+                        Get.to(() => Inbox(threadId: threadId, username: username))
                             ?.then((_) => chatController.getAllThreads());
                       },
                       child: Container(
-                        // Light blue background when unread > 0 (like your screenshot’s highlighted tile)
                         color: unread > 0
                             ? const Color(0xFFEAF3FF)
                             : Colors.white.withAlpha((80 * 2.55).toInt()),
@@ -134,9 +131,6 @@ class _MessagesState extends State<Messages> {
     );
   }
 
-  /// =======================
-  /// Message Tile UI (unchanged signature)
-  /// =======================
   Widget _messageTile({
     required String username,
     required String profilePic,
@@ -149,7 +143,6 @@ class _MessagesState extends State<Messages> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Avatar
         ProfilePicture(
           image: profilePic.isNotEmpty
               ? profilePic
@@ -158,13 +151,10 @@ class _MessagesState extends State<Messages> {
           borderWidth: 0,
         ),
         const SizedBox(width: 12),
-
-        // Name + last line
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // First row: Name + Time
               Row(
                 children: [
                   Expanded(
@@ -190,10 +180,7 @@ class _MessagesState extends State<Messages> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 6),
-
-              // Second row: ticks/photo icon + preview text
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -205,7 +192,6 @@ class _MessagesState extends State<Messages> {
                     const CustomSvg(asset: "assets/icons/camera_small.svg"),
                     const SizedBox(width: 6),
                   ],
-                  // Message preview
                   Expanded(
                     child: Text(
                       isPhoto ? "Photo" : lastMessage,
@@ -223,10 +209,7 @@ class _MessagesState extends State<Messages> {
             ],
           ),
         ),
-
         const SizedBox(width: 12),
-
-        // Right-side: Unread badge OR chevron
         Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -262,7 +245,6 @@ class _MessagesState extends State<Messages> {
     );
   }
 
-  /// Same as yours; shows HH:mm for today, or dd/MM otherwise
   String _formatTime(DateTime time) {
     final now = DateTime.now();
     if (time.day == now.day &&

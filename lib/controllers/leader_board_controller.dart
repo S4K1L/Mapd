@@ -1,5 +1,6 @@
 // lib/controllers/leaderboard_controller.dart
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/services/api_service.dart';
@@ -26,6 +27,51 @@ class LeaderboardController extends GetxController {
     super.onInit();
     fetchGlobalLeaderboard();
     fetchFriendsLeaderboard();
+  }
+
+  // ---------- SUGGESTIONS POOL ----------
+  /// Merge global + friends, de-dup by id (when present).
+  List<Map<String, dynamic>> get _usersPool {
+    final all = <Map<String, dynamic>>[];
+    all.addAll(globalEntries);
+    all.addAll(friendsEntries);
+
+    final seen = <String>{};
+    final out = <Map<String, dynamic>>[];
+
+    for (final u in all) {
+      // Try common id fields:
+      final dynamic rawId =
+          u['id'] ?? u['user_id'] ?? u['user']?['id'] ?? u['profile']?['id'];
+      final key = (rawId?.toString() ?? u.hashCode.toString());
+      if (seen.add(key)) out.add(u);
+    }
+    return out;
+  }
+
+  final _rng = Random();
+
+  /// Shuffle and pick up to [max] users for suggestions.
+  List<Map<String, dynamic>> randomUsers({int max = 12}) {
+    final list = List<Map<String, dynamic>>.from(_usersPool);
+    list.shuffle(_rng);
+    return list.take(max).toList();
+  }
+
+  /// Expose a simple `users` getter so FriendSuggestions can keep using `controller.users`.
+  List<Map<String, dynamic>> get users => randomUsers(max: 12);
+
+  /// Try common avatar fields; falls back to null if none.
+  String? avatarUrl(Map<String, dynamic> item) {
+    final avatarPath = item['avatar'] ??
+        item['profile_picture'] ??
+        item['profile_photo'] ??
+        item['image'] ??
+        item['profile_image'] ??
+        item['photo'] ??
+        item['user']?['avatar'] ??
+        item['profile']?['avatar'];
+    return getImageUrl(avatarPath);
   }
 
   void setSource(LeaderboardSource s) {

@@ -192,7 +192,6 @@ class AuthController extends GetxController {
   Future<void> logout() async {
     await SharedPrefsService.clear();
     Get.offAll(() => Login());
-    customSnackBar("Successfully", "You have been logged out");
     isLoggedIn.value = false;
   }
 

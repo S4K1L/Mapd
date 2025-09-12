@@ -58,12 +58,12 @@ class _LoginState extends State<Login> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      const SizedBox(height: 80),
+                      const SizedBox(height: 20),
                       Hero(
                         tag: "logo",
                         child: CustomSvg(asset: "assets/icons/logo.svg"),
                       ),
-                      SizedBox(height: MediaQuery.of(context).size.height/12),
+                      SizedBox(height: MediaQuery.of(context).size.height/16),
                       Container(
                         height: MediaQuery.of(context).size.height,
                         padding: const EdgeInsets.all(24),

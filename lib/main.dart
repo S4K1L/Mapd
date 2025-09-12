@@ -23,7 +23,6 @@ void main() async {
     ),
   );
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  Get.put(ChatController(), permanent: true);
   runApp(MyApp(languages: languages));
 }
 

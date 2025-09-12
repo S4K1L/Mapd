@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
+import 'package:wanderlink/views/screens/friends/public_user_details.dart';
 
 import '../../../controllers/friend_and_followers_controller.dart';
 
@@ -21,9 +22,9 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
   @override
   void initState() {
     super.initState();
-    friendController.fetchFriends();   // ✅ friends
-    friendController.fetchFollowers(); // ✅ followers
-    friendController.getBlockListId(); // ✅ blocked
+    friendController.fetchFollowers();
+    friendController.getBlockListId();
+    friendController.fetchFriends();
   }
 
   @override
@@ -59,78 +60,96 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
         const SizedBox(height: 50),
 
         // List view
-        Obx(() {
-          final list = index == 0
-              ? friendController.friends
-              : index == 1
-              ? friendController.followers
-              : friendController.blocked;
+        Expanded(
+          child: Obx(() {
+            final list = index == 0
+                ? friendController.friends
+                : index == 1
+                ? friendController.followers
+                : friendController.blocked;
 
-          if (friendController.isLoading.value) {
-            return const Center(child: CircularProgressIndicator());
-          }
+            if (friendController.isLoading.value) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (list.isEmpty) {
+              return const Center(child: Text("No data"));
+            }
 
-          if (list.isEmpty) {
-            return const Center(child: Text("No data"));
-          }
+            return ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 0),
+              itemCount: list.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 2),
+              itemBuilder: (_, i) {
+                final user = list[i];
 
-          return Column(
-            children: list.map((user) {
-              final image = friendController.getImageUrl(user['profile_pic']);
-
-              // Decide the trailing action (none for Friends tab)
-              Widget trailing = const SizedBox.shrink();
-              if (index == 1) {
-                // Followers -> Follow Back
-                trailing = _actionButton(
-                  label: "Follow Back",
-                  onTap: () => friendController.followBackUser(user['id']),
+                final image = friendController.getImageUrl(
+                  user['profile_pic']?.toString(),
                 );
-              } else if (index == 2) {
-                // Blocked -> Unblock
-                trailing = _actionButton(
-                  label: "Unblock",
-                  onTap: () => friendController.unblockUser(user['blocked_user']),
-                );
-              }
 
-              return Container(
-                height: 64,
-                margin: const EdgeInsets.only(bottom: 2),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha((80 * 2.55).toInt()),
-                ),
-                child: Row(
-                  children: [
-                    const SizedBox(width: 16),
-                    ProfilePicture(
-                      size: 48,
-                      borderWidth: 0,
-                      image: image,
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        user['full_name']?.isNotEmpty == true
-                            ? user['full_name']
-                            : user['username'] ?? user['name'] ?? "Anonymous",
-                        style: const TextStyle(
-                          color: Color(0xff1B1A57),
-                          fontWeight: FontWeight.w500,
-                          fontSize: 16,
+                // trailing action
+                Widget trailing = const SizedBox.shrink();
+                if (index == 1) {
+                  // Followers -> Follow Back
+                  final uid = int.tryParse(user['id']?.toString() ?? '');
+                  if (uid != null) {
+                    trailing = _actionButton(
+                      label: "Follow Back",
+                      onTap: () => friendController.followBackUser(uid),
+                    );
+                  }
+                } else if (index == 2) {
+                  // Blocked -> Unblock
+                  final bid = int.tryParse(user['blocked_user']?.toString() ?? '');
+                  if (bid != null) {
+                    trailing = _actionButton(
+                      label: "Unblock",
+                      onTap: () => friendController.unblockUser(bid),
+                    );
+                  }
+                }
+
+                final displayName = (user['full_name']?.toString().trim().isNotEmpty ?? false)
+                    ? user['full_name'].toString()
+                    : (user['username']?.toString() ?? "Anonymous");
+
+                return GestureDetector(
+                  onTap: () {
+                    if (index == 0) {
+                      final fid = user['id']?.toString();
+                      if (fid != null) {
+                        Get.to(() => PublicUserDetails(userId: fid, friend: true));
+                      }
+                    }
+                  },
+                  child: Container(
+                    height: 64,
+                    color: Colors.white.withAlpha((80 * 2.55).toInt()),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 16),
+                        ProfilePicture(size: 48, borderWidth: 0, image: image),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            displayName,
+                            style: const TextStyle(
+                              color: Color(0xff1B1A57),
+                              fontWeight: FontWeight.w500,
+                              fontSize: 16,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                        if (index != 0) trailing,
+                        const SizedBox(width: 20),
+                      ],
                     ),
-                    // Only show trailing action on non-Friends tabs
-                    if (index != 0) trailing,
-                    const SizedBox(width: 20),
-                  ],
-                ),
-              );
-            }).toList(),
-          );
-        }),
+                  ),
+                );
+              },
+            );
+          }),
+        ),
       ],
     );
   }

@@ -70,7 +70,7 @@ class _RegisterState extends State<Register> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SizedBox(height: 80),
+                        const SizedBox(height: 20),
                         Center(
                           child: Hero(
                             tag: "logo",

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:wanderlink/utils/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -16,7 +17,7 @@ class ProfilePicture extends StatelessWidget {
   final double borderWidth;
   final Function(File)? imagePickerCallback;
 
-  const ProfilePicture({
+  ProfilePicture({
     super.key,
     this.image,
     this.size = 100,
@@ -27,19 +28,21 @@ class ProfilePicture extends StatelessWidget {
     this.borderWidth = 3.75,
     this.imageFile,
   });
+  final ImagePicker _picker = ImagePicker();
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTap: () async {
-        if (!isEditable) {
-          return;
-        }
+      onTap: () async
+      {
+        if (!isEditable) return;
 
-        File? image = await customImagePicker();
+        final XFile? x = await _picker.pickImage(source: ImageSource.gallery);
+        if (x == null) return;
 
-        if (image != null && imagePickerCallback != null) {
+        final File image = File(x.path);
+        if (imagePickerCallback != null) {
           imagePickerCallback!(image);
         }
       },

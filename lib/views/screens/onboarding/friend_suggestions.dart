@@ -7,7 +7,9 @@ import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/guide_widget.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/screens/onboarding/demo_home.dart';
-import 'package:wanderlink/views/screens/friends/public_user_details.dart';
+
+import '../../../controllers/leader_board_controller.dart';
+import '../friends/public_user_details.dart';
 
 class FriendSuggestions extends StatefulWidget {
   const FriendSuggestions({super.key});
@@ -21,7 +23,7 @@ class _FriendSuggestionsState extends State<FriendSuggestions> {
   double _initialX = 0;
   final List<int> selected = [];
 
-  final PublicUserController controller = Get.put(PublicUserController());
+  final LeaderboardController controller = Get.put(LeaderboardController());
 
   void onSwipeLeft() => Get.to(() => const FriendSuggestions(),
       transition: Transition.rightToLeft);
@@ -58,22 +60,21 @@ class _FriendSuggestionsState extends State<FriendSuggestions> {
           ),
           const SizedBox(height: 20),
           SizedBox(
-            height: 320,
+            height: MediaQuery.of(context).size.height/1.7,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 40),
               child: Obx(() {
-                if (controller.isLoading.value &&
-                    controller.users.isEmpty) {
+                if (controller.isLoading.value && controller.users.isEmpty) {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                final items = controller.users;
+                final items = controller.users;          // <-- now comes from controller
                 if (items.isEmpty) {
-                  // fallback placeholders
                   return GridView.count(
                     crossAxisCount: 3,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
+                    physics: const NeverScrollableScrollPhysics(),
                     children: List.generate(9, (i) {
                       return _tile(
                         i,
@@ -86,17 +87,16 @@ class _FriendSuggestionsState extends State<FriendSuggestions> {
 
                 return GridView.builder(
                   itemCount: items.length.clamp(0, 12),
-                  gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
                   ),
                   itemBuilder: (_, i) {
                     final u = items[i];
-                    final avatar = controller.avatarUrl(u) ??
-                        "https://thispersondoesnotexist.com";
-                    final id = u['id']?.toString();
+                    final avatar = controller.avatarUrl(u) ?? "https://thispersondoesnotexist.com";
+                    final id = (u['id'] ?? u['user_id'] ?? u['user']?['id'])?.toString();
                     return _tile(i, imageUrl: avatar, userId: id);
                   },
                 );
