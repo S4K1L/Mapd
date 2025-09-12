@@ -46,109 +46,138 @@ class _RegisterState extends State<Register> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // keep default true so content shifts for keyboard
+      resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
-          Image.asset(
-            "assets/images/bg2.png",
-            height: MediaQuery.of(context).size.height,
-            fit: BoxFit.fitHeight,
+          // Background covers the whole screen reliably
+          Positioned.fill(
+            child: Image.asset(
+              "assets/images/bg2.png",
+              fit: BoxFit.cover,
+            ),
           ),
-          Column(
-            children: [
-              SafeArea(child: Container()),
-              Spacer(),
-              Hero(
-                tag: "logo",
-                child: CustomSvg(asset: "assets/icons/logo.svg"),
-              ),
-              Spacer(flex: 3),
-              Container(
-                padding: EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha((70 * 2.55).toInt()),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-                ),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 36),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        "Glad to have you join us!",
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 25,
-                          color: Color(0xff0F9BE9),
+
+          // Foreground content
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+                return SingleChildScrollView(
+                  padding: EdgeInsets.only(bottom: bottomInset),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 80),
+                        Center(
+                          child: Hero(
+                            tag: "logo",
+                            child: CustomSvg(asset: "assets/icons/logo.svg"),
+                          ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 26),
-                    Text(
-                      "Let‘s get started",
-                      style: TextStyle(fontSize: 17, color: Colors.black),
-                    ),
-                    const SizedBox(height: 56),
-                    CustomTextField(
-                      leading: "assets/icons/email.svg",
-                      hintText: "Email...",
-                      controller: emailCtrl,
-                      darkerShadow: false,
-                    ),
-                    const SizedBox(height: 18),
-                    CustomTextField(
-                      leading: "assets/icons/password.svg",
-                      hintText: "Password...",
-                      controller: passCtrl,
-                      isPassword: true,
-                      darkerShadow: false,
-                    ),
-                    const SizedBox(height: 18),
-                    CustomTextField(
-                      leading: "assets/icons/password.svg",
-                      hintText: "Retype Password . . .",
-                      controller: conPassCtrl,
-                      isPassword: true,
-                      darkerShadow: false,
-                    ),
-                    const SizedBox(height: 69),
-                    Obx(()=>CustomButton(
-                      isLoading: controller.isLoading.value,
-                      text: "Continue",
-                      trailing: "assets/icons/arrow_right.svg",
-                      onTap: onClick,
-                    ),),
-                    const SizedBox(height: 56),
-                    SafeArea(
-                      top: false,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            "Already Have An Account?",
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Color(0xff20222C),
+                        SizedBox(height: MediaQuery.of(context).size.height/8),
+
+                        // White rounded container
+                        Container(
+                          height: MediaQuery.of(context).size.height,
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withAlpha((70 * 2.55).toInt()),
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(30),
                             ),
                           ),
-                          InkWell(
-                            onTap: () {
-                              Get.off(() => Login());
-                            },
-                            child: Text(
-                              " Sign In ",
-                              style: TextStyle(
-                                fontWeight: FontWeight.w500,
-                                color: Color(0xffFC5C00),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const SizedBox(height: 36),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  "Glad to have you join us!",
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 25,
+                                    color: Color(0xff0F9BE9),
+                                  ),
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 26),
+                              const Text(
+                                "Let‘s get started",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 17, color: Colors.black),
+                              ),
+                              const SizedBox(height: 56),
+
+                              CustomTextField(
+                                leading: "assets/icons/email.svg",
+                                hintText: "Email...",
+                                controller: emailCtrl,
+                                darkerShadow: false,
+                              ),
+                              const SizedBox(height: 18),
+                              CustomTextField(
+                                leading: "assets/icons/password.svg",
+                                hintText: "Password...",
+                                controller: passCtrl,
+                                isPassword: true,
+                                darkerShadow: false,
+                              ),
+                              const SizedBox(height: 18),
+                              CustomTextField(
+                                leading: "assets/icons/password.svg",
+                                hintText: "Retype Password . . .",
+                                controller: conPassCtrl,
+                                isPassword: true,
+                                darkerShadow: false,
+                              ),
+                              const SizedBox(height: 32),
+
+                              Obx(() => CustomButton(
+                                isLoading: controller.isLoading.value,
+                                text: "Continue",
+                                trailing: "assets/icons/arrow_right.svg",
+                                onTap: onClick,
+                              )),
+
+                              const SizedBox(height: 24),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Text(
+                                    "Already Have An Account?",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xff20222C),
+                                    ),
+                                  ),
+                                  InkWell(
+                                    onTap: () => Get.off(() => const Login()),
+                                    child: const Text(
+                                      " Sign In ",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(0xffFC5C00),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              // Give some breathing space; scroll will handle overflow
+                              const SizedBox(height: 24),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ],
+                  ),
+                );
+              },
+            ),
           ),
         ],
       ),
