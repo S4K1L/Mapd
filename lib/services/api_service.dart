@@ -1,9 +1,12 @@
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 // import 'package:wanderlink/controllers/auth_controller.dart';
 import 'package:wanderlink/services/shared_prefs_service.dart';
+
+import '../controllers/auth_controller.dart';
 
 class ApiService {
   final String devUrl = "http://10.10.12.111:8000/";
@@ -348,7 +351,7 @@ class ApiService {
 
   void _checkTokenExpiry(bool authReq, http.Response response) {
     if (response.statusCode == 401 && authReq) {
-      // Get.find<AuthController>().logout();
+      Get.find<AuthController>().logout();
     }
   }
 
@@ -361,7 +364,7 @@ class ApiService {
       }) async {
     try {
       // Build URL
-      final uri = Uri.parse('$baseUrl${endpoint.startsWith('/') ? endpoint : '/$endpoint'}');
+      final uri = Uri.parse('$baseUrl$endpoint');
 
       // Headers (remove Content-Type to let MultipartRequest set the boundary)
       final headers = await _getHeaders(authReq);
@@ -385,7 +388,7 @@ class ApiService {
 
       // Token expiry check (we only have status code here)
       if (streamed.statusCode == 401 && authReq) {
-        // Get.find<AuthController>().logout();
+        Get.find<AuthController>().logout();
       }
 
       return streamed;

@@ -13,6 +13,7 @@ class CustomNetworkedImage extends StatelessWidget {
   final double radius;
   final bool shimmer;
   final BoxFit? fit;
+
   const CustomNetworkedImage({
     super.key,
     this.url,
@@ -28,42 +29,72 @@ class CustomNetworkedImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadiusGeometry.circular(radius),
+      borderRadius: BorderRadius.circular(radius),
       child: file != null
-          ? Image.file(file!, height: height, width: width, fit: fit)
+          ? Image.file(
+        file!,
+        height: height,
+        width: width,
+        fit: fit,
+      )
           : CachedNetworkImage(
-              imageUrl:
-                  url ??
-                  "https://picsum.photos/${randomSeed == null ? "" : "seed/$randomSeed/"}${(width ?? 400).toInt()}/${(height ?? 400).toInt()}",
-              height: height,
-              width: width,
-              fit: fit,
-              errorWidget: (context, url, error) {
-                return Container(
-                  height: height,
-                  width: width,
-                  color: Colors.grey,
-                  child: Center(child: Column(
-                    children: [
-                      Icon(Icons.error, color: Colors.red),
-                      Text(error.toString())
-                    ],
-                  )),
-                );
-              },
-              placeholder: (context, url) {
-                return Shimmer.fromColors(
-                  baseColor: Color.fromARGB(255, 133, 191, 254),
-                  highlightColor: Color.fromARGB(255, 197, 222, 248),
-                  period: Duration(milliseconds: 800),
-                  child: Container(
-                    height: height ?? width,
-                    width: width ?? height,
-                    color: Colors.white,
-                  ),
-                );
-              },
+        imageUrl: url ??
+            "https://picsum.photos/${randomSeed == null ? "" : "seed/$randomSeed/"}${(width ?? 400).toInt()}/${(height ?? 400).toInt()}",
+        height: height,
+        width: width,
+        fit: fit,
+        // ✅ Prevent RenderFlex overflow by shrinking the column and truncating text
+        errorWidget: (context, _url, error) {
+          return Container(
+            height: height,
+            width: width,
+            color: Colors.grey.shade300,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min, // <-- shrink-wrap
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.broken_image, color: Colors.red),
+                    const SizedBox(height: 6),
+                    Text(
+                      // error can be Exception/Object – stringify safely
+                      error?.toString() ?? 'Image failed to load',
+                      textAlign: TextAlign.center,
+                      maxLines: 2, // <-- constrain
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
+          );
+        },
+        placeholder: (context, _url) {
+          if (!shimmer) {
+            return Container(
+              height: height ?? width,
+              width: width ?? height,
+              color: Colors.white,
+            );
+          }
+          return Shimmer.fromColors(
+            baseColor: const Color.fromARGB(255, 133, 191, 254),
+            highlightColor: const Color.fromARGB(255, 197, 222, 248),
+            period: const Duration(milliseconds: 800),
+            child: Container(
+              height: height ?? width,
+              width: width ?? height,
+              color: Colors.white,
+            ),
+          );
+        },
+      ),
     );
   }
 }

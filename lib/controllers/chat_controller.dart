@@ -158,8 +158,12 @@ class ChatController extends GetxController {
     if (_nextUrl == null || _nextUrl!.isEmpty || isLoadingMore.value) return;
     isLoadingMore.value = true;
     try {
-      final url = _normalizeUrl(_nextUrl!);
+      final url = normalizeApiUrl(_nextUrl!);
+      debugPrint("=====> Normal  Url $_nextUrl");
+      debugPrint("=====> Normal  After $url");
       final res = await api.get(url, authReq: true);
+
+
       if (res.statusCode == 200) {
         final body = jsonDecode(res.body);
         final List<dynamic> raw = body is List
@@ -193,6 +197,16 @@ class ChatController extends GetxController {
     return url.startsWith('/') ? url.substring(1) : url;
   }
 
+  String normalizeApiUrl(String url) {
+    const base = "http://10.10.12.111:8000/";
+    // Remove the base if it repeats at the start
+    if (url.startsWith(base)) {
+      // cut off the first base and return the rest
+      return url.substring(base.length);
+    }
+    return url;
+  }
+
   // ============================================================
   // SOCKET
   // ============================================================
@@ -203,6 +217,7 @@ class ChatController extends GetxController {
     _socketSub = SocketApi.messageStream.listen((raw) {
       try {
         final decoded = jsonDecode(raw);
+
         if (decoded is Map && decoded['error'] != null) {
           debugPrint("❗ WS error payload: ${decoded['error']}");
           Get.snackbar("Chat", decoded['error'].toString());
@@ -211,17 +226,56 @@ class ChatController extends GetxController {
 
         final msg = _fromSocketPayload(Map<String, dynamic>.from(decoded));
         final msgThreadId = int.tryParse(msg.thread.toString());
+        if (msgThreadId == null || _activeThreadId != msgThreadId) return;
 
-        if (msgThreadId != null && _activeThreadId == msgThreadId) {
-          if (_seen.add(msg.id)) {
-            messages.insert(0, msg); // reverse:true
-            _threadStreams[msgThreadId]?.add(msg);
-          }
+        bool replaced = false;
 
-          final ti = threads.indexWhere((t) => t.id == msgThreadId);
-          if (ti != -1) {
-            threads[ti] = threads[ti].copyWith(lastMessage: msg, updatedAt: msg.createdAt);
+        // 1) Best: replace by client_temp_id
+        final clientTempId = (decoded is Map && decoded['client_temp_id'] != null)
+            ? decoded['client_temp_id'].toString()
+            : '';
+        if (clientTempId.isNotEmpty) {
+          final idx = messages.indexWhere((m) => m.id == clientTempId);
+          if (idx != -1) {
+            messages[idx] = msg;
+            _seen.remove(clientTempId);
+            _seen.add(msg.id);
+            replaced = true;
           }
+        }
+
+        // 2) Fallback: same-sender text with same content within a short window
+        if (!replaced && msg.sender.isMe && msg.messageType == 'text') {
+          final now = DateTime.now();
+          final idx = messages.indexWhere((m) {
+            if (!m.sender.isMe) return false;
+            if (m.messageType != 'text') return false;
+            if ((m.content ?? '') != (msg.content ?? '')) return false;
+            final a = m.createdAt ?? now;
+            final b = msg.createdAt ?? now;
+            return a.difference(b).inSeconds.abs() <= 10;
+          });
+          if (idx != -1) {
+            final tempId = messages[idx].id;
+            messages[idx] = msg;
+            _seen.remove(tempId);
+            _seen.add(msg.id);
+            replaced = true;
+          }
+        }
+
+        // 3) If nothing to replace, insert only if unseen
+        if (!replaced && _seen.add(msg.id)) {
+          messages.insert(0, msg); // reverse:true
+        }
+
+        // update threads list
+        final ti = threads.indexWhere((t) => t.id == msgThreadId);
+        if (ti != -1) {
+          threads[ti] = threads[ti].copyWith(
+            lastMessage: msg,
+            updatedAt: msg.createdAt,
+          );
         }
       } catch (e) {
         debugPrint("⚠️ WS parse error: $e");
@@ -233,6 +287,7 @@ class ChatController extends GetxController {
       debugPrint("💬 typing evt: $evt");
     });
   }
+
 
   // ============================================================
   // SENDING  (matches your send-data screenshot)
@@ -268,14 +323,13 @@ class ChatController extends GetxController {
 
     await _sendMultipart(
       threadId: threadId,
-      text: hasText ? text!.trim() : null,
+      text: hasText ? text.trim() : '',
       file: hasFile ? attachment : null,
       isLike: isLike, // optional
     );
   }
 
   /// Text over WebSocket – includes `type: "message"` (required by your consumer)
-  // inside ChatController._sendTextOverSocket(...)
   Future<void> _sendTextOverSocket({
     required int threadId,         // kept for signature parity (unused by WS)
     String? content,
@@ -284,7 +338,7 @@ class ChatController extends GetxController {
     final text = (content ?? '').trim();
     if (text.isEmpty) return;
 
-    // optimistic insert (unchanged UX)
+    // optimistic insert
     final tempId = const Uuid().v4();
     final now = DateTime.now();
     final optimistic = MessageModel(
@@ -308,18 +362,22 @@ class ChatController extends GetxController {
     _seen.add(tempId);
     messages.insert(0, optimistic);
 
-    // 🔥 exact WS payload your server expects
+    // 🔥 Send a client_temp_id so we can match/replace when the echo comes back
     final int senderId = int.tryParse(_currentUserIdStr ?? '') ?? 0;
     final payload = <String, dynamic>{
       "type": "message",
       "sender_id": senderId,
       "message": text,
-      "attachment": "",  // required key; empty for text-only
-      // no thread, no message_type, no content, no is_like
+      "attachment": "",
+      "client_temp_id": tempId,  // 👈 important
+      // Optional (usually harmless even if server ignores):
+      "thread": threadId,
+      "message_type": "text",
     };
 
     SocketApi.emit(payload);
   }
+
 
 
 
@@ -371,7 +429,7 @@ class ChatController extends GetxController {
       // Form fields — only include what exists
       final fields = <String, String>{
         'thread': threadId.toString(),
-        'message_type': messageType,                      // e.g. image | video | file | text
+        'message_type': messageType,
         if (text != null && text.trim().isNotEmpty) 'content': text.trim(),
         if (isLike != null) 'is_like': isLike.toString(),
       };
@@ -477,11 +535,14 @@ class ChatController extends GetxController {
     final threadVal = map['thread'];
     final threadStr = threadVal == null ? '' : threadVal.toString();
 
+    // 👇 prefer 'content', fall back to 'message'
+    final dynamic content = map['content'] ?? map['message'];
+
     return MessageModel(
-      id:id,
+      id: id,
       thread: threadStr,
-      messageType: map['message_type'] ?? 'text',
-      content: map['content'],
+      messageType: (map['message_type'] ?? 'text').toString(),
+      content: content,
       attachment: map['attachment'],
       isLike: map['is_like'] ?? false,
       isRead: map['is_read'] ?? false,
@@ -496,6 +557,7 @@ class ChatController extends GetxController {
       ),
     );
   }
+
 
   MessageModel _fromHistoryPayload(Map<String, dynamic> map) {
     final id = (map['message_id'] ?? map['id']).toString();

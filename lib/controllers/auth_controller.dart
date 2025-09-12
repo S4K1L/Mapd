@@ -208,7 +208,7 @@ class AuthController extends GetxController {
       var signIn = GoogleSignIn();
       var signInAccount = await signIn.signIn();
       if (signInAccount != null) {
-        final response = await api.post("/api/v1/accounts/googleLogin/", {
+        final response = await api.post("/api/v1/auth/google_login/", {
           "email": signInAccount.email,
           "picture": signInAccount.photoUrl,
           "full_name": signInAccount.displayName,
