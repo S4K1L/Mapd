@@ -8,7 +8,10 @@ import 'package:wanderlink/views/base/custom_networked_image.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/base/simple_switch.dart';
+import 'package:wanderlink/views/screens/explore/post_details.dart';
 import 'package:wanderlink/views/screens/modal_sheets/record_country.dart';
+
+import '../../../controllers/user_controller.dart';
 
 class CountryDetails extends StatefulWidget {
   final String countryCode; // <-- REQUIRED
@@ -20,6 +23,7 @@ class CountryDetails extends StatefulWidget {
 
 class _CountryDetailsState extends State<CountryDetails> {
   final CountryDetailsController c = Get.put(CountryDetailsController());
+  final UserController userController = Get.put(UserController());
 
   int buttonsIndex = 1;
   int imageIndex = 0;
@@ -504,10 +508,10 @@ class _CountryDetailsState extends State<CountryDetails> {
         children: [
           for (var e in info.entries)
             Padding(
-              padding: const EdgeInsets.only(bottom: 20),
+              padding: const EdgeInsets.only(bottom: 20,left: 20,right: 20),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const SizedBox(width: 38),
                   Text(
                     e.key,
                     style: const TextStyle(
@@ -516,7 +520,6 @@ class _CountryDetailsState extends State<CountryDetails> {
                       fontSize: 12,
                     ),
                   ),
-                  const Spacer(),
                   Flexible(
                     child: Text(
                       e.value,
@@ -525,7 +528,6 @@ class _CountryDetailsState extends State<CountryDetails> {
                       style: const TextStyle(color: Color(0xff273430), fontSize: 12),
                     ),
                   ),
-                  const SizedBox(width: 38),
                 ],
               ),
             ),
@@ -679,30 +681,115 @@ class _CountryDetailsState extends State<CountryDetails> {
             ],
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 12),
-          child: Text("friends feed", style: TextStyle(fontSize: 11, color: Color(0xb81B1F26))),
+        if(postsIndex == 0) Padding(
+          padding: EdgeInsets.symmetric(vertical: 6),
+          child: Text("Friend feeds", style: TextStyle(fontSize: 11, color: Color(0xb81B1F26))),
         ),
-        Wrap(
+        if(postsIndex == 0) Wrap(
           spacing: 2,
           runSpacing: 2,
           children: [
             for (int i = 0; i < 70; i++)
-              GestureDetector(
-                onTap: () {
-                  // Example: navigate to a post details, when you have real post & media data
-                  // Get.to(() => PostDetails(url: "countryPosts$postsIndex$i"));
-                },
-                child: CustomNetworkedImage(
-                  randomSeed: "countryPosts$postsIndex$i",
-                  radius: 0,
-                  height: MediaQuery.of(context).size.width / 3 - 1.5,
-                  width: MediaQuery.of(context).size.width / 3 - 1.5,
-                ),
+              Padding(
+                padding: const EdgeInsets.only(top: 28),
+                child: Obx(() {
+                  if (userController.isLoading.value) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (userController.photos.isEmpty) {
+                    return const Center(child: Text("No photos yet"));
+                  }
+
+                  final itemSize = MediaQuery.of(context).size.width / 3 - 1.5;
+
+                  return Wrap(
+                    spacing: 2,
+                    runSpacing: 2,
+                    children: userController.photos.map((p) {
+                      final imgUrl = p['url'] as String;
+                      return GestureDetector(
+                        onTap: () {
+                          Get.to(() => PostDetails(photo: p)); // pass full photo object
+                        },
+                        child: _GridThumb(url: p['url'], size: itemSize),
+                      );
+                    }).toList(),
+                  );
+                }),
               ),
           ],
         ),
+        if(postsIndex == 1) Padding(
+          padding: EdgeInsets.symmetric(vertical: 12),
+          child: Text("World feeds", style: TextStyle(fontSize: 11, color: Color(0xb81B1F26))),
+        ),
+        if(postsIndex == 1) Wrap(
+          spacing: 2,
+          runSpacing: 2,
+          children: [
+            for (int i = 0; i < 70; i++)
+              Padding(
+                padding: const EdgeInsets.only(top: 28),
+                child: Obx(() {
+                  if (userController.isLoading.value) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (userController.photos.isEmpty) {
+                    return const Center(child: Text("No photos yet"));
+                  }
+
+                  final itemSize = MediaQuery.of(context).size.width / 3 - 1.5;
+
+                  return Wrap(
+                    spacing: 2,
+                    runSpacing: 2,
+                    children: userController.photos.map((p) {
+                      final imgUrl = p['url'] as String;
+                      return GestureDetector(
+                        onTap: () {
+                          Get.to(() => PostDetails(photo: p)); // pass full photo object
+                        },
+                        child: _GridThumb(url: p['url'], size: itemSize),
+                      );
+                    }).toList(),
+                  );
+                }),
+              ),
+          ],
+        ),
+
       ],
     );
   }
+
+
 }
+
+class _GridThumb extends StatelessWidget {
+  final String url;
+  final double size;
+  const _GridThumb({required this.url, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    // If your CustomNetworkedImage supports a `url:` param, use it:
+    return CustomNetworkedImage(
+      url: url,           // <-- change to 'imageUrl' or proper param if needed
+      radius: 0,
+      height: size,
+      width: size,
+    );
+
+    // If not, comment the above and use:
+    // return ClipRRect(
+    //   borderRadius: BorderRadius.zero,
+    //   child: Image.network(
+    //     url,
+    //     height: size,
+    //     width: size,
+    //     fit: BoxFit.cover,
+    //   ),
+    // );
+  }
+}
+

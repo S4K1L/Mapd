@@ -393,7 +393,7 @@ class _UserProfileState extends State<UserProfile> {
               if (userController.isLoading.value) {
                 return const Center(child: CircularProgressIndicator());
               }
-              if (userController.photos.isEmpty) {
+              if (userController.userPhotos.isEmpty) {
                 return const Center(child: Text("No photos yet"));
               }
 
@@ -402,11 +402,11 @@ class _UserProfileState extends State<UserProfile> {
               return Wrap(
                 spacing: 2,
                 runSpacing: 2,
-                children: userController.photos.map((p) {
+                children: userController.userPhotos.map((p) {
                   final imgUrl = p['url'] as String;
                   return GestureDetector(
                     onTap: () {
-                      Get.to(() => PostDetails(photo: p)); // pass full photo object
+                      Get.to(() => PostDetails(photo: p));
                     },
                     child: _GridThumb(url: p['url'], size: itemSize),
                   );

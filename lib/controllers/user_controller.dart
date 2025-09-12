@@ -10,6 +10,7 @@ class UserController extends GetxController {
   final userInfo = Rxn<User>();
   final api = ApiService();
   final photos = <Map<String, dynamic>>[].obs;
+  final userPhotos = <Map<String, dynamic>>[].obs;
   final RxnString privacyPolicy = RxnString();
   final RxInt unreadNotifications = RxInt(0);
   final notificationRefreshTime = Duration(minutes: 10);
@@ -22,6 +23,7 @@ class UserController extends GetxController {
   void onInit() {
     super.onInit();
     fetchAllPhotos();
+    fetchTravelPhotos();
   }
 
   Future<String> getInfo() async {
@@ -51,6 +53,46 @@ class UserController extends GetxController {
       return "Unexpected error: ${e.toString()}";
     }
   }
+
+  Future<void> fetchTravelPhotos() async {
+    String id = userInfo.value!.id.toString();
+    try {
+      final res = await api.get(
+        "api/v1/locations/feed/global/",
+        authReq: true,
+      );
+
+      if (res.statusCode == 200) {
+        final body = jsonDecode(res.body);
+        final List recs = body['data'] ?? [];
+
+        final out = <Map<String, dynamic>>[];
+
+        for (final r in recs) {
+          if (r['user_id'].toString() == id) {
+            out.add({
+              'user_id': r['user_id'],
+              'username': r['username'],
+              'profile_pic': r['profile_pic'],
+              'url': r['image'],
+              'title': r['title'],
+              'upload_date': r['upload_date'],
+            });
+          }
+        }
+
+        userPhotos
+          ..clear()
+          ..assignAll(out);
+      } else {
+        userPhotos.clear();
+      }
+    } catch (e) {
+      debugPrint("_fetchTravelPhotos error: $e");
+      userPhotos.clear();
+    }
+  }
+
 
   /// Load country names based on current user info
   Future<void> _loadCountryNames() async {
