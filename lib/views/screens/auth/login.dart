@@ -63,13 +63,15 @@ class _LoginState extends State<Login> {
                         tag: "logo",
                         child: CustomSvg(asset: "assets/icons/logo.svg"),
                       ),
-                      SizedBox(height: MediaQuery.of(context).size.height/16),
+                      SizedBox(height: MediaQuery.of(context).size.height / 16),
                       Container(
                         height: MediaQuery.of(context).size.height,
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
                           color: Colors.white.withAlpha((70 * 2.55).toInt()),
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(30),
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -86,7 +88,10 @@ class _LoginState extends State<Login> {
                             const SizedBox(height: 26),
                             const Text(
                               "Sign in to continue",
-                              style: TextStyle(fontSize: 17, color: Colors.black),
+                              style: TextStyle(
+                                fontSize: 17,
+                                color: Colors.black,
+                              ),
                             ),
                             const SizedBox(height: 38),
                             CustomTextField(
@@ -117,12 +122,14 @@ class _LoginState extends State<Login> {
                               ),
                             ),
                             const SizedBox(height: 43),
-                            Obx(() => CustomButton(
-                              isLoading: authController.isLoading.value,
-                              text: "Login",
-                              trailing: "assets/icons/arrow_right.svg",
-                              onTap: onClick,
-                            )),
+                            Obx(
+                              () => CustomButton(
+                                isLoading: authController.isLoading.value,
+                                text: "Login",
+                                trailing: "assets/icons/arrow_right.svg",
+                                onTap: onClick,
+                              ),
+                            ),
                             const SizedBox(height: 20),
                             Row(
                               children: const [
@@ -131,7 +138,10 @@ class _LoginState extends State<Login> {
                                   padding: EdgeInsets.symmetric(horizontal: 12),
                                   child: Text(
                                     "or continue with",
-                                    style: TextStyle(fontSize: 12, color: Color(0xff20222C)),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xff20222C),
+                                    ),
                                   ),
                                 ),
                                 Expanded(child: Divider()),
@@ -142,28 +152,43 @@ class _LoginState extends State<Login> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 otherLoginButton(
-                                  onPress: () => authController.facebookLogin().then((message) {
-                                    if (message == "success") {
-                                      Get.offAll(() => const Home());
-                                    } else {
-                                      customSnackBar("Error", message);
-                                    }
-                                  }),
+                                  onPress: () => authController
+                                      .facebookLogin()
+                                      .then((message) {
+                                        if (message == "success") {
+                                          Get.offAll(() => const Home());
+                                        } else {
+                                          customSnackBar("Error", message);
+                                        }
+                                      }),
                                   image: "facebook",
                                 ),
                                 const SizedBox(width: 12),
                                 otherLoginButton(
-                                  onPress: () => authController.googleLogin().then((message) {
-                                    if (message == "success") {
-                                      Get.offAll(() => Home());
-                                    } else {
-                                      customSnackBar("ERROR", message);
-                                    }
-                                  }),
+                                  onPress: () => authController
+                                      .googleLogin()
+                                      .then((message) {
+                                        if (message == "success") {
+                                          Get.offAll(() => Home());
+                                        } else {
+                                          customSnackBar("ERROR", message);
+                                        }
+                                      }),
                                   image: "google",
                                 ),
                                 const SizedBox(width: 12),
-                                otherLoginButton(onPress: () {}, image: "apple"),
+                                otherLoginButton(
+                                  onPress: () => authController
+                                      .appleLogin()
+                                      .then((message) {
+                                        if (message == "success") {
+                                          Get.offAll(() => Home());
+                                        } else {
+                                          customSnackBar("ERROR", message);
+                                        }
+                                      }),
+                                  image: "apple",
+                                ),
                               ],
                             ),
                             const SizedBox(height: 26),
@@ -174,7 +199,10 @@ class _LoginState extends State<Login> {
                                 children: [
                                   const Text(
                                     "Don’t Have An Account?",
-                                    style: TextStyle(fontSize: 12, color: Color(0xff20222C)),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xff20222C),
+                                    ),
                                   ),
                                   InkWell(
                                     onTap: () {
@@ -210,7 +238,11 @@ class otherLoginButton extends StatelessWidget {
   final VoidCallback onPress;
   final String image;
 
-  const otherLoginButton({super.key, required this.onPress, required this.image});
+  const otherLoginButton({
+    super.key,
+    required this.onPress,
+    required this.image,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +251,10 @@ class otherLoginButton extends StatelessWidget {
       child: Container(
         height: 45,
         width: 45,
-        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+        ),
         child: Center(child: CustomSvg(asset: "assets/icons/$image.svg")),
       ),
     );

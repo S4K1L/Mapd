@@ -11,6 +11,9 @@ class AppConstants {
   static const String LANGUAGE_CODE = 'language_code';
   static const String COUNTRY_CODE = 'country_code';
   static const String client_id = '428287930247-105al45h0ce39dopddmq44jelrg917ot.apps.googleusercontent.com';
+  static const String fb_client_token = '5674c44f27819055ecfe5f75dbabb84d';
+  static const String fb_app_id = '1282155353118628';
+  static const String fb_app_secret = '5b03583054646116f84258678f78721f';
 
   static RegExp emailValidator = RegExp(
     r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",
@@ -32,7 +35,6 @@ class AppConstants {
       languageCode: 'es',
     ),
   ];
-
   static Map<String, String> countryNames = {
     "ad": "Andorra",
     "ae": "United Arab Emirates",

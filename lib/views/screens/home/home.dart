@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:wanderlink/controllers/user_controller.dart';
 import 'package:wanderlink/utils/app_icons.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/custom_modal_sheet.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/custom_search_bar.dart';
+import 'package:wanderlink/views/base/progress_bar.dart';
 import 'package:wanderlink/views/base/world_map.dart';
 import 'package:wanderlink/views/screens/explore/explore.dart';
 import 'package:wanderlink/views/screens/home/world_summery.dart';
@@ -29,7 +29,6 @@ class _HomeState extends State<Home> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     userController.getInfo();
     controller.fetchTravelStats();
@@ -93,9 +92,8 @@ class _HomeState extends State<Home> {
           const SizedBox(height: 35),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: progressBar(
-                controller.countriesVisited.value /
-                    controller.countriesTotal.value),
+            child: ProgressBar(progress: controller.countriesVisited.value /
+                controller.countriesTotal.value,),
           ),
           Expanded(
               child: WorldMap(myCountries: controller.visitedCountries.toList())),
@@ -249,102 +247,4 @@ class _HomeState extends State<Home> {
       ),
     );
   }
-
-
-  Stack progressBar(double progress) {
-    // Ensure progress is valid: clamp between 0.0 and 1.0
-    progress = (progress.isNaN || progress.isInfinite) ? 0.0 : progress.clamp(0.0, 1.0);
-
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.centerLeft,
-      children: [
-        // Background bar
-        Container(
-          height: 22,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Color(0xffFFE4D4),
-            border: Border.all(color: Colors.white, width: 4),
-            borderRadius: BorderRadius.circular(99),
-          ),
-        ),
-
-        // Filled progress
-        Padding(
-          padding: const EdgeInsets.only(left: 4),
-          child: FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: progress,
-            child: Container(
-              height: 12,
-              decoration: BoxDecoration(
-                color: Color(0xffFC9300),
-                borderRadius: BorderRadius.circular(99),
-              ),
-            ),
-          ),
-        ),
-
-        // Earth icon at the end
-        Positioned(
-          right: 0,
-          child: Container(
-            height: 34,
-            width: 34,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-            ),
-            child: Center(child: CustomSvg(asset: AppIcons.earth)),
-          ),
-        ),
-
-        // Progress circle indicator
-        Padding(
-          padding: const EdgeInsets.only(left: 21),
-          child: FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: progress,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Container(
-                height: 34,
-                width: 34,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                ),
-                child: Center(
-                  child: Container(
-                    height: 26,
-                    width: 26,
-                    padding: EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(width: 2, color: Color(0xffFC9300)),
-                    ),
-                    child: FittedBox(
-                      child: Text(
-                        "${(progress * 100).toInt()}%",
-                        style: GoogleFonts.nunito(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 8,
-                          color: Colors.black
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
 }
-
-
-

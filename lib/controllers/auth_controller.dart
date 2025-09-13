@@ -14,6 +14,9 @@ import '../utils/app_constants.dart';
 import '../utils/handle_error_response.dart';
 import '../utils/show_snackbar.dart';
 import '../views/screens/auth/login.dart';
+import 'dart:io' show Platform;
+import 'package:crypto/crypto.dart';
+import 'dart:convert';
 
 class AuthController extends GetxController {
   RxBool isLoggedIn = RxBool(false);
@@ -21,6 +24,7 @@ class AuthController extends GetxController {
   final user = Rxn<User>();
 
   final UserController controller = Get.put(UserController());
+  String _sha256of(String input) => sha256.convert(utf8.encode(input)).toString();
 
   // Controller for email input
   final emailController = TextEditingController();
@@ -269,7 +273,6 @@ class AuthController extends GetxController {
   Future<String> facebookLogin() async {
     isLoading(true);
     try {
-      // Trigger Facebook login
       final result = await FacebookAuth.instance.login(
         permissions: ['email', 'public_profile'],
       );
@@ -277,17 +280,11 @@ class AuthController extends GetxController {
       if (result.status == LoginStatus.success) {
         final accessToken = result.accessToken!.tokenString;
 
-        // // Optional: Get user info from Facebook
-        // final userData = await FacebookAuth.instance.getUserData(
-        //   fields: "email,name,picture.width(200)",
-        // );
+        // (optional) you can still get userData here, but don't send it to server
+        // the server fetches it securely
+        // final userData = await FacebookAuth.instance.getUserData(fields: "email,name,picture.width(200)");
 
-        // Post to backend
         final response = await api.post("api/v1/accounts/facebookLogin/", {
-          // "email": userData['email'],
-          // "picture": userData['picture']['data']['url'],
-          // "full_name": userData['name'],
-          // "facebook_id": userData['id'],
           "access_token": accessToken,
         });
 
@@ -306,36 +303,53 @@ class AuthController extends GetxController {
         return "Facebook login failed: ${result.message}";
       }
     } catch (e) {
-      return "Unexpected error: ${e.toString()}";
+      return "Unexpected error: $e";
     } finally {
       isLoading(false);
     }
   }
 
+
   Future<String> appleLogin() async {
     isLoading(true);
     try {
-      // Trigger Apple Sign-In
+      // Required only on Android
+      WebAuthenticationOptions? webOpts;
+      if (Platform.isAndroid) {
+        webOpts = WebAuthenticationOptions(
+          clientId: 'com.yourapp.auth', // <-- your Apple Service ID
+          redirectUri: Uri.parse('https://your-domain.com/callbacks/sign_in_with_apple'),
+        );
+      }
+
+      // Random nonce/state per request
+      final rawNonce = DateTime.now().millisecondsSinceEpoch.toString();
+      final nonce = _sha256of(rawNonce);
+
       final credential = await SignInWithApple.getAppleIDCredential(
         scopes: [
           AppleIDAuthorizationScopes.email,
           AppleIDAuthorizationScopes.fullName,
         ],
+        webAuthenticationOptions: webOpts, // <-- REQUIRED on Android
+        nonce: nonce,                      // good practice for both platforms
+        state: rawNonce,
       );
 
-      // Post to backend
-      final response = await api.post("/api/v1/accounts/appleLogin/", {
-        "email": credential.email ?? "", // Apple may not provide email if previously used
+      // Send to backend for verification & JWT minting
+      final res = await api.post("api/v1/accounts/appleLogin/", {
+        "identity_token": credential.identityToken,  // JWT from Apple
+        "authorization_code": credential.authorizationCode, // optional but useful
+        "user_identifier": credential.userIdentifier,
         "full_name": credential.givenName != null
             ? "${credential.givenName} ${credential.familyName}"
             : "",
-        "apple_id": credential.userIdentifier,
-        "identity_token": credential.identityToken,
+        "email": credential.email ?? "",
+        "nonce": nonce,
       });
 
-      final body = jsonDecode(response.body);
-
-      if (response.statusCode == 200) {
+      final body = jsonDecode(res.body);
+      if (res.statusCode == 200) {
         Get.find<UserController>().setInfo(body['user']);
         setToken(body['access']);
         return "success";
@@ -343,7 +357,7 @@ class AuthController extends GetxController {
         return body['message'] ?? "Connection Error";
       }
     } catch (e) {
-      return "Unexpected error: ${e.toString()}";
+      return "Unexpected error: $e";
     } finally {
       isLoading(false);
     }
