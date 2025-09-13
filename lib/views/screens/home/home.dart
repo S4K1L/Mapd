@@ -330,6 +330,7 @@ class _HomeState extends State<Home> {
                         style: GoogleFonts.nunito(
                           fontWeight: FontWeight.w900,
                           fontSize: 8,
+                          color: Colors.black
                         ),
                       ),
                     ),

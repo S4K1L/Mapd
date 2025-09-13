@@ -180,17 +180,17 @@ class _UserProfileLockedState extends State<UserProfileLocked> {
                   const SizedBox(height: 24),
 
                   // Follow button
-                  CustomButton(
+                  Obx(()=>CustomButton(
                     onTap: () async {
-                      success = await friendController.sendFollowRequest(
+                      controller.success.value = await friendController.sendFollowRequest(
                         widget.userId,
                       );
                     },
-                    text: success ? "Requested" : 'Follow',
-                    isDisabled: success,
+                    text: controller.success.value ? 'Requested' : "Follow",
+                    isDisabled: controller.success.value,
                     width: MediaQuery.of(context).size.width / 1.63,
                     leading: "assets/icons/follow.svg",
-                  ),
+                  ),),
 
                   const SizedBox(height: 24),
                   CustomSvg(asset: "assets/icons/lock.svg"),

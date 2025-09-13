@@ -10,6 +10,7 @@ class AppConstants {
 
   static const String LANGUAGE_CODE = 'language_code';
   static const String COUNTRY_CODE = 'country_code';
+  static const String client_id = '428287930247-105al45h0ce39dopddmq44jelrg917ot.apps.googleusercontent.com';
 
   static RegExp emailValidator = RegExp(
     r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",

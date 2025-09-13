@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:get/get.dart';
@@ -8,6 +10,7 @@ import 'package:wanderlink/controllers/user_controller.dart';
 import '../models/user.dart';
 import '../services/api_service.dart';
 import '../services/shared_prefs_service.dart';
+import '../utils/app_constants.dart';
 import '../utils/handle_error_response.dart';
 import '../utils/show_snackbar.dart';
 import '../views/screens/auth/login.dart';
@@ -200,38 +203,68 @@ class AuthController extends GetxController {
     debugPrint('💾 Token Saved: $value');
   }
 
-  /// Call this function to login with Google and post to your API
   Future<String> googleLogin() async {
     isLoading(true);
     try {
-      var signIn = GoogleSignIn();
-      var signInAccount = await signIn.signIn();
-      if (signInAccount != null) {
-        final response = await api.post("/api/v1/auth/google_login/", {
-          "email": signInAccount.email,
-          "picture": signInAccount.photoUrl,
-          "full_name": signInAccount.displayName,
-          "google_id": signInAccount.id,
-        });
-        var body = jsonDecode(response.body);
+      final googleSignIn = GoogleSignIn(
+        scopes: const ['email', 'profile'],
+      );
 
-        if (response.statusCode == 200) {
-          Get.find<UserController>().setInfo(body['user']);
-          setToken(body['access']);
+      final account = await googleSignIn.signIn();
+      if (account == null) {
+        debugPrint("ℹ️ Google sign-in cancelled by user.");
+        return "Google sign-in cancelled.";
+      }
 
-          return "success";
-        } else {
-          return body['message'] ?? "Connection Error";
+      // NOTE: On Android, idToken is null unless you set serverClientId.
+      final auth = await account.authentication;
+      debugPrint("Google auth: idToken=${auth.idToken?.substring(0, 12)}..., accessToken=${auth.accessToken != null}");
+
+      // Send ONLY what your backend asked for:
+      final payload = {
+        "email": account.email,
+        "full_name": account.displayName ?? "",
+        "google_id": account.id,
+        "picture": account.photoUrl ?? "",
+      };
+
+      debugPrint("➡️ POST /api/v1/auth/google_login/ payload=$payload");
+
+      final response = await api.post("api/v1/accounts/googleLogin/", payload);
+      Map<String, dynamic> body;
+      try {
+        body = jsonDecode(response.body) as Map<String, dynamic>;
+      } catch (_) {
+        debugPrint("❌ Invalid JSON from server: ${response.body}");
+        return "Invalid server response.";
+      }
+
+      debugPrint("📩 status=${response.statusCode} success=${body['success']} msg=${body['message']}");
+
+      if (response.statusCode == 200 && body['success'] == true) {
+        final userProfile = body['data']?['user_profile'];
+        final access = body['access'];
+        if (userProfile == null || access == null) {
+          return "Login failed: missing data.";
         }
+        Get.find<UserController>().setInfo(userProfile);
+        setToken(access);
+        debugPrint("🎉 Login success for ${userProfile['email']}");
+        return "success";
       } else {
-        return "Google Sign in failed.";
+        final msg = (body['message'] as String?)?.trim() ?? "Authentication failed.";
+        debugPrint("❌ Backend refused login: $msg");
+        return msg;
       }
     } catch (e) {
+      debugPrint("⚠️ Unexpected error during googleLogin: $e");
       return "Unexpected error: ${e.toString()}";
     } finally {
       isLoading(false);
     }
   }
+
+
 
   Future<String> facebookLogin() async {
     isLoading(true);

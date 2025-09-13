@@ -291,8 +291,6 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
               ),
 
               if (tab == 1) _photosGrid() else _mapAndStats(id,fullName),
-
-              // in PublicUserDetails.build()
             ],
           );
         }),

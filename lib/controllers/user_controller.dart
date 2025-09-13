@@ -23,7 +23,6 @@ class UserController extends GetxController {
   void onInit() {
     super.onInit();
     fetchAllPhotos();
-    fetchTravelPhotos();
   }
 
   Future<String> getInfo() async {
@@ -54,8 +53,7 @@ class UserController extends GetxController {
     }
   }
 
-  Future<void> fetchTravelPhotos() async {
-    String id = userInfo.value!.id.toString();
+  Future<void> fetchTravelPhotos(String userId) async {
     try {
       final res = await api.get(
         "api/v1/locations/feed/global/",
@@ -69,7 +67,7 @@ class UserController extends GetxController {
         final out = <Map<String, dynamic>>[];
 
         for (final r in recs) {
-          if (r['user_id'].toString() == id) {
+          if (r['user_id'].toString() == userId) {
             out.add({
               'user_id': r['user_id'],
               'username': r['username'],
@@ -92,7 +90,6 @@ class UserController extends GetxController {
       userPhotos.clear();
     }
   }
-
 
   /// Load country names based on current user info
   Future<void> _loadCountryNames() async {

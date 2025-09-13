@@ -155,9 +155,9 @@ class _LoginState extends State<Login> {
                                 otherLoginButton(
                                   onPress: () => authController.googleLogin().then((message) {
                                     if (message == "success") {
-                                      Get.offAll(() => const Home());
+                                      Get.offAll(() => Home());
                                     } else {
-                                      customSnackBar("Error", message);
+                                      customSnackBar("ERROR", message);
                                     }
                                   }),
                                   image: "google",
