@@ -184,7 +184,7 @@ class _LoginState extends State<Login> {
                                         if (message == "success") {
                                           Get.offAll(() => Home());
                                         } else {
-                                          customSnackBar("ERROR", message);
+                                          // customSnackBar("ERROR", message);
                                         }
                                       }),
                                   image: "apple",
