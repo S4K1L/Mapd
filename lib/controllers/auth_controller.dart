@@ -250,7 +250,7 @@ class AuthController extends GetxController {
         if (userProfile == null || access == null) {
           return "Login failed: missing data.";
         }
-        if (!body['created']) {
+        if (body['created']) {
           setToken(body['access']);
           return "create_profile google ${body['data']['user_profile']['email']}";
         }
@@ -330,7 +330,7 @@ class AuthController extends GetxController {
 
         if (response.statusCode == 200) {
           final data = body['data'];
-          if (!data['created']) {
+          if (data['created']) {
             setToken(data['access']);
             return "create_profile apple ${data['user_profile']['email']}";
           }

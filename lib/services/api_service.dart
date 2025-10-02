@@ -10,9 +10,9 @@ import '../controllers/auth_controller.dart';
 
 class ApiService {
   final String devUrl = "http://10.10.12.111:8000/";
-  final String prodUrl = "https://3.11.66.180:3060/";
+  final String prodUrl = "http://72.60.181.145:8000/";
   static final String imgUrl = "";
-  final bool inDevelopment = true;
+  final bool inDevelopment = false;
   final bool showAPICalls = true;
 
   late final String baseUrl;
