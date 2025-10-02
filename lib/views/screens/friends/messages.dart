@@ -81,7 +81,7 @@ class _MessagesState extends State<Messages> {
                     final other = thread.otherUser;
 
                     final username =
-                    (other.username?.toString().trim().isNotEmpty ?? false)
+                    (other.username.toString().trim().isNotEmpty ?? false)
                         ? other.username
                         : "Unknown";
                     final profilePic = (other.profilePic ?? "").toString();
@@ -97,7 +97,7 @@ class _MessagesState extends State<Messages> {
 
                     return GestureDetector(
                       onTap: () {
-                        final threadId = int.tryParse('${thread.id}') ?? 0;
+                        final threadId = int.tryParse(thread.id) ?? 0;
 
                         // 👉 Don’t await any network here.
                         // Inbox already calls chatController.openThread in initState.

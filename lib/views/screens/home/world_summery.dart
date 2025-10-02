@@ -23,7 +23,6 @@ class _WorldSummeryState extends State<WorldSummery> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     homeController.fetchTravelStats();
   }

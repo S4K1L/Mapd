@@ -4,7 +4,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:wanderlink/utils/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:wanderlink/utils/custom_image_picker.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 
 class ProfilePicture extends StatelessWidget {

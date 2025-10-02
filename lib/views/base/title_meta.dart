@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
 
 class TitleMetaRow extends StatelessWidget {

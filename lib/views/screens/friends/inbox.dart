@@ -207,11 +207,9 @@ class _InboxState extends State<Inbox> {
     final result = <MessageModel>[];
 
     for (final m in source) {
-      final id = (m.id?.toString().trim() ?? '');
+      final id = (m.id.toString().trim() ?? '');
       final created = m.createdAt;
-      final minuteBucket = created == null
-          ? 'null'
-          : '${created.year}-${created.month}-${created.day}-${created.hour}-${created.minute}';
+      final minuteBucket = '${created.year}-${created.month}-${created.day}-${created.hour}-${created.minute}';
 
       final contentKey = (m.messageType == 'image')
           ? 'img:${m.attachment ?? ''}'

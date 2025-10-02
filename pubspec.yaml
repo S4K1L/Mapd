@@ -42,6 +42,12 @@ dependencies:
   image: ^4.5.4
   crop_your_image: ^1.0.1
 
+  http_parser: any
+  mime: any
+  path: any
+  uuid: any
+  intl: any
+  crypto: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

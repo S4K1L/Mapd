@@ -44,7 +44,7 @@ class CustomNetworkedImage extends StatelessWidget {
         width: width,
         fit: fit,
         // ✅ Prevent RenderFlex overflow by shrinking the column and truncating text
-        errorWidget: (context, _url, error) {
+        errorWidget: (context, url, error) {
           return Container(
             height: height,
             width: width,
@@ -60,7 +60,7 @@ class CustomNetworkedImage extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       // error can be Exception/Object – stringify safely
-                      error?.toString() ?? 'Image failed to load',
+                      error.toString() ?? 'Image failed to load',
                       textAlign: TextAlign.center,
                       maxLines: 2, // <-- constrain
                       overflow: TextOverflow.ellipsis,
@@ -75,7 +75,7 @@ class CustomNetworkedImage extends StatelessWidget {
             ),
           );
         },
-        placeholder: (context, _url) {
+        placeholder: (context, url) {
           if (!shimmer) {
             return Container(
               height: height ?? width,

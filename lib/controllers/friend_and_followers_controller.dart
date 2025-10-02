@@ -266,12 +266,13 @@ class FriendsAndFollowersController extends GetxController {
       } else if (e is String) {
         if (e.trim().isNotEmpty) out.add(e.trim());
       } else if (e is Map) {
-        final m = e as Map;
+        final m = e;
         final bu = m['blocked_user'];
         final idLike = m['blocked_user_id'] ?? m['user_id'] ?? m['id'];
 
-        if (bu is int) out.add(bu.toString());
-        else if (bu is String && bu.trim().isNotEmpty) out.add(bu.trim());
+        if (bu is int) {
+          out.add(bu.toString());
+        } else if (bu is String && bu.trim().isNotEmpty) out.add(bu.trim());
         else if (bu is Map) {
           final nested = (bu['id'] ?? bu['user_id'])?.toString();
           if (nested != null && nested.isNotEmpty) out.add(nested);

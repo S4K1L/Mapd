@@ -315,7 +315,7 @@ class ChatController extends GetxController {
     if (hasText && !hasFile) {
       await _sendTextOverSocket(
         threadId: threadId,
-        content: text!.trim(),
+        content: text.trim(),
         isLike: isLike, // optional
       );
       return;
@@ -393,7 +393,7 @@ class ChatController extends GetxController {
     final now = DateTime.now();
 
     // Infer message_type from file mime (fallbacks keep your server happy)
-    String _inferType(File? f) {
+    String inferType(File? f) {
       if (f == null) return 'text';
       final mime = lookupMimeType(f.path) ?? '';
       if (mime.startsWith('image/')) return 'image';
@@ -404,7 +404,7 @@ class ChatController extends GetxController {
     final optimistic = MessageModel(
       id: tempId, // ✅ use tempId so we can replace it later
       thread: threadId.toString(),
-      messageType: _inferType(file),
+      messageType: inferType(file),
       content: text,
       attachment: (file != null) ? 'uploading://${p.basename(file.path)}' : null,
       isLike: isLike ?? false,
@@ -424,7 +424,7 @@ class ChatController extends GetxController {
 
     // ---------- build multipart ----------
     try {
-      final messageType = _inferType(file);
+      final messageType = inferType(file);
 
       // Form fields — only include what exists
       final fields = <String, String>{

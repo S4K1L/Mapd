@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:get/get.dart';
@@ -10,13 +9,10 @@ import 'package:wanderlink/controllers/user_controller.dart';
 import '../models/user.dart';
 import '../services/api_service.dart';
 import '../services/shared_prefs_service.dart';
-import '../utils/app_constants.dart';
 import '../utils/handle_error_response.dart';
-import '../utils/show_snackbar.dart';
 import '../views/screens/auth/login.dart';
 import 'dart:io' show Platform;
 import 'package:crypto/crypto.dart';
-import 'dart:convert';
 
 class AuthController extends GetxController {
   RxBool isLoggedIn = RxBool(false);
@@ -24,7 +20,8 @@ class AuthController extends GetxController {
   final user = Rxn<User>();
 
   final UserController controller = Get.put(UserController());
-  String _sha256of(String input) => sha256.convert(utf8.encode(input)).toString();
+  String _sha256of(String input) =>
+      sha256.convert(utf8.encode(input)).toString();
 
   // Controller for email input
   final emailController = TextEditingController();
@@ -69,7 +66,7 @@ class AuthController extends GetxController {
       if (response.statusCode == 200) {
         user.value = User.fromJson(body['data']['user']);
         controller.setInfo(body['data']['user']);
-          setToken(body['access_token']);
+        setToken(body['access_token']);
         isLoading.value = false;
         return "success";
       } else {
@@ -210,9 +207,7 @@ class AuthController extends GetxController {
   Future<String> googleLogin() async {
     isLoading(true);
     try {
-      final googleSignIn = GoogleSignIn(
-        scopes: const ['email', 'profile'],
-      );
+      final googleSignIn = GoogleSignIn(scopes: const ['email', 'profile']);
 
       final account = await googleSignIn.signIn();
       if (account == null) {
@@ -222,7 +217,9 @@ class AuthController extends GetxController {
 
       // NOTE: On Android, idToken is null unless you set serverClientId.
       final auth = await account.authentication;
-      debugPrint("Google auth: idToken=${auth.idToken?.substring(0, 12)}..., accessToken=${auth.accessToken != null}");
+      debugPrint(
+        "Google auth: idToken=${auth.idToken?.substring(0, 12)}..., accessToken=${auth.accessToken != null}",
+      );
 
       // Send ONLY what your backend asked for:
       final payload = {
@@ -243,7 +240,9 @@ class AuthController extends GetxController {
         return "Invalid server response.";
       }
 
-      debugPrint("📩 status=${response.statusCode} success=${body['success']} msg=${body['message']}");
+      debugPrint(
+        "📩 status=${response.statusCode} success=${body['success']} msg=${body['message']}",
+      );
 
       if (response.statusCode == 200 && body['success'] == true) {
         final userProfile = body['data']?['user_profile'];
@@ -256,7 +255,8 @@ class AuthController extends GetxController {
         debugPrint("🎉 Login success for ${userProfile['email']}");
         return "success";
       } else {
-        final msg = (body['message'] as String?)?.trim() ?? "Authentication failed.";
+        final msg =
+            (body['message'] as String?)?.trim() ?? "Authentication failed.";
         debugPrint("❌ Backend refused login: $msg");
         return msg;
       }
@@ -267,8 +267,6 @@ class AuthController extends GetxController {
       isLoading(false);
     }
   }
-
-
 
   Future<String> facebookLogin() async {
     isLoading(true);
@@ -309,59 +307,37 @@ class AuthController extends GetxController {
     }
   }
 
-
   Future<String> appleLogin() async {
     isLoading(true);
     try {
-      // Required only on Android
-      WebAuthenticationOptions? webOpts;
-      if (Platform.isAndroid) {
-        webOpts = WebAuthenticationOptions(
-          clientId: 'com.yourapp.auth', // <-- your Apple Service ID
-          redirectUri: Uri.parse('https://your-domain.com/callbacks/sign_in_with_apple'),
-        );
-      }
-
-      // Random nonce/state per request
-      final rawNonce = DateTime.now().millisecondsSinceEpoch.toString();
-      final nonce = _sha256of(rawNonce);
-
       final credential = await SignInWithApple.getAppleIDCredential(
         scopes: [
           AppleIDAuthorizationScopes.email,
           AppleIDAuthorizationScopes.fullName,
         ],
-        webAuthenticationOptions: webOpts, // <-- REQUIRED on Android
-        nonce: nonce,                      // good practice for both platforms
-        state: rawNonce,
       );
 
-      // Send to backend for verification & JWT minting
-      final res = await api.post("api/v1/accounts/appleLogin/", {
-        "identity_token": credential.identityToken,  // JWT from Apple
-        "authorization_code": credential.authorizationCode, // optional but useful
-        "user_identifier": credential.userIdentifier,
-        "full_name": credential.givenName != null
-            ? "${credential.givenName} ${credential.familyName}"
-            : "",
-        "email": credential.email ?? "",
-        "nonce": nonce,
-      });
+      if (credential.identityToken != null) {
+        final response = await api.post("/api/v1/accounts/apple-login/", {
+          "identity_token": credential.identityToken,
+        });
 
-      final body = jsonDecode(res.body);
-      if (res.statusCode == 200) {
-        Get.find<UserController>().setInfo(body['user']);
-        setToken(body['access']);
-        return "success";
+        var body = jsonDecode(response.body);
+
+        if (response.statusCode == 200) {
+          Get.find<UserController>().setInfo(body['user']);
+          setToken(body['access']);
+          return "success";
+        } else {
+          return body['message'] ?? "Connection Error";
+        }
       } else {
-        return body['message'] ?? "Connection Error";
+        return "Apple Sign in failed.";
       }
     } catch (e) {
-      return "Unexpected error: $e";
+      return "Unexpected error: ${e.toString()}";
     } finally {
       isLoading(false);
     }
   }
-
-
 }

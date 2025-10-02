@@ -1,4 +1,3 @@
-import 'dart:collection';
 import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
@@ -138,7 +137,7 @@ class CountryDetailsController extends GetxController {
     }
 
     final sortedKeys = idx.keys.toList()..sort((a, b) => a.compareTo(b));
-    final linked = LinkedHashMap<String, CountryBucket>();
+    final linked = <String, CountryBucket>{};
     for (final k in sortedKeys) {
       linked[k] = idx[k]!.dedup(); // defensive de-dupe by friend id per bucket
     }

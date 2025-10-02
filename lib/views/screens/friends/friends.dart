@@ -8,7 +8,6 @@ import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/screens/friends/follow_request.dart';
 import 'package:wanderlink/views/screens/friends/leaderboard.dart';
 import 'package:wanderlink/views/screens/friends/messages.dart';
-import 'package:wanderlink/views/screens/friends/user_profile.dart';
 import 'package:wanderlink/views/screens/friends/user_profile_locked.dart';
 import '../../../controllers/leader_board_controller.dart';
 import 'public_user_details.dart';

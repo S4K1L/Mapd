@@ -11,7 +11,6 @@ import 'package:wanderlink/views/base/custom_switch.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/base/world_map.dart';
 import 'package:wanderlink/views/screens/explore/post_details.dart';
-import 'package:wanderlink/views/screens/friends/inbox.dart';
 import 'package:wanderlink/views/screens/settings/report_form.dart';
 import 'package:wanderlink/views/screens/settings/settings.dart';
 import '../../../controllers/home_controller.dart';
