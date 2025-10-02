@@ -250,6 +250,10 @@ class AuthController extends GetxController {
         if (userProfile == null || access == null) {
           return "Login failed: missing data.";
         }
+        if (!body['created']) {
+          setToken(body['access']);
+          return "create_profile google ${body['data']['user_profile']['email']}";
+        }
         Get.find<UserController>().setInfo(userProfile);
         setToken(access);
         debugPrint("🎉 Login success for ${userProfile['email']}");
@@ -318,15 +322,20 @@ class AuthController extends GetxController {
       );
 
       if (credential.identityToken != null) {
-        final response = await api.post("/api/v1/accounts/apple-login/", {
+        final response = await api.post("api/v1/accounts/apple-login/", {
           "identity_token": credential.identityToken,
         });
 
         var body = jsonDecode(response.body);
 
         if (response.statusCode == 200) {
-          Get.find<UserController>().setInfo(body['user']);
-          setToken(body['access']);
+          final data = body['data'];
+          if (!data['created']) {
+            setToken(data['access']);
+            return "create_profile apple ${data['user_profile']['email']}";
+          }
+          Get.find<UserController>().setInfo(data['user_profile']);
+          setToken(data['access']);
           return "success";
         } else {
           return body['message'] ?? "Connection Error";

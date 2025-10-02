@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>GIDClientID</key>
+	<string>428287930247-0heupeao3sh7mhl5i69ge3ndu650cim4.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 	<dict>
@@ -9,7 +11,7 @@
 		<string>Editor</string>
 		<key>CFBundleURLSchemes</key>
 		<array>
-		<string>com.googleusercontent.apps.428287930247-105al45h0ce39dopddmq44jelrg917ot</string>
+		<string>com.googleusercontent.apps.428287930247-0heupeao3sh7mhl5i69ge3ndu650cim4</string>
 		</array>
 	</dict>
 	</array>

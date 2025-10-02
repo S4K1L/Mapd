@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_text_field.dart';
+import 'package:wanderlink/views/screens/auth/create_profile.dart';
 import 'package:wanderlink/views/screens/auth/forgot_password.dart';
 import 'package:wanderlink/views/screens/auth/register.dart';
 import 'package:wanderlink/views/screens/home/home.dart';
@@ -50,11 +51,11 @@ class _LoginState extends State<Login> {
             width: size.width,
             fit: BoxFit.cover,
           ),
-          SafeArea(
-            child: SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: size.height),
-                child: IntrinsicHeight(
+          SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: size.height),
+              child: IntrinsicHeight(
+                child: SafeArea(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
@@ -170,6 +171,17 @@ class _LoginState extends State<Login> {
                                       .then((message) {
                                         if (message == "success") {
                                           Get.offAll(() => Home());
+                                        } else if (message.contains(
+                                          "create_profile",
+                                        )) {
+                                          Get.to(
+                                            () => CreateProfile(
+                                              siginMethod: message.split(
+                                                " ",
+                                              )[1],
+                                              email: message.split(" ").last,
+                                            ),
+                                          );
                                         } else {
                                           customSnackBar("ERROR", message);
                                         }
@@ -183,8 +195,19 @@ class _LoginState extends State<Login> {
                                       .then((message) {
                                         if (message == "success") {
                                           Get.offAll(() => Home());
+                                        } else if (message.contains(
+                                          "create_profile",
+                                        )) {
+                                          Get.to(
+                                            () => CreateProfile(
+                                              siginMethod: message.split(
+                                                " ",
+                                              )[1],
+                                              email: message.split(" ").last,
+                                            ),
+                                          );
                                         } else {
-                                          // customSnackBar("ERROR", message);
+                                          customSnackBar("ERROR", message);
                                         }
                                       }),
                                   image: "apple",

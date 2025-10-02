@@ -19,11 +19,16 @@ import 'package:wanderlink/views/screens/modal_sheets/country_picker.dart';
 import 'package:wanderlink/views/screens/modal_sheets/create_username.dart';
 import 'package:wanderlink/views/screens/modal_sheets/custom_date_picker.dart';
 
-
 class CreateProfile extends StatefulWidget {
   final bool editProfile;
   final String? email;
-  const CreateProfile({super.key, this.editProfile = false, this.email});
+  final String? siginMethod;
+  const CreateProfile({
+    super.key,
+    this.editProfile = false,
+    this.email,
+    this.siginMethod,
+  });
 
   @override
   State<CreateProfile> createState() => _CreateProfileState();
@@ -47,18 +52,23 @@ class _CreateProfileState extends State<CreateProfile> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     controller.getInfo();
-    if(widget.editProfile == true){
+    if (widget.editProfile == true) {
       isEditProfile();
     }
   }
 
-  void isEditProfile(){
-    nameController.value = TextEditingValue(text: controller.userInfo.value!.fullName);
-    usernameController.value = TextEditingValue(text: controller.userInfo.value!.username);
-    phoneController.value = TextEditingValue(text: controller.userInfo.value!.phone);
+  void isEditProfile() {
+    nameController.value = TextEditingValue(
+      text: controller.userInfo.value!.fullName,
+    );
+    usernameController.value = TextEditingValue(
+      text: controller.userInfo.value!.username,
+    );
+    phoneController.value = TextEditingValue(
+      text: controller.userInfo.value!.phone,
+    );
     countryFrom = controller.userInfo.value!.country;
     livesIn = controller.userInfo.value!.livesIn;
     publicProfile = controller.userInfo.value!.publicProfile;
@@ -90,7 +100,7 @@ class _CreateProfileState extends State<CreateProfile> {
             children: [
               const SizedBox(width: 28),
               ProfilePicture(
-                image: controller.getImageUrl() ?? "https://thispersondoesnotexist.com",
+                image: controller.getImageUrl(),
                 imageFile: _image,
                 size: 70,
                 isEditable: true,
@@ -101,63 +111,69 @@ class _CreateProfileState extends State<CreateProfile> {
                 },
               ),
               Spacer(),
-              InnerShadow(
-                shadows: [
-                  BoxShadow(
-                    offset: Offset(0, -4),
-                    color: Color.fromARGB(33, 99, 190, 122),
-                  ),
-                ],
-                child: Padding(
-                  padding: const EdgeInsets.all(5.0),
-                  child: Container(
-                    width: 146,
-                    height: 68,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          offset: Offset(3, 5),
-                          color: Colors.black.withAlpha((13 * 2.55).toInt()),
-                        ),
-                      ],
+              if (widget.editProfile || widget.siginMethod != null)
+                InnerShadow(
+                  shadows: [
+                    BoxShadow(
+                      offset: Offset(0, -4),
+                      color: Color.fromARGB(33, 99, 190, 122),
                     ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                "Connected to:",
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 11,
-                                  color: Color(0xff273430),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              CustomSvg(asset: AppIcons.apple),
-                            ],
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            widget.editProfile ? lockEmail ?? "Loading.." :
-                            widget.email ?? "Loading..",
-                            style: TextStyle(
-                              fontFamily: "roboto",
-                              fontSize: 10,
-                              fontWeight: FontWeight.w300,
-                              color: Color(0xff949494),
-                            ),
+                  ],
+                  child: Padding(
+                    padding: const EdgeInsets.all(5.0),
+                    child: Container(
+                      width: 146,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            offset: Offset(3, 5),
+                            color: Colors.black.withAlpha((13 * 2.55).toInt()),
                           ),
                         ],
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  "Connected to:",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 11,
+                                    color: Color(0xff273430),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                CustomSvg(
+                                  asset: widget.siginMethod == "apple"
+                                      ? AppIcons.apple
+                                      : AppIcons.google,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              widget.editProfile
+                                  ? lockEmail ?? "Loading.."
+                                  : widget.email ?? "Loading..",
+                              style: TextStyle(
+                                fontFamily: "roboto",
+                                fontSize: 10,
+                                fontWeight: FontWeight.w300,
+                                color: Color(0xff949494),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
               const SizedBox(width: 28),
             ],
           ),
@@ -223,8 +239,9 @@ class _CreateProfileState extends State<CreateProfile> {
                         ),
                         Spacer(),
                         Text(
-                          widget.editProfile ? lockEmail ?? "Loading.." :
-                          widget.email ?? "Loading..",
+                          widget.editProfile
+                              ? lockEmail ?? "Loading.."
+                              : widget.email ?? "Loading..",
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
                             fontSize: 13,
@@ -574,22 +591,32 @@ class _CreateProfileState extends State<CreateProfile> {
           const SizedBox(height: 56),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 60),
-            child: Obx(()=>CustomButton(
-              isLoading: controller.isLoading.value,
-              text: "Save",
+            child: Obx(
+              () => CustomButton(
+                isLoading: controller.isLoading.value,
+                text: "Save",
                 onTap: () async {
                   if (!widget.editProfile && userName == null) {
                     // Validate required fields
                     if (_image == null) {
-                      Get.snackbar("Missing Field", "Please select a profile picture.");
+                      Get.snackbar(
+                        "Missing Field",
+                        "Please select a profile picture.",
+                      );
                       return;
                     }
                     if (countryFrom == null) {
-                      Get.snackbar("Missing Field", "Please select your country.");
+                      Get.snackbar(
+                        "Missing Field",
+                        "Please select your country.",
+                      );
                       return;
                     }
                     if (livesIn == null) {
-                      Get.snackbar("Missing Field", "Please select where you live.");
+                      Get.snackbar(
+                        "Missing Field",
+                        "Please select where you live.",
+                      );
                       return;
                     }
 
@@ -616,29 +643,33 @@ class _CreateProfileState extends State<CreateProfile> {
                     Map<String, dynamic> payload = {
                       "email": widget.email,
                       "full_name": nameController.text,
-                      "username": controller.userInfo.value?.username ?? userName,
+                      "username":
+                          controller.userInfo.value?.username ?? userName,
                       "phone": phoneController.text,
                       "dob": birthDate != null
                           ? "${birthDate!.year.toString().padLeft(4, '0')}-"
-                          "${birthDate!.month.toString().padLeft(2, '0')}-"
-                          "${birthDate!.day.toString().padLeft(2, '0')}"
+                                "${birthDate!.month.toString().padLeft(2, '0')}-"
+                                "${birthDate!.day.toString().padLeft(2, '0')}"
                           : null,
                       "country": countryFrom,
                       "lives_in": livesIn,
                       "public_profile": publicProfile,
-                      "connect_contacts": controller.userInfo.value?.connectContacts ?? false,
+                      "connect_contacts":
+                          controller.userInfo.value?.connectContacts ?? false,
                     };
 
                     if (_image != null) {
-                      payload["profile_pic"] = _image; // only if new image selected
+                      payload["profile_pic"] =
+                          _image; // only if new image selected
                     }
 
                     await Get.find<UserController>().updateInfo(payload);
                     controller.getInfo();
                     Get.back();
                   }
-                }
-            ),),
+                },
+              ),
+            ),
           ),
         ],
       ),
