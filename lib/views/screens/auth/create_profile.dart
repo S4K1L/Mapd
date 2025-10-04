@@ -18,6 +18,7 @@ import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:wanderlink/views/screens/modal_sheets/country_picker.dart';
 import 'package:wanderlink/views/screens/modal_sheets/create_username.dart';
 import 'package:wanderlink/views/screens/modal_sheets/custom_date_picker.dart';
+import 'package:country_code_picker/src/country_code.dart';
 
 class CreateProfile extends StatefulWidget {
   final bool editProfile;
@@ -208,6 +209,7 @@ class _CreateProfileState extends State<CreateProfile> {
                       Expanded(
                         child: TextField(
                           controller: nameController,
+                          showCursor: false,
                           textDirection: TextDirection.rtl,
                           style: TextStyle(
                             fontWeight: FontWeight.w500,
@@ -303,6 +305,14 @@ class _CreateProfileState extends State<CreateProfile> {
                               color: Color(0xffACACAC),
                             ),
                           ),
+                          comparator: (a, b) {
+                            final ad = int.tryParse(a.dialCode!.replaceAll('+', '')) ?? 0;
+                            final bd = int.tryParse(b.dialCode!.replaceAll('+', '')) ?? 0;
+                            final byDial = ad.compareTo(bd);
+                            if (byDial != 0) return byDial;
+                            // tie-breaker so +1 countries are grouped deterministically
+                            return (a.name ?? a.code)!.compareTo(b.name ?? b.code!);
+                          },
                         ),
                         Transform.translate(
                           offset: Offset(-7, 0),
@@ -320,6 +330,7 @@ class _CreateProfileState extends State<CreateProfile> {
                         Expanded(
                           child: TextField(
                             controller: phoneController,
+                            showCursor: false,
                             textDirection: TextDirection.rtl,
                             style: TextStyle(
                               fontWeight: FontWeight.w500,
@@ -410,6 +421,7 @@ class _CreateProfileState extends State<CreateProfile> {
                               child: CountryPicker(
                                 current: countryFrom,
                                 onSubmit: (p0) {
+                                  debugPrint("Country Code:=========>$p0");
                                   setState(() {
                                     countryFrom = p0;
                                     overlay = null;
@@ -475,6 +487,7 @@ class _CreateProfileState extends State<CreateProfile> {
                               child: CountryPicker(
                                 current: livesIn,
                                 onSubmit: (p0) {
+                                  debugPrint("Country Code:=========>$p0");
                                   setState(() {
                                     livesIn = p0;
                                     overlay = null;
@@ -719,4 +732,5 @@ class _CreateProfileState extends State<CreateProfile> {
       return false;
     }
   }
+
 }

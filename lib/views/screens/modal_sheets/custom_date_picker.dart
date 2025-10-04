@@ -32,10 +32,9 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
       child: Column(
         children: [
           const SizedBox(height: 26),
-
           Text(
             "Birthday",
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500,color: Colors.black),
           ),
           const SizedBox(height: 10),
           Row(
@@ -43,7 +42,7 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
               InkWell(
                 onTap: () {
                   setState(() {
-                    date = DateTime(date.year, date.month - 1, date.day);
+                    date = DateTime(date.year - 1, date.month, date.day);
                   });
                 },
                 borderRadius: BorderRadius.circular(99),
@@ -51,7 +50,7 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
                   height: 24,
                   width: 24,
                   decoration: BoxDecoration(shape: BoxShape.circle),
-                  child: CustomSvg(asset: "assets/icons/date_arrow_left.svg"),
+                  child: CustomSvg(asset: "assets/icons/date_arrow_left.svg",color: Color(0xff007AFF)),
                 ),
               ),
               Spacer(),
@@ -66,18 +65,52 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
                       height: 1,
                     ),
                   ),
-                  Text(
-                    Formatter.monthName(date.month),
-                    style: TextStyle(color: Color(0xff007AFF)),
+                  Row(
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          setState(() {
+                            date = DateTime(date.year, date.month - 1, date.day);
+                          });
+                        },
+                        borderRadius: BorderRadius.circular(99),
+                        child: Container(
+                          height: 24,
+                          width: 24,
+                          decoration: BoxDecoration(shape: BoxShape.circle),
+                          child: CustomSvg(asset: "assets/icons/date_arrow_left.svg"),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20*2),
+                        child: Text(
+                          Formatter.monthName(date.month),
+                          style: TextStyle(color: Color(0xff007AFF)),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () {
+                          setState(() {
+                            date = DateTime(date.year, date.month + 1, date.day);
+                          });
+                        },
+                        borderRadius: BorderRadius.circular(99),
+                        child: Container(
+                          height: 24,
+                          width: 24,
+                          decoration: BoxDecoration(shape: BoxShape.circle),
+                          child: CustomSvg(asset: "assets/icons/date_arrow_right.svg"),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
               Spacer(),
-
               InkWell(
                 onTap: () {
                   setState(() {
-                    date = DateTime(date.year, date.month + 1, date.day);
+                    date = DateTime(date.year  + 1, date.month, date.day);
                   });
                 },
                 borderRadius: BorderRadius.circular(99),
@@ -85,7 +118,7 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
                   height: 24,
                   width: 24,
                   decoration: BoxDecoration(shape: BoxShape.circle),
-                  child: CustomSvg(asset: "assets/icons/date_arrow_right.svg"),
+                  child: CustomSvg(asset: "assets/icons/date_arrow_right.svg",color: Color(0xff007AFF)),
                 ),
               ),
             ],

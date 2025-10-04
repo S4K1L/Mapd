@@ -70,15 +70,14 @@ class Settings extends StatelessWidget {
                       Get.to(() => HelpCenter());
                     },
                   ),
-                  // options(
-                  //   "lock",
-                  //   "Logout",
-                  //   (){
-                  //     controller.logout();
-                  //   },
-                  //   hasBorder: false,
-                  // ),
-
+                  options(
+                    "lock",
+                    "Logout",
+                    (){
+                      controller.logout();
+                    },
+                    hasBorder: false,
+                  ),
                 ],
               ),
             ),

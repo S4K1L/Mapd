@@ -47,7 +47,7 @@ class _CreateUsernameState extends State<CreateUsername> {
       children: [
         const SizedBox(height: 38),
         const Text(
-          "Enter Username",
+          "Select Username",
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: 26),
