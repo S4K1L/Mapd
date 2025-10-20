@@ -12,7 +12,6 @@ class Onboarding1 extends StatefulWidget {
 
 class _Onboarding1State extends State<Onboarding1> {
   final double swipeThreshold = 20.0;
-  double _initialX = 0;
 
   void onSwipeLeft() {
     Get.to(() => Onboarding2(), transition: Transition.rightToLeft);
@@ -23,19 +22,8 @@ class _Onboarding1State extends State<Onboarding1> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onPanStart: (details) {
-        _initialX = details.localPosition.dx;
-      },
-      onPanUpdate: (details) {
-        final double deltaX = details.localPosition.dx - _initialX;
-
-        if (deltaX > swipeThreshold) {
-          onSwipeRight();
-          _initialX = details.localPosition.dx;
-        } else if (deltaX < -swipeThreshold) {
-          onSwipeLeft();
-          _initialX = details.localPosition.dx;
-        }
+      onTap: (){
+        onSwipeLeft();
       },
       child: CustomScaffold(
         hasAppbar: false,

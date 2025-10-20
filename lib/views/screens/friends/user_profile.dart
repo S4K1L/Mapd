@@ -51,6 +51,7 @@ class _UserProfileState extends State<UserProfile> {
   Widget? overlay;
   @override
   Widget build(BuildContext context) {
+                debugPrint("Profile=====> ${userController.getImageUrl()}");
     return CustomModalSheet(
       overlay: overlay,
       showModal: overlay != null,

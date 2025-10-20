@@ -25,19 +25,8 @@ class _Onboarding4State extends State<Onboarding4> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onPanStart: (details) {
-        _initialX = details.localPosition.dx;
-      },
-      onPanUpdate: (details) {
-        final double deltaX = details.localPosition.dx - _initialX;
-
-        if (deltaX > swipeThreshold) {
-          onSwipeRight();
-          _initialX = details.localPosition.dx;
-        } else if (deltaX < -swipeThreshold) {
-          onSwipeLeft();
-          _initialX = details.localPosition.dx;
-        }
+      onTap: (){
+        onSwipeLeft();
       },
       child: CustomScaffold(
         hasAppbar: false,

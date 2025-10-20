@@ -18,7 +18,6 @@ import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:wanderlink/views/screens/modal_sheets/country_picker.dart';
 import 'package:wanderlink/views/screens/modal_sheets/create_username.dart';
 import 'package:wanderlink/views/screens/modal_sheets/custom_date_picker.dart';
-import 'package:country_code_picker/src/country_code.dart';
 
 class CreateProfile extends StatefulWidget {
   final bool editProfile;
@@ -672,8 +671,7 @@ class _CreateProfileState extends State<CreateProfile> {
                     };
 
                     if (_image != null) {
-                      payload["profile_pic"] =
-                          _image; // only if new image selected
+                      payload["profile_pic"] = _image;
                     }
 
                     await Get.find<UserController>().updateInfo(payload);

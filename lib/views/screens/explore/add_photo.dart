@@ -15,7 +15,7 @@ class AddPhoto extends StatefulWidget {
   final PhotoMeta? initial;
 
   const AddPhoto({super.key, this.initialFile, this.initial})
-      : assert(initialFile != null || initial != null);
+    : assert(initialFile != null || initial != null);
 
   @override
   State<AddPhoto> createState() => _AddPhotoState();
@@ -32,7 +32,8 @@ class _AddPhotoState extends State<AddPhoto> {
     if (widget.initial != null) {
       image = widget.initial!.file;
       captionCtrl.text = widget.initial!.title;
-      selectedDate = _parseYearMonth(widget.initial!.yearMonth) ?? DateTime.now();
+      selectedDate =
+          _parseYearMonth(widget.initial!.yearMonth) ?? DateTime.now();
     } else {
       image = widget.initialFile!;
     }
@@ -49,12 +50,24 @@ class _AddPhotoState extends State<AddPhoto> {
 
   String get monthLabel => DateFormat('MMM').format(selectedDate);
   String get yearLabel => DateFormat('yyyy').format(selectedDate);
-  String get yearMonthApi => DateFormat('yyyy-MM').format(selectedDate); // <-- matches Postman
+  String get yearMonthApi =>
+      DateFormat('yyyy-MM').format(selectedDate); // <-- matches Postman
 
   @override
   Widget build(BuildContext context) {
     return CustomScaffold(
       hasNavbar: false,
+      hasAppbar: true,
+      trailing: IconButton(
+        onPressed: () {
+          Get.back();
+        },
+        icon: CircleAvatar(
+          radius: 25,
+          backgroundColor: Colors.white,
+          child: Icon(Icons.delete, color: Colors.red),
+        ),
+      ),
       appbarPadding: false,
       children: [
         const SizedBox(height: 18),
@@ -63,12 +76,18 @@ class _AddPhotoState extends State<AddPhoto> {
           child: Text(
             "Add a caption and month/year for this memory.",
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: Color(0xff65758C), height: 26 / 13),
+            style: const TextStyle(
+              fontSize: 13,
+              color: Color(0xff65758C),
+              height: 26 / 13,
+            ),
           ),
         ),
         const SizedBox(height: 8),
         ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.width),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.width,
+          ),
           child: CustomNetworkedImage(file: image, radius: 0),
         ),
         const SizedBox(height: 20),
@@ -108,9 +127,10 @@ class _AddPhotoState extends State<AddPhoto> {
                     SizedBox(
                       height: 200,
                       child: CupertinoDatePicker(
-                        mode: CupertinoDatePickerMode.date,
+                        mode: CupertinoDatePickerMode.monthYear,
                         initialDateTime: selectedDate,
-                        onDateTimeChanged: (d) => setState(() => selectedDate = d),
+                        onDateTimeChanged: (d) =>
+                            setState(() => selectedDate = d),
                       ),
                     ),
                   ],
@@ -130,11 +150,35 @@ class _AddPhotoState extends State<AddPhoto> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  Text(monthLabel, style: const TextStyle(fontSize: 10, color: Color(0x4a3C3C43))),
-                  const CustomSvg(asset: "assets/icons/arrow_down.svg", color: Color(0xB2AEAEAE)),
-                  Text("|", style: TextStyle(fontSize: 18, color: Colors.black.withAlpha((8 * 2.55).toInt()))),
-                  Text(yearLabel, style: const TextStyle(fontSize: 10, color: Color(0x4a3C3C43))),
-                  const CustomSvg(asset: "assets/icons/arrow_down.svg", color: Color(0xB2AEAEAE)),
+                  Text(
+                    monthLabel,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: Color(0x4a3C3C43),
+                    ),
+                  ),
+                  const CustomSvg(
+                    asset: "assets/icons/arrow_down.svg",
+                    color: Color(0xB2AEAEAE),
+                  ),
+                  Text(
+                    "|",
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: Colors.black.withAlpha((8 * 2.55).toInt()),
+                    ),
+                  ),
+                  Text(
+                    yearLabel,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: Color(0x4a3C3C43),
+                    ),
+                  ),
+                  const CustomSvg(
+                    asset: "assets/icons/arrow_down.svg",
+                    color: Color(0xB2AEAEAE),
+                  ),
                 ],
               ),
             ),
@@ -147,7 +191,11 @@ class _AddPhotoState extends State<AddPhoto> {
             child: CustomButton(
               text: "Save",
               onTap: () {
-                final meta = PhotoMeta(file: image, title: captionCtrl.text.trim(), yearMonth: yearMonthApi);
+                final meta = PhotoMeta(
+                  file: image,
+                  title: captionCtrl.text.trim(),
+                  yearMonth: yearMonthApi,
+                );
                 Get.back(result: meta);
               },
             ),
@@ -157,4 +205,3 @@ class _AddPhotoState extends State<AddPhoto> {
     );
   }
 }
-
