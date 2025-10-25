@@ -23,17 +23,24 @@ class RecordCountry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(
-          () => Column(
+      () => Column(
         spacing: 10,
         children: [
           _buildSwitchRow(
             label: "Visited",
             value: controller.visited.value,
             onChanged: (v) => controller.visited.value = v,
-            activeColor: const Color(0xff34C759).withAlpha((45 * 2.55).toInt()),
+            activeColor: controller.visited.value == true
+                ? const Color(0xff34C759).withAlpha((45 * 2.55).toInt())
+                : const Color(0x1f767680),
           ),
           Padding(
-            padding: const EdgeInsets.only(left: 7, right: 7, top: 2, bottom: 4),
+            padding: const EdgeInsets.only(
+              left: 7,
+              right: 7,
+              top: 2,
+              bottom: 4,
+            ),
             child: Row(
               children: [
                 Expanded(child: _buildTimesVisitedField()),
@@ -46,11 +53,17 @@ class RecordCountry extends StatelessWidget {
             label: "Bucket List",
             value: controller.bucketList.value,
             onChanged: (v) => controller.bucketList.value = v,
+            activeColor: controller.bucketList.value == true
+                ? const Color(0xff34C759).withAlpha((45 * 2.55).toInt())
+                : const Color(0x1f767680),
           ),
           _buildSwitchRow(
             label: "Favourite",
             value: controller.favourite.value,
             onChanged: (v) => controller.favourite.value = v,
+            activeColor: controller.favourite.value == true
+                ? const Color(0xff34C759).withAlpha((45 * 2.55).toInt())
+                : const Color(0x1f767680),
           ),
           _buildImageRow(context),
           CustomButton(
@@ -75,13 +88,24 @@ class RecordCountry extends StatelessWidget {
     return Container(
       height: 45,
       width: double.infinity,
-      decoration: BoxDecoration(color: activeColor, borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(
+        color: activeColor,
+        borderRadius: BorderRadius.circular(99),
+      ),
       child: Row(
         children: [
           const SizedBox(width: 28),
-          Text(label, style: const TextStyle(color: Colors.black, fontSize: 13)),
+          Text(
+            label,
+            style: const TextStyle(color: Colors.black, fontSize: 13),
+          ),
           const Spacer(),
-          SimpleSwitch(height: 19, width: 32, value: value, onChanged: () => onChanged(!value)),
+          SimpleSwitch(
+            height: 19,
+            width: 32,
+            value: value,
+            onChanged: () => onChanged(!value),
+          ),
           const SizedBox(width: 28),
         ],
       ),
@@ -98,7 +122,10 @@ class RecordCountry extends StatelessWidget {
       child: Row(
         children: [
           const SizedBox(width: 12),
-          const Text("Times Visited", style: TextStyle(color: Color(0xff273430), fontSize: 10)),
+          const Text(
+            "Times Visited",
+            style: TextStyle(color: Color(0xff273430), fontSize: 10),
+          ),
           const Spacer(),
           Container(
             height: 22,
@@ -111,7 +138,11 @@ class RecordCountry extends StatelessWidget {
             child: TextField(
               controller: controller.visitedCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(isDense: true, isCollapsed: true, border: InputBorder.none),
+              decoration: const InputDecoration(
+                isDense: true,
+                isCollapsed: true,
+                border: InputBorder.none,
+              ),
               cursorColor: const Color(0xff007AFF),
               style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
               cursorHeight: 16,
@@ -136,20 +167,29 @@ class RecordCountry extends StatelessWidget {
         child: Row(
           children: [
             const SizedBox(width: 12),
-            const Text("Lived here", style: TextStyle(color: Color(0xff273430), fontSize: 10)),
+            const Text(
+              "Lived here",
+              style: TextStyle(color: Color(0xff273430), fontSize: 10),
+            ),
             const Spacer(),
             Obx(
-                  () => Container(
+              () => Container(
                 height: 22,
                 width: 22,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(3),
                   border: Border.all(
-                    color: controller.livedHere.value ? const Color(0xff007AFF) : const Color(0x4a3C3C43),
+                    color: controller.livedHere.value
+                        ? const Color(0xff007AFF)
+                        : const Color(0x4a3C3C43),
                   ),
                 ),
                 child: controller.livedHere.value
-                    ? const Icon(Icons.check_rounded, size: 16, color: Color(0xff007AFF))
+                    ? const Icon(
+                        Icons.check_rounded,
+                        size: 16,
+                        color: Color(0xff007AFF),
+                      )
                     : null,
               ),
             ),
@@ -165,7 +205,7 @@ class RecordCountry extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8.0, bottom: 16),
       child: Obx(
-            () => Row(
+        () => Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: List.generate(3, (index) {
             final meta = controller.photos[index];
@@ -174,21 +214,35 @@ class RecordCountry extends StatelessWidget {
               return InkWell(
                 onTap: () async {
                   // Edit existing photo meta
-                  final result = await Get.to<PhotoMeta>(() => AddPhoto(initial: meta));
+                  final result = await Get.to<PhotoMeta>(
+                    () => AddPhoto(initial: meta),
+                  );
                   if (result != null) controller.setPhoto(index, result);
                 },
                 child: Stack(
                   children: [
-                    CustomNetworkedImage(file: meta.file, width: 82, height: 82, radius: 20),
+                    CustomNetworkedImage(
+                      file: meta.file,
+                      width: 82,
+                      height: 82,
+                      radius: 20,
+                    ),
                     Positioned(
                       top: 4,
                       right: 4,
                       child: GestureDetector(
                         onTap: () => controller.removePhoto(index),
                         child: Container(
-                          decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                          decoration: const BoxDecoration(
+                            color: Colors.black54,
+                            shape: BoxShape.circle,
+                          ),
                           padding: const EdgeInsets.all(2),
-                          child: const Icon(Icons.close, color: Colors.white, size: 16),
+                          child: const Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 16,
+                          ),
                         ),
                       ),
                     ),
@@ -200,9 +254,14 @@ class RecordCountry extends StatelessWidget {
             // Empty slot → add a new photo with meta
             return InkWell(
               onTap: () async {
-                final File? picked = await customImagePicker(isCircular: false, isSquared: false);
+                final File? picked = await customImagePicker(
+                  isCircular: false,
+                  isSquared: false,
+                );
                 if (picked != null) {
-                  final result = await Get.to<PhotoMeta>(() => AddPhoto(initialFile: picked));
+                  final result = await Get.to<PhotoMeta>(
+                    () => AddPhoto(initialFile: picked),
+                  );
                   if (result != null) controller.setPhoto(index, result);
                 }
               },
@@ -219,7 +278,10 @@ class RecordCountry extends StatelessWidget {
                     const SizedBox(height: 2),
                     CustomSvg(asset: "assets/icons/camera_outlined.svg"),
                     const SizedBox(height: 8),
-                    const Text("Add Photo", style: TextStyle(fontSize: 12, color: Color(0xff273430))),
+                    const Text(
+                      "Add Photo",
+                      style: TextStyle(fontSize: 12, color: Color(0xff273430)),
+                    ),
                   ],
                 ),
               ),

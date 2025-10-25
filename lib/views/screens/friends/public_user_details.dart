@@ -679,6 +679,7 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
 
                       if (ok) {
                         customSnackBar("Report sent", "Thanks for letting us know.");
+                        // ignore: use_build_context_synchronously
                         Navigator.of(ctx).pop(true);
                       } else {
                         customSnackBar("Error", "Could not send report. Please try again.");

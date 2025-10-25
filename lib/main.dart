@@ -40,7 +40,7 @@ class MyApp extends StatelessWidget {
               debugShowCheckedModeBanner: false,
               // theme: themeController.darkTheme ? dark() : light(),
               theme: light(),
-              defaultTransition: Transition.fadeIn,
+              defaultTransition: Transition.noTransition,
               locale: localizeController.locale,
               translations: Messages(languages: languages),
               fallbackLocale: Locale(

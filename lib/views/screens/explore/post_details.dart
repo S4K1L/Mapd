@@ -33,7 +33,6 @@ class _PostDetailsState extends State<PostDetails> {
       tabIndex: 2,
       trailing: actionButton(),
       children: [
-        // User row (replace with real user/country data later if available)
         Row(
           spacing: 10,
           children: [

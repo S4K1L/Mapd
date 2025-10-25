@@ -207,7 +207,7 @@ class _InboxState extends State<Inbox> {
     final result = <MessageModel>[];
 
     for (final m in source) {
-      final id = (m.id.toString().trim() ?? '');
+      final id = (m.id.toString().trim());
       final created = m.createdAt;
       final minuteBucket = '${created.year}-${created.month}-${created.day}-${created.hour}-${created.minute}';
 
@@ -381,7 +381,7 @@ class _InputBar extends StatelessWidget {
                 height: 36,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: .05),
                     borderRadius: BorderRadius.circular(18)),
                 child: Center(
                   child: TextField(

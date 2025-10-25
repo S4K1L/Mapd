@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:get/get.dart';
@@ -11,7 +10,6 @@ import '../services/api_service.dart';
 import '../services/shared_prefs_service.dart';
 import '../utils/handle_error_response.dart';
 import '../views/screens/auth/login.dart';
-import 'dart:io' show Platform;
 import 'package:crypto/crypto.dart';
 
 class AuthController extends GetxController {
@@ -20,7 +18,7 @@ class AuthController extends GetxController {
   final user = Rxn<User>();
 
   final UserController controller = Get.put(UserController());
-  String _sha256of(String input) =>
+  String sha256of(String input) =>
       sha256.convert(utf8.encode(input)).toString();
 
   // Controller for email input

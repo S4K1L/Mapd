@@ -7,7 +7,8 @@ class ChatLoader extends StatefulWidget {
   State<ChatLoader> createState() => _ChatLoaderState();
 }
 
-class _ChatLoaderState extends State<ChatLoader> with SingleTickerProviderStateMixin {
+class _ChatLoaderState extends State<ChatLoader>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c;
   late final Animation<double> _floatUpDown;
   late final List<Animation<double>> _dotScales;
@@ -15,17 +16,23 @@ class _ChatLoaderState extends State<ChatLoader> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    )..repeat();
 
-    _floatUpDown = Tween<double>(begin: -3, end: 3)
-        .chain(CurveTween(curve: Curves.easeInOut))
-        .animate(_c);
+    _floatUpDown = Tween<double>(
+      begin: -3,
+      end: 3,
+    ).chain(CurveTween(curve: Curves.easeInOut)).animate(_c);
 
     _dotScales = List.generate(3, (i) {
       final start = i * 0.15;
       final end = start + 0.7;
       return Tween<double>(begin: 0.6, end: 1.0)
-          .chain(CurveTween(curve: Interval(start, end, curve: Curves.easeInOut)))
+          .chain(
+            CurveTween(curve: Interval(start, end, curve: Curves.easeInOut)),
+          )
           .animate(_c);
     });
   }
@@ -52,13 +59,13 @@ class _ChatLoaderState extends State<ChatLoader> with SingleTickerProviderStateM
               borderRadius: BorderRadius.circular(18),
               boxShadow: [
                 BoxShadow(
-                  color: blue.withOpacity(0.25),
+                  color: blue.withValues(alpha: 0.25),
                   blurRadius: 14,
                   spreadRadius: 1,
                   offset: const Offset(0, 6),
                 ),
               ],
-              border: Border.all(color: blue.withOpacity(0.15)),
+              border: Border.all(color: blue.withValues(alpha: 0.15)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

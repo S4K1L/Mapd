@@ -81,15 +81,16 @@ class _MessagesState extends State<Messages> {
                     final other = thread.otherUser;
 
                     final username =
-                    (other.username.toString().trim().isNotEmpty ?? false)
+                    (other.username.toString().trim().isNotEmpty)
                         ? other.username
                         : "Unknown";
-                    final profilePic = (other.profilePic ?? "").toString();
+                    final profilePic = (other.profilePic).toString();
                     final lastMsg = thread.lastMessage;
                     final isPhoto = (lastMsg?.messageType == "image");
                     final sent = lastMsg?.isMe ?? false;
 
                     final int unread =
+                    // ignore: unnecessary_type_check
                     (thread.unreadCount is int) ? thread.unreadCount : 0;
 
                     final String time =

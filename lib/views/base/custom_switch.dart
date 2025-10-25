@@ -38,7 +38,7 @@ class CustomSwitch extends StatelessWidget {
             child: AnimatedContainer(
               duration: Duration(milliseconds: 200),
               height: 18,
-              width: isOval ? 22 : 18,
+              width: isOval ? 18 : 18,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: isOval

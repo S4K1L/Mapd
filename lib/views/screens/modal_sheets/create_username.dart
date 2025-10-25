@@ -82,7 +82,7 @@ class _CreateUsernameState extends State<CreateUsername> {
               if (message == "success") {
                 Get.to(() => Onboarding1());
               } else {
-                Get.snackbar("Error", message ?? "Something went wrong");
+                Get.snackbar("Error", message);
               }
             },
           ),

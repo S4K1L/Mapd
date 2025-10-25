@@ -331,7 +331,6 @@ class _FriendsState extends State<Friends> {
                   }
 
                   final avatar = lb.getImageUrl(item['profile_pic']);
-                  final public = item['public_profile'];
                   final id = item['id'];
                   final name = lb.displayName(item);
                   final fraction = lb.progressFraction(item);

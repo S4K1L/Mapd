@@ -18,7 +18,7 @@ class FriendChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = displayName;
-    final pic  = resolveMedia(data['profile_pic']);
+    final pic = resolveMedia(data['profile_pic']);
 
     return Column(
       children: [
@@ -31,7 +31,7 @@ class FriendChip extends StatelessWidget {
             border: Border.all(color: Colors.white, width: 3),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -40,21 +40,27 @@ class FriendChip extends StatelessWidget {
           child: ClipOval(
             child: pic == null
                 ? Center(
-              child: Text(
-                initials(name),
-                style: GoogleFonts.nunito(fontSize: 14, fontWeight: FontWeight.w900),
-              ),
-            )
+                    child: Text(
+                      initials(name),
+                      style: GoogleFonts.nunito(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  )
                 : Image.network(
-              pic,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Center(
-                child: Text(
-                  initials(name),
-                  style: GoogleFonts.nunito(fontSize: 14, fontWeight: FontWeight.w900),
-                ),
-              ),
-            ),
+                    pic,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Center(
+                      child: Text(
+                        initials(name),
+                        style: GoogleFonts.nunito(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
           ),
         ),
         const SizedBox(height: 6),

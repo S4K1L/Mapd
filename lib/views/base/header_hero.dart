@@ -22,13 +22,15 @@ class CountryHeaderHero extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         SizedBox(
-          height: MediaQuery.of(context).size.height / 2.5,
+          height: MediaQuery.of(context).size.height / 3.75,
           width: MediaQuery.of(context).size.width,
           child: CachedNetworkImage(
-            imageUrl: "https://picsum.photos/seed/country$carouselIndex/800/600",
+            imageUrl:
+                "https://picsum.photos/seed/country$carouselIndex/800/600",
             fit: BoxFit.cover,
-            progressIndicatorBuilder: (_, __, ___) =>
-            const Center(child: CircularProgressIndicator(color: Color(0xff007AFF))),
+            progressIndicatorBuilder: (_, __, ___) => const Center(
+              child: CircularProgressIndicator(color: Color(0xff007AFF)),
+            ),
           ),
         ),
         Positioned(
@@ -103,10 +105,15 @@ class _ArrowBtn extends StatelessWidget {
         child: Container(
           height: 24,
           width: 24,
-          decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white,
+          ),
           child: Center(
             child: Icon(
-              isForward ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
+              isForward
+                  ? Icons.arrow_forward_ios_rounded
+                  : Icons.arrow_back_ios_new_rounded,
               color: const Color(0xff130F26),
               size: 16,
             ),

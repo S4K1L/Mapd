@@ -1,12 +1,8 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
 Future<File?> customImagePicker({isCircular = true, isSquared = true}) async {
   final picker = ImagePicker();
-  final cropper = ImageCropper();
-
   final XFile? pickedImage = await picker.pickImage(
     source: ImageSource.gallery,
   );

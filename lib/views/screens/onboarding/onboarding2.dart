@@ -12,7 +12,7 @@ class Onboarding2 extends StatefulWidget {
 
 class _Onboarding2State extends State<Onboarding2> {
   final double swipeThreshold = 20.0;
-  double _initialX = 0;
+  double initialX = 0;
 
   void onSwipeLeft() {
     Get.to(() => Onboarding3(), transition: Transition.rightToLeft);

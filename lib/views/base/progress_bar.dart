@@ -15,39 +15,41 @@ class ProgressBar extends StatelessWidget {
   final double progress;
   final double? height;
 
-  static const _peach  = Color(0xFFFFE4D4);
+  static const _peach = Color(0xFFFFE4D4);
   static const _orange = Color(0xFFFC9300);
 
   @override
   Widget build(BuildContext context) {
     // sanitize + clamp
-    double p = (progress.isNaN || !progress.isFinite) ? 0.0 : progress.clamp(0.0, 1.0);
+    double p = (progress.isNaN || !progress.isFinite)
+        ? 0.0
+        : progress.clamp(0.0, 1.0);
 
     // visual constants from the screenshot
-    const barHeight     = 22.0;
-    const barBorder     = 4.0;   // white border around the bar
-    const fillHeight    = 12.0;  // orange fill height
-    const knobSize      = 34.0;  // % pill + earth size
-    const pillRing      = 2.0;   // orange ring width
-    const rightCapOver  = -2.0;  // tiny overhang to match mock
+    const barHeight = 22.0;
+    const barBorder = 4.0; // white border around the bar
+    const fillHeight = 12.0; // orange fill height
+    const knobSize = 34.0; // % pill + earth size
+    const pillRing = 2.0; // orange ring width
+    const rightCapOver = -2.0; // tiny overhang to match mock
 
     // insets so orange fill doesn't kiss the white border,
     // tuned to the mock
-    const insetLeft  = 6.0;
+    const insetLeft = 6.0;
     const insetRight = 10.0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final totalW   = constraints.maxWidth;
-        final totalH   = math.max(height ?? barHeight, knobSize);
-        final usableW  = math.max(0.0, totalW - insetLeft - insetRight);
-        final fillW    = usableW * p;
+        final totalW = constraints.maxWidth;
+        final totalH = math.max(height ?? barHeight, knobSize);
+        final usableW = math.max(0.0, totalW - insetLeft - insetRight);
+        final fillW = usableW * p;
 
         // place the % pill CENTERED on the end of the fill, clamped inside track
         final pillLeft = (insetLeft + fillW) - (knobSize / 2);
         final clampedPillLeft = pillLeft.clamp(
-          -2.0,                      // slight negative like the mock at tiny progress
-          totalW - knobSize + 2.0,   // small slack on the right
+          -2.0, // slight negative like the mock at tiny progress
+          totalW - knobSize + 2.0, // small slack on the right
         );
 
         // integer like the image (no decimals, never > 100)
@@ -71,7 +73,7 @@ class ProgressBar extends StatelessWidget {
                     border: Border.all(color: Colors.white, width: barBorder),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
+                        color: Colors.black.withValues(alpha: 0.05),
                         blurRadius: 10,
                         offset: const Offset(0, 2),
                       ),
@@ -108,7 +110,7 @@ class ProgressBar extends StatelessWidget {
                     border: Border.all(color: Colors.white, width: barBorder),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.06),
+                        color: Colors.black.withValues(alpha: 0.06),
                         blurRadius: 10,
                         offset: const Offset(0, 2),
                       ),
@@ -131,7 +133,7 @@ class ProgressBar extends StatelessWidget {
                     border: Border.all(color: _orange, width: pillRing),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
+                        color: Colors.black.withValues(alpha: 0.08),
                         blurRadius: 10,
                         offset: const Offset(0, 2),
                       ),

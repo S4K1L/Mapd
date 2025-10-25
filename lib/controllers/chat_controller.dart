@@ -192,13 +192,13 @@ class ChatController extends GetxController {
     }
   }
 
-  String _normalizeUrl(String url) {
+  String normalizeUrl(String url) {
     if (url.startsWith('http://') || url.startsWith('https://')) return url;
     return url.startsWith('/') ? url.substring(1) : url;
   }
 
   String normalizeApiUrl(String url) {
-    const base = "http://10.10.12.111:8000/";
+    final base = api.baseUrl;
     // Remove the base if it repeats at the start
     if (url.startsWith(base)) {
       // cut off the first base and return the rest
@@ -246,13 +246,12 @@ class ChatController extends GetxController {
 
         // 2) Fallback: same-sender text with same content within a short window
         if (!replaced && msg.sender.isMe && msg.messageType == 'text') {
-          final now = DateTime.now();
           final idx = messages.indexWhere((m) {
             if (!m.sender.isMe) return false;
             if (m.messageType != 'text') return false;
             if ((m.content ?? '') != (msg.content ?? '')) return false;
-            final a = m.createdAt ?? now;
-            final b = msg.createdAt ?? now;
+            final a = m.createdAt;
+            final b = msg.createdAt;
             return a.difference(b).inSeconds.abs() <= 10;
           });
           if (idx != -1) {
@@ -270,6 +269,7 @@ class ChatController extends GetxController {
         }
 
         // update threads list
+        // ignore: unrelated_type_equality_checks
         final ti = threads.indexWhere((t) => t.id == msgThreadId);
         if (ti != -1) {
           threads[ti] = threads[ti].copyWith(

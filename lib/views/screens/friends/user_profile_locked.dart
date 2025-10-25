@@ -180,17 +180,18 @@ class _UserProfileLockedState extends State<UserProfileLocked> {
                   const SizedBox(height: 24),
 
                   // Follow button
-                  Obx(()=>CustomButton(
-                    onTap: () async {
-                      controller.success.value = await friendController.sendFollowRequest(
-                        widget.userId,
-                      );
-                    },
-                    text: controller.success.value ? 'Requested' : "Follow",
-                    isDisabled: controller.success.value,
-                    width: MediaQuery.of(context).size.width / 1.63,
-                    leading: "assets/icons/follow.svg",
-                  ),),
+                  Obx(
+                    () => CustomButton(
+                      onTap: () async {
+                        controller.success.value = await friendController
+                            .sendFollowRequest(widget.userId);
+                      },
+                      text: controller.success.value ? 'Requested' : "Follow",
+                      isDisabled: controller.success.value,
+                      width: MediaQuery.of(context).size.width / 1.63,
+                      leading: "assets/icons/follow.svg",
+                    ),
+                  ),
 
                   const SizedBox(height: 24),
                   CustomSvg(asset: "assets/icons/lock.svg"),
@@ -213,7 +214,7 @@ class _UserProfileLockedState extends State<UserProfileLocked> {
               return controller.isLoading.value
                   ? Positioned.fill(
                       child: Container(
-                        color: Colors.white.withOpacity(0.6),
+                        color: Colors.white.withValues(alpha: 0.6),
                         child: const Center(
                           child: CircularProgressIndicator(
                             color: Color(0xff0289F2),

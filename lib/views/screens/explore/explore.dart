@@ -55,9 +55,9 @@ class _ExploreState extends State<Explore> {
     temp.clear();
     temp.addAll([
       for (var i in AppConstants.countryNames.keys)
-        if (AppConstants.countryNames[i]!
-            .toLowerCase()
-            .contains(searchText?.toLowerCase() ?? ""))
+        if (AppConstants.countryNames[i]!.toLowerCase().contains(
+          searchText?.toLowerCase() ?? "",
+        ))
           CountryWidget(
             countryCode: i,
             isSelected: false,
@@ -84,7 +84,6 @@ class _ExploreState extends State<Explore> {
       }
     }
   }
-
 
   PopupMenuButton<dynamic> sortButton() {
     return PopupMenuButton(
@@ -212,7 +211,11 @@ class _ExploreState extends State<Explore> {
                 ),
               for (int i = 0; i < (countries[start]!.length / 3).ceil(); i++)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
+                  padding: const EdgeInsets.only(
+                    bottom: 20,
+                    left: 20,
+                    right: 20,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

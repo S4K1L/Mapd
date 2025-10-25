@@ -60,7 +60,7 @@ class CustomNetworkedImage extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       // error can be Exception/Object – stringify safely
-                      error.toString() ?? 'Image failed to load',
+                      error.toString(),
                       textAlign: TextAlign.center,
                       maxLines: 2, // <-- constrain
                       overflow: TextOverflow.ellipsis,

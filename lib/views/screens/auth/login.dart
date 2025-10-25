@@ -152,7 +152,7 @@ class _LoginState extends State<Login> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                otherLoginButton(
+                                OtherLoginButton(
                                   onPress: () => authController
                                       .facebookLogin()
                                       .then((message) {
@@ -165,7 +165,7 @@ class _LoginState extends State<Login> {
                                   image: "facebook",
                                 ),
                                 const SizedBox(width: 12),
-                                otherLoginButton(
+                                OtherLoginButton(
                                   onPress: () => authController
                                       .googleLogin()
                                       .then((message) {
@@ -189,7 +189,7 @@ class _LoginState extends State<Login> {
                                   image: "google",
                                 ),
                                 const SizedBox(width: 12),
-                                otherLoginButton(
+                                OtherLoginButton(
                                   onPress: () => authController
                                       .appleLogin()
                                       .then((message) {
@@ -257,11 +257,11 @@ class _LoginState extends State<Login> {
   }
 }
 
-class otherLoginButton extends StatelessWidget {
+class OtherLoginButton extends StatelessWidget {
   final VoidCallback onPress;
   final String image;
 
-  const otherLoginButton({
+  const OtherLoginButton({
     super.key,
     required this.onPress,
     required this.image,

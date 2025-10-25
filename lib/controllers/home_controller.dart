@@ -33,6 +33,8 @@ class HomeController extends GetxController {
   var livedInCountries = <String>[].obs;
   var bucketListCountries = <String>[].obs;
   var favoriteCountries = <String>[].obs;
+    var continents = <Map<String, dynamic>>[].obs; // reactive list
+
 
   /// Fetch travel stats from API
   Future<void> fetchTravelStats() async {
@@ -105,4 +107,22 @@ class HomeController extends GetxController {
       rethrow;
     }
   }
+  Future<void> fetchContinents() async {
+    try {
+      final api = ApiService();
+      final response = await api.get("api/v1/locations/all-continents/", authReq: true);
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data["success"] == true && data["data"] != null) {
+          continents.assignAll(List<Map<String, dynamic>>.from(data["data"]));
+        }
+      } else {
+        throw Exception("Failed to load continents: ${response.statusCode}");
+      }
+    } catch (e) {
+      print("❗ Error fetching continents: $e");
+    }
+  }
+  
 }

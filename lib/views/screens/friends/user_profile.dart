@@ -537,7 +537,6 @@ class _UserProfileState extends State<UserProfile> {
                               );
                             }),
 
-                            // TODO: Add more countries
                             Padding(
                               padding: EdgeInsetsGeometry.symmetric(vertical: 20),
                               child: Text(
@@ -884,10 +883,10 @@ class _UserProfileState extends State<UserProfile> {
 
 }
 
-class _GridThumb extends StatelessWidget {
+class GridThumb extends StatelessWidget {
   final String url;
   final double size;
-  const _GridThumb({required this.url, required this.size});
+  const GridThumb({super.key, required this.url, required this.size});
 
   @override
   Widget build(BuildContext context) {

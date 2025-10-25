@@ -272,6 +272,7 @@ class FriendsAndFollowersController extends GetxController {
 
         if (bu is int) {
           out.add(bu.toString());
+        // ignore: curly_braces_in_flow_control_structures
         } else if (bu is String && bu.trim().isNotEmpty) out.add(bu.trim());
         else if (bu is Map) {
           final nested = (bu['id'] ?? bu['user_id'])?.toString();
@@ -425,7 +426,7 @@ class FriendsAndFollowersController extends GetxController {
   // ----------------- Helpers -----------------
 
   /// Extract a friend/user id from different payload shapes.
-  String? _friendUserId(Map<String, dynamic> item) {
+  String? friendUserId(Map<String, dynamic> item) {
     final v = item['id'] ??
         item['user_id'] ??
         item['friend_id'] ??
@@ -436,7 +437,7 @@ class FriendsAndFollowersController extends GetxController {
   }
 
   /// Build a Set of blocked user ids from the blocked list.
-  Set<String> _blockedIdSetFrom(List<Map<String, dynamic>> list) {
+  Set<String> blockedIdSetFrom(List<Map<String, dynamic>> list) {
     return list.map((b) {
       // could be an id OR a nested object
       final raw = b['blocked_user'];

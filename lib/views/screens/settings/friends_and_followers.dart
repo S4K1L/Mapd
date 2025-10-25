@@ -16,8 +16,9 @@ class FriendsAndFollowers extends StatefulWidget {
 
 class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
   int index = 0;
-  final FriendsAndFollowersController friendController =
-  Get.put(FriendsAndFollowersController());
+  final FriendsAndFollowersController friendController = Get.put(
+    FriendsAndFollowersController(),
+  );
 
   @override
   void initState() {
@@ -52,7 +53,7 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
               children: [
                 buildTab("Friends", 0),
                 buildTab("Followers", 1),
-                buildTab("Blocked", 2),
+                // buildTab("Blocked", 2),
               ],
             ),
           ),
@@ -99,7 +100,9 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
                   }
                 } else if (index == 2) {
                   // Blocked -> Unblock
-                  final bid = int.tryParse(user['blocked_user']?.toString() ?? '');
+                  final bid = int.tryParse(
+                    user['blocked_user']?.toString() ?? '',
+                  );
                   if (bid != null) {
                     trailing = _actionButton(
                       label: "Unblock",
@@ -108,7 +111,8 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
                   }
                 }
 
-                final displayName = (user['full_name']?.toString().trim().isNotEmpty ?? false)
+                final displayName =
+                    (user['full_name']?.toString().trim().isNotEmpty ?? false)
                     ? user['full_name'].toString()
                     : (user['username']?.toString() ?? "Anonymous");
 
@@ -117,7 +121,9 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
                     if (index == 0) {
                       final fid = user['id']?.toString();
                       if (fid != null) {
-                        Get.to(() => PublicUserDetails(userId: fid, friend: true));
+                        Get.to(
+                          () => PublicUserDetails(userId: fid, friend: true),
+                        );
                       }
                     }
                   },
@@ -188,21 +194,16 @@ class _FriendsAndFollowersState extends State<FriendsAndFollowers> {
         },
         behavior: HitTestBehavior.translucent,
         child: index == tabIndex
-            ? CustomButton(
-          text: title,
-          fontSize: 15,
-          height: 36,
-          padding: 0,
-        )
+            ? CustomButton(text: title, fontSize: 15, height: 36, padding: 0)
             : Text(
-          title,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: "nunito",
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-          ),
-        ),
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: "nunito",
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
       ),
     );
   }
