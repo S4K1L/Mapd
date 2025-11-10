@@ -715,8 +715,6 @@ class _CreateProfileState extends State<CreateProfile> {
         for (var contact in contacts) {
           names = names + ("Contact: ${contact.displayName}; ");
         }
-
-        Get.snackbar("Done fetching contacts", names.substring(0, 20));
         return true;
       } else {
         Get.snackbar(

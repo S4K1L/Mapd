@@ -33,25 +33,26 @@ class _UserProfileState extends State<UserProfile> {
   int index = 0;
   bool enableBlur = false;
   bool compare = false;
+  String? id;
 
   @override
   void initState() {
     super.initState();
+    id = userController.userInfo.value!.id.toString();
     _initData();
   }
 
   Future<void> _initData() async {
     await userController.getInfo();
     await homeController.fetchTravelStats();
-    String id = userController.userInfo.value!.id.toString();
-    await myController.fetchTravelData(id);
-    await userController.fetchTravelPhotos(id);
+    await myController.fetchTravelData(id!);
+    await userController.fetchTravelPhotos(id!);
   }
 
   Widget? overlay;
   @override
   Widget build(BuildContext context) {
-                debugPrint("Profile=====> ${userController.getImageUrl()}");
+    debugPrint("Profile=====> ${userController.getImageUrl()}");
     return CustomModalSheet(
       overlay: overlay,
       showModal: overlay != null,
@@ -61,7 +62,7 @@ class _UserProfileState extends State<UserProfile> {
         });
       },
       child: RefreshIndicator(
-        onRefresh: () async{
+        onRefresh: () async {
           await _initData();
         },
         child: CustomScaffold(
@@ -110,200 +111,213 @@ class _UserProfileState extends State<UserProfile> {
                   ],
                 ),
           children: [
-            Obx(()=> Row(
-              children: [
-                const SizedBox(width: 24),
-                ProfilePicture(
-                  image: userController.getImageUrl(),
-                  size: 68.5,
-                  borderWidth: 3.25,
-                ),
-                const SizedBox(width: 16),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      (userController.userInfo.value?.fullName.split(" ").first) ?? '',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 22,
-                        color: Colors.black,
+            Obx(
+              () => Row(
+                children: [
+                  const SizedBox(width: 24),
+                  ProfilePicture(
+                    image: userController.getImageUrl(),
+                    size: 68.5,
+                    borderWidth: 3.25,
+                  ),
+                  const SizedBox(width: 16),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        (userController.userInfo.value?.fullName
+                                .split(" ")
+                                .first) ??
+                            '',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w500,
+                          fontSize: 22,
+                          color: Colors.black,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      "@${userController.userInfo.value!.username}",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 12,
-                        color: Color(0xB81B1F26),
+                      Text(
+                        "@${userController.userInfo.value!.username}",
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          fontSize: 12,
+                          color: Color(0xB81B1F26),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                Spacer(),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Followers",
-                      style: TextStyle(
-                        fontFamily: "nunito",
-                        fontWeight: FontWeight.w900,
-                        fontSize: 10,
-                        color: Color(0xff1C73A3),
+                    ],
+                  ),
+                  Spacer(),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Followers",
+                        style: TextStyle(
+                          fontFamily: "nunito",
+                          fontWeight: FontWeight.w900,
+                          fontSize: 10,
+                          color: Color(0xff1C73A3),
+                        ),
                       ),
-                    ),
-                    Text(
-                      userController.userInfo.value!.followersCount.toString(),
-                      style: TextStyle(
-                        fontFamily: "nunito",
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                        color: Color(0xff273430),
+                      Text(
+                        userController.userInfo.value!.followersCount
+                            .toString(),
+                        style: TextStyle(
+                          fontFamily: "nunito",
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          color: Color(0xff273430),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                Spacer(),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Following",
-                      style: TextStyle(
-                        fontFamily: "nunito",
-                        fontWeight: FontWeight.w900,
-                        fontSize: 10,
-                        color: Color(0xff1C73A3),
+                    ],
+                  ),
+                  Spacer(),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Following",
+                        style: TextStyle(
+                          fontFamily: "nunito",
+                          fontWeight: FontWeight.w900,
+                          fontSize: 10,
+                          color: Color(0xff1C73A3),
+                        ),
                       ),
-                    ),
-                    Text(
-        userController.userInfo.value!.followingCount.toString(),
-                      style: TextStyle(
-                        fontFamily: "nunito",
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                        color: Color(0xff273430),
+                      Text(
+                        userController.userInfo.value!.followingCount
+                            .toString(),
+                        style: TextStyle(
+                          fontFamily: "nunito",
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          color: Color(0xff273430),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 24),
-              ],
-            ),),
+                    ],
+                  ),
+                  const SizedBox(width: 24),
+                ],
+              ),
+            ),
             const SizedBox(height: 18),
-            Obx(()=> Row(
-              spacing: 12,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  height: 38,
-                  width: 145,
-                  padding: EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    spacing: 6,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadiusGeometry.circular(4),
-                        child: CustomSvg(
-                          asset: "assets/flags/${userController.userInfo.value!.country}.svg",
-                          height: 21,
-                          width: 31,
+            Obx(
+              () => Row(
+                spacing: 12,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    height: 38,
+                    width: 145,
+                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      spacing: 6,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadiusGeometry.circular(4),
+                          child: CustomSvg(
+                            asset:
+                                "assets/flags/${userController.userInfo.value!.country}.svg",
+                            height: 22,
+                            width: 31,
+                          ),
                         ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          spacing: 2,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              "From",
-                              style: TextStyle(
-                                fontFamily: "nunito",
-                                fontWeight: FontWeight.w700,
-                                fontSize: 8,
-                                color: Color(0xff0289F2),
-                              ),
-                            ),
-                            FittedBox(
-                              child: Text(
-                                userController.fromCountryName.value.toString(),
+                        Expanded(
+                          child: Column(
+                            spacing: 2,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "From",
                                 style: TextStyle(
                                   fontFamily: "nunito",
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 11,
-                                  color: Color(0xff273430),
+                                  fontSize: 8,
+                                  color: Color(0xff0289F2),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  height: 38,
-                  width: 145,
-                  padding: EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    spacing: 6,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadiusGeometry.circular(4),
-                        child: CustomSvg(
-                          asset: "assets/flags/${userController.userInfo.value!.livesIn}.svg",
-                          height: 21,
-                          width: 31,
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          spacing: 2,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              "Lives In",
-                              style: TextStyle(
-                                fontFamily: "nunito",
-                                fontWeight: FontWeight.w700,
-                                fontSize: 8,
-                                color: Color(0xff0289F2),
+                              FittedBox(
+                                child: Text(
+                                  userController.fromCountryName.value
+                                      .toString(),
+                                  style: TextStyle(
+                                    fontFamily: "nunito",
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 11,
+                                    color: Color(0xff273430),
+                                  ),
+                                ),
                               ),
-                            ),
-                            FittedBox(
-                              child: Text(
-                                userController.livedInCountryName.value.toString(),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    height: 38,
+                    width: 145,
+                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      spacing: 6,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadiusGeometry.circular(4),
+                          child: CustomSvg(
+                            asset:
+                                "assets/flags/${userController.userInfo.value!.livesIn}.svg",
+                            height: 21,
+                            width: 31,
+                          ),
+                        ),
+                        Expanded(
+                          child: Column(
+                            spacing: 2,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "Lives In",
                                 style: TextStyle(
                                   fontFamily: "nunito",
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 11,
-                                  color: Color(0xff273430),
+                                  fontSize: 8,
+                                  color: Color(0xff0289F2),
                                 ),
                               ),
-                            ),
-                          ],
+                              FittedBox(
+                                child: Text(
+                                  userController.livedInCountryName.value
+                                      .toString(),
+                                  style: TextStyle(
+                                    fontFamily: "nunito",
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 11,
+                                    color: Color(0xff273430),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),),
+                ],
+              ),
+            ),
             const SizedBox(height: 13),
             if (!widget.myProfile)
               compare
@@ -368,7 +382,9 @@ class _UserProfileState extends State<UserProfile> {
                       child: CustomSvg(
                         asset: "assets/icons/world.svg",
                         size: index == 0 ? 30 : 24,
-                        color: index == 0 ? Color(0xff007AFF) : Color(0x4a3C3C43),
+                        color: index == 0
+                            ? Color(0xff007AFF)
+                            : Color(0x4a3C3C43),
                       ),
                     ),
                   ),
@@ -383,7 +399,9 @@ class _UserProfileState extends State<UserProfile> {
                       child: CustomSvg(
                         asset: "assets/icons/camera.svg",
                         size: index == 1 ? 30 : 24,
-                        color: index == 1 ? Color(0xff007AFF) : Color(0x4a3C3C43),
+                        color: index == 1
+                            ? Color(0xff007AFF)
+                            : Color(0x4a3C3C43),
                       ),
                     ),
                   ),
@@ -395,9 +413,11 @@ class _UserProfileState extends State<UserProfile> {
                 ? _photosGrid()
                 : Column(
                     children: [
-                      Obx(()=>WorldMap(
-                        myCountries: homeController.visitedCountries.toList(),
-                      ),),
+                      Obx(
+                        () => WorldMap(
+                          myCountries: homeController.visitedCountries.toList(),
+                        ),
+                      ),
                       if (compare)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 22),
@@ -416,7 +436,10 @@ class _UserProfileState extends State<UserProfile> {
                               const SizedBox(width: 8),
                               Text(
                                 "My Countries",
-                                style: TextStyle(fontFamily: "Nunito", fontSize: 8),
+                                style: TextStyle(
+                                  fontFamily: "Nunito",
+                                  fontSize: 8,
+                                ),
                               ),
                               Spacer(),
                               Container(
@@ -430,7 +453,10 @@ class _UserProfileState extends State<UserProfile> {
                               const SizedBox(width: 8),
                               Text(
                                 "Derek's Countries",
-                                style: TextStyle(fontFamily: "nunito", fontSize: 8),
+                                style: TextStyle(
+                                  fontFamily: "nunito",
+                                  fontSize: 8,
+                                ),
                               ),
                               Spacer(),
                               Container(
@@ -444,59 +470,64 @@ class _UserProfileState extends State<UserProfile> {
                               const SizedBox(width: 8),
                               Text(
                                 "Common Countries",
-                                style: TextStyle(fontFamily: "nunito", fontSize: 8),
+                                style: TextStyle(
+                                  fontFamily: "nunito",
+                                  fontSize: 8,
+                                ),
                               ),
                               Spacer(),
                               const SizedBox(width: 24),
                             ],
                           ),
                         ),
-                        if(!widget.myProfile)
-                          Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            "Compare",
-                            style: TextStyle(
-                              fontFamily: "nunito",
-                              fontWeight: FontWeight.w700,
-                              fontSize: 18,
-                              color: Color(0xff273430),
-                            ),
-                          ),
-                          const SizedBox(width: 24),
-                          CustomSwitch(
-                            value: compare,
-                            isOval: false,
-                            color: Color(0xff007AFF),
-                            onChange: () {
-                              setState(() {
-                                compare = !compare;
-                              });
-                            },
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 30),
-                      Obx(()=>Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 26),
-                        child: Row(
-                          spacing: 10,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      if (!widget.myProfile)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            progressCard(
-                              "Countries",
-                              homeController.countriesVisited.value,
-                              homeController.countriesTotal.value,
+                            Text(
+                              "Compare",
+                              style: TextStyle(
+                                fontFamily: "nunito",
+                                fontWeight: FontWeight.w700,
+                                fontSize: 18,
+                                color: Color(0xff273430),
+                              ),
                             ),
-                            progressCard(
-                              "Continents",
-                              homeController.continentsVisited.value,
-                              homeController.continentsTotal.value,
+                            const SizedBox(width: 24),
+                            CustomSwitch(
+                              value: compare,
+                              isOval: false,
+                              color: Color(0xff007AFF),
+                              onChange: () {
+                                setState(() {
+                                  compare = !compare;
+                                });
+                              },
                             ),
                           ],
                         ),
-                      ),),
+                      const SizedBox(height: 30),
+                      Obx(
+                        () => Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 26),
+                          child: Row(
+                            spacing: 10,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              progressCard(
+                                "Countries",
+                                homeController.countriesVisited.value,
+                                homeController.countriesTotal.value,
+                              ),
+                              progressCard(
+                                "Continents",
+                                homeController.continentsVisited.value,
+                                homeController.continentsTotal.value,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 20),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 26),
@@ -504,7 +535,9 @@ class _UserProfileState extends State<UserProfile> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
-                              padding: EdgeInsetsGeometry.symmetric(vertical: 20),
+                              padding: EdgeInsetsGeometry.symmetric(
+                                vertical: 20,
+                              ),
                               child: Text(
                                 "Visited",
                                 style: TextStyle(
@@ -518,7 +551,9 @@ class _UserProfileState extends State<UserProfile> {
                               final countryList = myController.visitedCountries;
 
                               if (countryList.isEmpty) {
-                                return const Center(child: Text("No visited countries yet"));
+                                return const Center(
+                                  child: Text("No visited countries yet"),
+                                );
                               }
 
                               return SizedBox(
@@ -526,7 +561,8 @@ class _UserProfileState extends State<UserProfile> {
                                 child: ListView.separated(
                                   scrollDirection: Axis.horizontal,
                                   itemCount: countryList.length,
-                                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                                  separatorBuilder: (_, __) =>
+                                      const SizedBox(width: 12),
                                   itemBuilder: (context, index) {
                                     return CountryWidget(
                                       countryCode: countryList[index],
@@ -538,7 +574,9 @@ class _UserProfileState extends State<UserProfile> {
                             }),
 
                             Padding(
-                              padding: EdgeInsetsGeometry.symmetric(vertical: 20),
+                              padding: EdgeInsetsGeometry.symmetric(
+                                vertical: 20,
+                              ),
                               child: Text(
                                 "Bucket List",
                                 style: TextStyle(
@@ -549,19 +587,24 @@ class _UserProfileState extends State<UserProfile> {
                               ),
                             ),
                             Obx(() {
-
-                              final countryList = myController.bucketListCountries;
+                              final countryList =
+                                  myController.bucketListCountries;
 
                               if (countryList.isEmpty) {
-                                return const Center(child: Text("No bucket list countries yet"));
+                                return const Center(
+                                  child: Text("No bucket list countries yet"),
+                                );
                               }
 
                               return SizedBox(
                                 height: 90,
                                 child: ListView.separated(
                                   scrollDirection: Axis.horizontal,
-                                  itemCount: countryList.length + 1, // +1 for Add button
-                                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                                  itemCount:
+                                      countryList.length +
+                                      1, // +1 for Add button
+                                  separatorBuilder: (_, __) =>
+                                      const SizedBox(width: 12),
                                   itemBuilder: (context, index) {
                                     if (index < countryList.length) {
                                       return CountryWidget(
@@ -587,7 +630,9 @@ class _UserProfileState extends State<UserProfile> {
                                           width: 90,
                                           decoration: BoxDecoration(
                                             color: Colors.white,
-                                            borderRadius: BorderRadius.circular(20),
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
                                             boxShadow: [
                                               BoxShadow(
                                                 color: Colors.black12,
@@ -597,7 +642,9 @@ class _UserProfileState extends State<UserProfile> {
                                             ],
                                           ),
                                           child: Center(
-                                            child: CustomSvg(asset: "assets/icons/add.svg"),
+                                            child: CustomSvg(
+                                              asset: "assets/icons/add.svg",
+                                            ),
                                           ),
                                         ),
                                       );
@@ -607,7 +654,9 @@ class _UserProfileState extends State<UserProfile> {
                               );
                             }),
                             Padding(
-                              padding: EdgeInsetsGeometry.symmetric(vertical: 20),
+                              padding: EdgeInsetsGeometry.symmetric(
+                                vertical: 20,
+                              ),
                               child: Text(
                                 "Favourites",
                                 style: TextStyle(
@@ -620,15 +669,19 @@ class _UserProfileState extends State<UserProfile> {
                             SizedBox(
                               height: 90,
                               child: Obx(() {
-                                final countryList = myController.favoriteCountries;
+                                final countryList =
+                                    myController.favoriteCountries;
                                 if (countryList.isEmpty) {
-                                  return const Center(child: Text("No favorite countries yet"));
+                                  return const Center(
+                                    child: Text("No favorite countries yet"),
+                                  );
                                 }
 
                                 return ListView.separated(
                                   scrollDirection: Axis.horizontal,
                                   itemCount: countryList.length + 1,
-                                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                                  separatorBuilder: (_, __) =>
+                                      const SizedBox(width: 12),
                                   itemBuilder: (context, index) {
                                     if (index < countryList.length) {
                                       return CountryWidget(
@@ -654,10 +707,14 @@ class _UserProfileState extends State<UserProfile> {
                                           width: 90,
                                           decoration: BoxDecoration(
                                             color: Colors.white,
-                                            borderRadius: BorderRadius.circular(20),
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
                                           ),
                                           child: Center(
-                                            child: CustomSvg(asset: "assets/icons/add.svg"),
+                                            child: CustomSvg(
+                                              asset: "assets/icons/add.svg",
+                                            ),
                                           ),
                                         ),
                                       );
@@ -854,7 +911,8 @@ class _UserProfileState extends State<UserProfile> {
     return Padding(
       padding: const EdgeInsets.only(top: 28),
       child: Obx(() {
-        if (userController.isLoading.value && userController.userPhotos.isEmpty) {
+        if (userController.isLoading.value &&
+            userController.userPhotos.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
         if (userController.userPhotos.isEmpty) {
@@ -880,7 +938,6 @@ class _UserProfileState extends State<UserProfile> {
       }),
     );
   }
-
 }
 
 class GridThumb extends StatelessWidget {
@@ -891,12 +948,7 @@ class GridThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // If your CustomNetworkedImage supports a `url:` param, use it:
-    return CustomNetworkedImage(
-      url: url,
-      radius: 0,
-      height: size,
-      width: size,
-    );
+    return CustomNetworkedImage(url: url, radius: 0, height: size, width: size);
 
     // If not, comment the above and use:
     // return ClipRRect(
@@ -910,5 +962,3 @@ class GridThumb extends StatelessWidget {
     // );
   }
 }
-
-

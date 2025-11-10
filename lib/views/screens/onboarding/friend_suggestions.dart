@@ -6,7 +6,6 @@ import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/guide_widget.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/screens/onboarding/demo_home.dart';
-
 import '../../../controllers/leader_board_controller.dart';
 import '../friends/public_user_details.dart';
 
@@ -67,7 +66,7 @@ class _FriendSuggestionsState extends State<FriendSuggestions> {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                final items = controller.users;          // <-- now comes from controller
+                final items = controller.users;
                 if (items.isEmpty) {
                   return GridView.count(
                     crossAxisCount: 3,

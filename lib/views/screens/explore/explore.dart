@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/user_controller.dart';
 import 'package:wanderlink/utils/app_constants.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/country_widget.dart';
@@ -16,6 +17,7 @@ class Explore extends StatefulWidget {
 }
 
 class _ExploreState extends State<Explore> {
+  final UserController userController = Get.put(UserController());
   int sort = 2;
   bool blurEnabled = false;
   Map<String, List<CountryWidget>> countries = {};
@@ -23,7 +25,7 @@ class _ExploreState extends State<Explore> {
   @override
   void initState() {
     super.initState();
-    getCountries("");
+    getCountries("", userController.visitedCountries.value as List<String>);
   }
 
   @override
@@ -41,7 +43,10 @@ class _ExploreState extends State<Explore> {
           child: CustomSearchBar(
             autoFocus: widget.autoFocus,
             onChanged: (val) => setState(() {
-              getCountries(val);
+              getCountries(
+                val,
+                userController.visitedCountries.value as List<String>,
+              );
             }),
           ),
         ),
@@ -50,9 +55,11 @@ class _ExploreState extends State<Explore> {
     );
   }
 
-  void getCountries(String? searchText) {
+  void getCountries(String? searchText, List<String> visitedCountries) {
     List<CountryWidget> temp = [];
     temp.clear();
+
+    // Add all countries based on the searchText and check if it's visited
     temp.addAll([
       for (var i in AppConstants.countryNames.keys)
         if (AppConstants.countryNames[i]!.toLowerCase().contains(
@@ -61,12 +68,15 @@ class _ExploreState extends State<Explore> {
           CountryWidget(
             countryCode: i,
             isSelected: false,
+            // Update the 'isVisited' field based on whether the country code is in the visitedCountries list
+            isVisited: visitedCountries.contains(i),
             onClick: () {
-              Get.to(() => CountryDetails(countryCode: i)); // <-- pass code
+              Get.to(() => CountryDetails(countryCode: i));
             },
           ),
     ]);
 
+    // Sort the countries by their name alphabetically
     temp.sort((a, b) {
       final first = a.countryName.toLowerCase();
       final second = b.countryName.toLowerCase();
@@ -75,6 +85,8 @@ class _ExploreState extends State<Explore> {
 
     String? start;
     countries.clear();
+
+    // Group countries by their first letter
     for (int i = 0; i < temp.length; i++) {
       if (temp[i].countryName[0].toLowerCase() != start) {
         start = temp[i].countryName[0].toLowerCase();

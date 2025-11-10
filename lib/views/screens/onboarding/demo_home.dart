@@ -43,7 +43,7 @@ class _DemoHomeState extends State<DemoHome> {
           setState(() {
             overlay = null;
           });
-          Get.off(() => Home());
+          Get.offAll(() => Home());
         },
         child: Stack(
           children: [

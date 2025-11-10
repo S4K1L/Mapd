@@ -148,7 +148,7 @@ class _HomeState extends State<Home> {
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           child: progressCard(
                             name,
-                            population, // just example values — you can replace
+                            population,
                             area,
                           ),
                         );

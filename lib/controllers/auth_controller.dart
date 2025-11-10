@@ -186,7 +186,7 @@ class AuthController extends GetxController {
         return true;
       }
     }
-    debugPrint("🟡 Token: $token");
+    debugPrint("🟡🟡 Token: $token");
     isLoggedIn.value = false;
     return false;
   }

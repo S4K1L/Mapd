@@ -11,10 +11,13 @@ class UserController extends GetxController {
   final api = ApiService();
   final photos = <Map<String, dynamic>>[].obs;
   final userPhotos = <Map<String, dynamic>>[].obs;
+  // final visitedCountries = <Map<String, dynamic>>[].obs;
   final RxnString privacyPolicy = RxnString();
+  final Rxn<List<String>> visitedCountries = Rxn<List<String>>();
   final RxInt unreadNotifications = RxInt(0);
   final notificationRefreshTime = Duration(minutes: 10);
   RxBool isLoading = RxBool(false);
+
   /// reactive country names
   final fromCountryName = RxnString();
   final livedInCountryName = RxnString();
@@ -25,40 +28,43 @@ class UserController extends GetxController {
     fetchAllPhotos();
   }
 
-  Future<String> getInfo() async {
-    isLoading.value = true;
-    try {
-      final response = await api.get(
-        "api/v1/accounts/update-profile/",
-        authReq: true,
+Future<String> getInfo() async {
+  isLoading.value = true;
+  try {
+    final response = await api.get(
+      "api/v1/accounts/update-profile/",
+      authReq: true,
+    );
+    var body = jsonDecode(response.body);
+
+    if (response.statusCode == 200) {
+      final userData = body['data']['user'];
+      userInfo.value = User.fromJson(userData);
+
+      // Fetch country names immediately after loading user
+      _loadCountryNames();
+
+      // Safely assign the visited_countries list
+      visitedCountries.value = List<String>.from(
+        body['data']['user']['travel_lists']['visited_countries'] ?? [],
       );
-      var body = jsonDecode(response.body);
 
-      if (response.statusCode == 200) {
-        final userData = body['data']['user'];
-        userInfo.value = User.fromJson(userData);
-
-        // fetch country names immediately after loading user
-        _loadCountryNames();
-
-        isLoading.value = false;
-        return "success";
-      } else {
-        isLoading.value = false;
-        return body['message'] ?? "Connection Error";
-      }
-    } catch (e) {
       isLoading.value = false;
-      return "Unexpected error: ${e.toString()}";
+      return "success";
+    } else {
+      isLoading.value = false;
+      return body['message'] ?? "Connection Error";
     }
+  } catch (e) {
+    isLoading.value = false;
+    return "Unexpected error: ${e.toString()}";
   }
+}
+
 
   Future<void> fetchTravelPhotos(String userId) async {
     try {
-      final res = await api.get(
-        "api/v1/locations/feed/global/",
-        authReq: true,
-      );
+      final res = await api.get("api/v1/locations/feed/global/", authReq: true);
 
       if (res.statusCode == 200) {
         final body = jsonDecode(res.body);
@@ -203,10 +209,10 @@ class UserController extends GetxController {
   }
 
   Future<String> changePassword(
-      String oldPass,
-      String newPass,
-      String conPass,
-      ) async {
+    String oldPass,
+    String newPass,
+    String conPass,
+  ) async {
     isLoading.value = true;
     try {
       final response = await api.post("api/v1/accounts/reset-password/", {
@@ -255,7 +261,10 @@ class UserController extends GetxController {
   Future<void> fetchAllPhotos() async {
     isLoading.value = true;
     try {
-      final res = await api.get("api/v1/locations/travel-records/", authReq: true);
+      final res = await api.get(
+        "api/v1/locations/travel-records/",
+        authReq: true,
+      );
       if (res.statusCode != 200) {
         photos.clear();
         return;

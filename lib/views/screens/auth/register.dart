@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/controllers/auth_controller.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
+import 'package:wanderlink/utils/show_snackbar.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_text_field.dart';
 import 'package:wanderlink/views/screens/auth/create_profile.dart';
 import 'package:wanderlink/views/screens/auth/login.dart';
-import '../../../utils/show_snackbar.dart';
 
 class Register extends StatefulWidget {
   const Register({super.key});
