@@ -10,26 +10,22 @@ class ProfileSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       final info = {
-        "Constituent Of": controller.constituentOf.value.isEmpty
-            ? "—"
-            : controller.constituentOf.value,
-        "Region / Territory Of": controller.region.value.isEmpty
-            ? "—"
-            : controller.region.value,
-        "Capital City": controller.capital.value.isEmpty
-            ? "—"
-            : controller.capital.value,
-        "Continent": controller.continent.value.isEmpty
-            ? "—"
-            : controller.continent.value,
-        "Neighbouring Countries": controller.neighboursText,
-        "Official Language": controller.officialLanguage.value.isEmpty
-            ? "—"
-            : controller.officialLanguage.value,
-        "Population": controller.populationText,
-        "Status": controller.status.value.isEmpty
-            ? "—"
-            : controller.status.value,
+        controller.constituentOf.value.isEmpty ? "" : "Constituent Of":
+            controller.constituentOf.value,
+        controller.region.value.isEmpty ? "" : "Region / Territory Of":
+            controller.region.value,
+        controller.capital.value.isEmpty ? "" : "Capital City":
+            controller.capital.value,
+        controller.continent.value.isEmpty ? "" : "Continent":
+            controller.continent.value,
+        controller.neighboursText.isEmpty ? "" : "Neighbouring Countries":
+            controller.neighboursText,
+        controller.officialLanguage.value.isEmpty ? "" : "Official Language":
+            controller.officialLanguage.value,
+        controller.populationText.isEmpty ? "" : "Population":
+            controller.populationText,
+        controller.status.value.isEmpty ? "" : "Status":
+            controller.status.value,
       };
 
       if (controller.isLoading.value && controller.countryName.value.isEmpty) {
