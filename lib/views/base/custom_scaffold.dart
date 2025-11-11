@@ -18,6 +18,7 @@ class CustomScaffold extends StatelessWidget {
   final bool isScrollable;
   final bool appbarPadding;
   final bool navbarPadding;
+  final bool? hasBottomNavBar;
   final bool enableBlur;
   final bool floatingBackButton;
   const CustomScaffold({
@@ -36,7 +37,7 @@ class CustomScaffold extends StatelessWidget {
     this.navbarPadding = true,
     this.sidePadding = 0,
     this.tabIndex = 0,
-    this.floatingBackButton = false,
+    this.floatingBackButton = false, this.hasBottomNavBar = false,
   });
 
   @override
@@ -143,6 +144,14 @@ class CustomScaffold extends StatelessWidget {
               right: 0,
               child: CustomBottomNavbar(index: tabIndex),
             ),
+
+            if(hasBottomNavBar == true)
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: CustomBottomNavbar(index: tabIndex),
+              ),
         ],
       ),
     );

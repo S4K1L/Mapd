@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/record_country_controller.dart';
 import 'package:wanderlink/utils/app_constants.dart';
 import 'package:wanderlink/views/base/country_widget.dart';
+import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_loading.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/custom_search_bar.dart';
@@ -16,6 +18,9 @@ class AddCountries extends StatefulWidget {
 }
 
 class _AddCountriesState extends State<AddCountries> {
+  final RecordCountryController recordCountryController = Get.put(
+    RecordCountryController(),
+  );
   Map<String, List<CountryWidget>> countries = {};
   List<String> selected = [];
   bool isLoading = false;
@@ -48,44 +53,48 @@ class _AddCountriesState extends State<AddCountries> {
     });
   }
 
+  void onSubmit() {
+    if (selected.isNotEmpty) {
+      recordCountryController.submitCountries(selected);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onPanStart: (details) {
-        _initialX = details.localPosition.dx;
-      },
-      onPanUpdate: (details) {
-        final double deltaX = details.localPosition.dx - _initialX;
-
-        if (deltaX > swipeThreshold) {
-          onSwipeRight();
-          _initialX = details.localPosition.dx;
-        } else if (deltaX < -swipeThreshold) {
-          onSwipeLeft();
-          _initialX = details.localPosition.dx;
-        }
-      },
-      child: CustomScaffold(
-        hasAppbar: false,
-        hasNavbar: false,
-        children: [
-          SafeArea(
-            child: GuideWidget(text: "Click on the Countries to\nadd them!"),
+    return CustomScaffold(
+      hasAppbar: false,
+      hasNavbar: false,
+      children: [
+        SafeArea(
+          child: GuideWidget(text: "Click on the Countries to\nadd them!"),
+        ),
+        const SizedBox(height: 20),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: CustomSearchBar(
+            height: 60,
+            iconSize: 24,
+            onChanged: (val) => setState(() {
+              getCountries(val);
+            }),
           ),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: CustomSearchBar(
-              height: 60,
-              iconSize: 24,
-              onChanged: (val) => setState(() {
-                getCountries(val);
-              }),
+        ),
+        isLoading ? CustomLoading() : showCountries(),
+
+        // Submit Button
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 20,
+          child: Obx(
+            () => CustomButton(
+              isLoading: recordCountryController.isLoading.value,
+              text: "Next",
+              onTap: onSubmit,
             ),
           ),
-          isLoading ? CustomLoading() : showCountries(),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -99,20 +108,19 @@ class _AddCountriesState extends State<AddCountries> {
         ))
           CountryWidget(
             countryCode: i,
-            isSelected: false,
+            isSelected: selected.contains(i),
             isVisited: selected.contains(i),
             onClick: () {
-              if (selected.contains(i)) {
-                selected.remove(i);
-                setState(() {
-                  getCountries(searchText);
-                });
-              } else {
-                selected.add(i);
-                setState(() {
-                  getCountries(searchText);
-                });
-              }
+              setState(() {
+                if (selected.contains(i)) {
+                  selected.remove(i);
+                } else {
+                  selected.add(i);
+                }
+                getCountries(
+                  searchText,
+                ); // Refresh the list with updated selection
+              });
             },
           ),
     ]);

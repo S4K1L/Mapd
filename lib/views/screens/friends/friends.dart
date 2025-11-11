@@ -20,8 +20,9 @@ class Friends extends StatefulWidget {
 }
 
 class _FriendsState extends State<Friends> {
-  final FriendsAndFollowersController controller =
-  Get.put(FriendsAndFollowersController());
+  final FriendsAndFollowersController controller = Get.put(
+    FriendsAndFollowersController(),
+  );
   final LeaderboardController lb = Get.put(LeaderboardController());
 
   String _query = "";
@@ -33,21 +34,23 @@ class _FriendsState extends State<Friends> {
       appbarPadding: false,
       tabIndex: 2,
       children: [
-        Obx(() => Row(
-          children: [
-            const SizedBox(width: 24),
-            Expanded(child: card("Messages", Messages(), 5)),
-            const SizedBox(width: 24),
-            Expanded(
-              child: card(
-                "Follow Requests",
-                FollowRequests(),
-                controller.followerRequest.length,
+        Obx(
+          () => Row(
+            children: [
+              const SizedBox(width: 24),
+              Expanded(child: card("Messages", Messages(), 5)),
+              const SizedBox(width: 24),
+              Expanded(
+                child: card(
+                  "Follow Requests",
+                  FollowRequests(),
+                  controller.followerRequest.length,
+                ),
               ),
-            ),
-            const SizedBox(width: 24),
-          ],
-        )),
+              const SizedBox(width: 24),
+            ],
+          ),
+        ),
         const SizedBox(height: 30),
 
         // 🔎 Search
@@ -66,7 +69,7 @@ class _FriendsState extends State<Friends> {
         // Results (live filter over the currently selected leaderboard source)
         Obx(() {
           final List<Map<String, dynamic>> all =
-          List<Map<String, dynamic>>.from(lb.entries);
+              List<Map<String, dynamic>>.from(lb.entries);
           final List<Map<String, dynamic>> results = _query.isEmpty
               ? const []
               : all.where((e) => _matches(e, _query)).toList();
@@ -90,80 +93,83 @@ class _FriendsState extends State<Friends> {
               ),
               child: results.isEmpty
                   ? const Padding(
-                padding: EdgeInsets.all(12.0),
-                child: Center(child: Text("No users found")),
-              )
+                      padding: EdgeInsets.all(12.0),
+                      child: Center(child: Text("No users found")),
+                    )
                   : Column(
-                children: List.generate(results.length, (i) {
-                  final item = results[i];
-                  final avatar = lb.getImageUrl(item['profile_pic']);
-                  final id = lb.getImageUrl(item['id']);
-                  final name = lb.displayName(item);
-                  final fraction = lb.progressFraction(item);
-                  final percent = lb.progressPercent(item);
+                      children: List.generate(results.length, (i) {
+                        final item = results[i];
+                        final avatar = lb.getImageUrl(item['profile_pic']);
+                        final id = lb.getImageUrl(item['id']);
+                        final name = lb.displayName(item);
+                        final fraction = lb.progressFraction(item);
+                        final percent = lb.progressPercent(item);
 
-                  return Column(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          Get.to(() => PublicUserDetails(userId: id ?? '',));
-                        },
-                        behavior: HitTestBehavior.translucent,
-                        child: Row(
+                        return Column(
                           children: [
-                            const SizedBox(width: 12),
-                            ProfilePicture(
-                              image: avatar,
-                              size: 40,
-                              borderWidth: 2.5,
-                              whiteBorder: true,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xff273430),
-                                ),
-                              ),
-                            ),
-                            Text(
-                              fraction,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.black
-                                    .withAlpha((50 * 2.55).toInt()),
-                              ),
-                            ),
-                            SizedBox(
-                              width: 60,
-                              child: Center(
-                                child: Text(
-                                  percent,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 14,
-                                    color: Color(0xff6DA544),
+                            GestureDetector(
+                              onTap: () {
+                                Get.to(
+                                  () => PublicUserDetails(userId: id!),
+                                );
+                              },
+                              behavior: HitTestBehavior.translucent,
+                              child: Row(
+                                children: [
+                                  const SizedBox(width: 12),
+                                  ProfilePicture(
+                                    image: avatar,
+                                    size: 40,
+                                    borderWidth: 2.5,
+                                    whiteBorder: true,
                                   ),
-                                ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Color(0xff273430),
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    fraction,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.black.withAlpha(
+                                        (50 * 2.55).toInt(),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 60,
+                                    child: Center(
+                                      child: Text(
+                                        percent,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14,
+                                          color: Color(0xff6DA544),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                ],
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            if (i != results.length - 1)
+                              const Divider(
+                                height: 1,
+                                thickness: 1,
+                                color: Color(0xffEEEAEE),
+                              ),
                           ],
-                        ),
-                      ),
-                      if (i != results.length - 1)
-                        const Divider(
-                          height: 1,
-                          thickness: 1,
-                          color: Color(0xffEEEAEE),
-                        ),
-                    ],
-                  );
-                }),
-              ),
+                        );
+                      }),
+                    ),
             ),
           );
         }),
@@ -181,10 +187,8 @@ class _FriendsState extends State<Friends> {
     final query = q.toLowerCase();
     final fullName = (item['full_name'] ?? "").toString().toLowerCase();
     final username = (item['username'] ?? "").toString().toLowerCase();
-    final email = (item['email'] ?? "").toString().toLowerCase();
     return fullName.contains(query) ||
-        username.contains(query) ||
-        email.contains(query);
+        username.contains(query);
   }
 
   Widget card(String name, Widget link, int unreadCount) {
@@ -216,28 +220,29 @@ class _FriendsState extends State<Friends> {
               ],
             ),
           ),
-         if(name == 'Follow Requests') Positioned(
-            right: -6,
-            top: -8,
-            child: Container(
-              height: 20,
-              width: 20,
-              decoration: const BoxDecoration(
-                color: Color(0xffF7002D),
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Text(
-                  unreadCount.toString(),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 10,
-                    color: Colors.white,
+          if (name == 'Follow Requests' && unreadCount > 0)
+            Positioned(
+              right: -6,
+              top: -8,
+              child: Container(
+                height: 20,
+                width: 20,
+                decoration: const BoxDecoration(
+                  color: Color(0xffF7002D),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text(
+                    unreadCount.toString(),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 10,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -334,16 +339,21 @@ class _FriendsState extends State<Friends> {
                   final name = lb.displayName(item);
                   final fraction = lb.progressFraction(item);
                   final percent = lb.progressPercent(item);
-                  debugPrint("====> $id");
                   final row = Padding(
                     padding: const EdgeInsets.only(bottom: 4.0),
                     child: GestureDetector(
                       onTap: () async {
-                        bool? isPublic =  await lb.getUserPublicProfile(item['id'].toString());
-                        if(isPublic == true){
-                          Get.to(() => PublicUserDetails(userId: id.toString(),));
-                        }else{
-                          Get.to(() => UserProfileLocked(userId: id.toString(),));
+                        bool? isPublic = await lb.getUserPublicProfile(
+                          item['id'].toString(),
+                        );
+                        if (isPublic == true) {
+                          Get.to(
+                            () => PublicUserDetails(userId: id.toString()),
+                          );
+                        } else {
+                          Get.to(
+                            () => UserProfileLocked(userId: id.toString()),
+                          );
                         }
                       },
                       behavior: HitTestBehavior.translucent,
@@ -369,16 +379,16 @@ class _FriendsState extends State<Friends> {
                               name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style:
-                              const TextStyle(color: Color(0xff273430)),
+                              style: const TextStyle(color: Color(0xff273430)),
                             ),
                           ),
                           Text(
                             fraction,
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.black
-                                  .withAlpha((50 * 2.55).toInt()),
+                              color: Colors.black.withAlpha(
+                                (50 * 2.55).toInt(),
+                              ),
                             ),
                           ),
                           SizedBox(
@@ -405,7 +415,16 @@ class _FriendsState extends State<Friends> {
                       // row,
                       // divider after each except last
                     ],
-                  ).copyWith(children: [row, const Divider(height: 1, thickness: 1, color: Color(0xffEEEAEE))]);
+                  ).copyWith(
+                    children: [
+                      row,
+                      const Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: Color(0xffEEEAEE),
+                      ),
+                    ],
+                  );
                 }),
               const SizedBox(height: 16),
               const Align(
@@ -421,6 +440,10 @@ class _FriendsState extends State<Friends> {
 }
 
 extension _ColumnCopy on Column {
-  Column copyWith({List<Widget>? children}) =>
-      Column(crossAxisAlignment: crossAxisAlignment, mainAxisSize: mainAxisSize, mainAxisAlignment: mainAxisAlignment, children: children ?? this.children);
+  Column copyWith({List<Widget>? children}) => Column(
+    crossAxisAlignment: crossAxisAlignment,
+    mainAxisSize: mainAxisSize,
+    mainAxisAlignment: mainAxisAlignment,
+    children: children ?? this.children,
+  );
 }
