@@ -79,22 +79,25 @@ class _MessagesState extends State<Messages> {
                   itemBuilder: (context, index) {
                     final thread = list[index];
                     final other = thread.otherUser;
-
-                    final username =
-                    (other.username.toString().trim().isNotEmpty)
+                    final username = (other.username.toString().isNotEmpty)
                         ? other.username
                         : "Unknown";
+
+                    // Split the username by space and get the first part (first name)
+                    final firstName = username.split(' ').first;
+
                     final profilePic = (other.profilePic).toString();
                     final lastMsg = thread.lastMessage;
                     final isPhoto = (lastMsg?.messageType == "image");
                     final sent = lastMsg?.isMe ?? false;
 
                     final int unread =
-                    // ignore: unnecessary_type_check
-                    (thread.unreadCount is int) ? thread.unreadCount : 0;
+                        // ignore: unnecessary_type_check
+                        (thread.unreadCount is int) ? thread.unreadCount : 0;
 
-                    final String time =
-                    _formatTime(thread.updatedAt ?? DateTime.now());
+                    final String time = _formatTime(
+                      thread.updatedAt ?? DateTime.now(),
+                    );
 
                     return GestureDetector(
                       onTap: () {
@@ -102,17 +105,20 @@ class _MessagesState extends State<Messages> {
 
                         // 👉 Don’t await any network here.
                         // Inbox already calls chatController.openThread in initState.
-                        Get.to(() => Inbox(threadId: threadId, username: username))
-                            ?.then((_) => chatController.getAllThreads());
+                        Get.to(
+                          () => Inbox(threadId: threadId, username: firstName),
+                        )?.then((_) => chatController.getAllThreads());
                       },
                       child: Container(
                         color: unread > 0
                             ? const Color(0xFFEAF3FF)
                             : Colors.white.withAlpha((80 * 2.55).toInt()),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                         child: _messageTile(
-                          username: username,
+                          username: firstName,
                           profilePic: profilePic,
                           lastMessage: lastMsg?.msgText ?? "",
                           time: time,
@@ -144,13 +150,7 @@ class _MessagesState extends State<Messages> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        ProfilePicture(
-          image: profilePic.isNotEmpty
-              ? profilePic
-              : "https://thispersondoesnotexist.com",
-          size: 48,
-          borderWidth: 0,
-        ),
+        ProfilePicture(image: profilePic, size: 48, borderWidth: 0),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -216,8 +216,7 @@ class _MessagesState extends State<Messages> {
           children: [
             if (unreadCount > 0)
               Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: const BoxDecoration(
                   color: Color(0xFF2E87FF),
                   borderRadius: BorderRadius.all(Radius.circular(999)),

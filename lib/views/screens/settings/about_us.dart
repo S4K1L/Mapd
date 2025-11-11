@@ -78,6 +78,7 @@ class _AboutUsState extends State<AboutUs> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Container(
+            width: double.infinity,
             padding: EdgeInsets.symmetric(horizontal: 32, vertical: 24),
             decoration: BoxDecoration(
               color: Colors.white,
@@ -104,7 +105,7 @@ class _AboutUsState extends State<AboutUs> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                    story.isNotEmpty ? story : "Loading...",
+                  story.isNotEmpty ? story : "Loading...",
                   style: TextStyle(fontSize: 13, color: Color(0xff929292)),
                 ),
               ],

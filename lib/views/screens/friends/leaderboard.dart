@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/user_controller.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
+import 'package:wanderlink/views/screens/friends/user_profile.dart';
 import 'package:wanderlink/views/screens/friends/user_profile_locked.dart';
 
 import '../../../controllers/leader_board_controller.dart';
@@ -17,6 +19,7 @@ class Leaderboard extends StatefulWidget {
 class _LeaderboardState extends State<Leaderboard> {
   int tabIndex = 0; // 0 = Global, 1 = Friends
   final LeaderboardController lb = Get.put(LeaderboardController());
+  final UserController userController = Get.find<UserController>();
 
   @override
   void initState() {
@@ -33,7 +36,9 @@ class _LeaderboardState extends State<Leaderboard> {
     setState(() => tabIndex = i);
     // Defer the Rx update one frame to avoid mutating during the same build
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      lb.setSource(i == 0 ? LeaderboardSource.global : LeaderboardSource.friends);
+      lb.setSource(
+        i == 0 ? LeaderboardSource.global : LeaderboardSource.friends,
+      );
       // If lazy-loading friends only when selected:
       // if (i == 1 && lb.friendsEntries.isEmpty) lb.fetchFriendsLeaderboard();
     });
@@ -152,13 +157,13 @@ class _LeaderboardState extends State<Leaderboard> {
                   final Widget rankWidget = (rank <= 3)
                       ? Image.asset("assets/images/medal$rank.png", height: 25)
                       : Text(
-                    "$rank",
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                      color: Color(0xff273430),
-                    ),
-                  );
+                          "$rank",
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                            color: Color(0xff273430),
+                          ),
+                        );
 
                   final avatar = lb.getImageUrl(item['profile_pic']);
                   final name = lb.displayName(item);
@@ -167,11 +172,20 @@ class _LeaderboardState extends State<Leaderboard> {
 
                   return GestureDetector(
                     onTap: () async {
-                      bool? isPublic =  await lb.getUserPublicProfile(item['id'].toString());
-                      if(isPublic == true){
-                        Get.to(() => PublicUserDetails(userId: item['id'].toString(),));
-                      }else{
-                        Get.to(() => UserProfileLocked(userId: item['id'].toString(),));
+                      bool? isPublic = await lb.getUserPublicProfile(
+                        item['id'].toString(),
+                      );
+                      final userId = item['id'].toString();
+                      final logeedInUserId = userController.userInfo.value!.id
+                          .toString();
+                      if (userId == logeedInUserId) {
+                        Get.to(() => UserProfile(myProfile: true));
+                      } else {
+                        if (isPublic == true) {
+                          Get.to(() => PublicUserDetails(userId: userId));
+                        } else {
+                          Get.to(() => UserProfileLocked(userId: userId));
+                        }
                       }
                     },
                     behavior: HitTestBehavior.translucent,
@@ -185,7 +199,7 @@ class _LeaderboardState extends State<Leaderboard> {
                               child: Center(child: rankWidget),
                             ),
                             ProfilePicture(
-                              image: avatar ?? "https://thispersondoesnotexist.com",
+                              image: avatar,
                               size: 40,
                               borderWidth: 2.5,
                               whiteBorder: true,
@@ -196,14 +210,18 @@ class _LeaderboardState extends State<Leaderboard> {
                                 name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Color(0xff273430)),
+                                style: const TextStyle(
+                                  color: Color(0xff273430),
+                                ),
                               ),
                             ),
                             Text(
                               fraction,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.black.withAlpha((50 * 2.55).toInt()),
+                                color: Colors.black.withAlpha(
+                                  (50 * 2.55).toInt(),
+                                ),
                               ),
                             ),
                             SizedBox(
@@ -222,7 +240,11 @@ class _LeaderboardState extends State<Leaderboard> {
                           ],
                         ),
                         if (i != data.length - 1)
-                          const Divider(height: 1, thickness: 1, color: Color(0xffEEEAEE)),
+                          const Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: Color(0xffEEEAEE),
+                          ),
                       ],
                     ),
                   );

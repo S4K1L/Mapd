@@ -44,6 +44,8 @@ class _CreateProfileState extends State<CreateProfile> {
   File? _image;
   bool publicProfile = false;
   bool connectContacts = false;
+  String? selectedPhoneCode;
+
   String? countryFrom;
   String? livesIn;
   DateTime? birthDate;
@@ -66,19 +68,52 @@ class _CreateProfileState extends State<CreateProfile> {
     usernameController.value = TextEditingValue(
       text: controller.userInfo.value!.username,
     );
-    phoneController.value = TextEditingValue(
-      text: controller.userInfo.value!.phone,
-    );
+
+    String phone = controller.userInfo.value!.phone;
+    String modifiedPhone = removeCountryCode(phone);
+    phoneController.value = TextEditingValue(text: modifiedPhone);
+    String extractedCountryCode = _extractCountryCode(phone);
+
+    setState(() {
+      selectedPhoneCode = "+$extractedCountryCode";
+    });
+
     countryFrom = controller.userInfo.value!.country;
     livesIn = controller.userInfo.value!.livesIn;
     publicProfile = controller.userInfo.value!.publicProfile;
     lockEmail = controller.userInfo.value!.email;
+
     if (controller.userInfo.value!.dob.isNotEmpty) {
       birthDate = DateTime.tryParse(controller.userInfo.value!.dob);
     } else {
       birthDate = null;
     }
   }
+
+  String _extractCountryCode(String phone) {
+  RegExp regExp = RegExp(r"^\+(\d+)");
+
+  Match? match = regExp.firstMatch(phone);
+  
+  if (match != null) {
+    debugPrint("Code: ${match.group(1)!}");
+    return match.group(1)!;
+  }
+  return '';
+}
+
+
+  String removeCountryCode(String phoneNumber) {
+  String countryCode = _extractCountryCode(phoneNumber);
+
+  if (countryCode.isNotEmpty) {
+    String phoneWithoutCountryCode = phoneNumber.replaceFirst('+$countryCode', '');
+    return phoneWithoutCountryCode.split(' ').last;
+  }
+  return phoneNumber;
+}
+
+
 
   void clearOverlay() {
     setState(() {
@@ -273,6 +308,12 @@ class _CreateProfileState extends State<CreateProfile> {
                           showFlag: false,
                           showFlagDialog: true,
                           headerText: "Pick a country",
+                          initialSelection: selectedPhoneCode,
+                          onChanged: (code) {
+                            setState(() {
+                              selectedPhoneCode = code.dialCode;
+                            });
+                          },
                           padding: EdgeInsetsGeometry.only(),
                           pickerStyle: PickerStyle.bottomSheet,
                           dialogSize: Size(
@@ -305,12 +346,18 @@ class _CreateProfileState extends State<CreateProfile> {
                             ),
                           ),
                           comparator: (a, b) {
-                            final ad = int.tryParse(a.dialCode!.replaceAll('+', '')) ?? 0;
-                            final bd = int.tryParse(b.dialCode!.replaceAll('+', '')) ?? 0;
+                            final ad =
+                                int.tryParse(a.dialCode!.replaceAll('+', '')) ??
+                                0;
+                            final bd =
+                                int.tryParse(b.dialCode!.replaceAll('+', '')) ??
+                                0;
                             final byDial = ad.compareTo(bd);
                             if (byDial != 0) return byDial;
                             // tie-breaker so +1 countries are grouped deterministically
-                            return (a.name ?? a.code)!.compareTo(b.name ?? b.code!);
+                            return (a.name ?? a.code)!.compareTo(
+                              b.name ?? b.code!,
+                            );
                           },
                         ),
                         Transform.translate(
@@ -641,8 +688,12 @@ class _CreateProfileState extends State<CreateProfile> {
                         },
                         email: widget.email!,
                         name: nameController.text,
-                        image: _image!, // now safe, already validated
-                        phone: phoneController.text,
+                        image: _image!,
+                        phone:
+                            selectedPhoneCode != null &&
+                                phoneController.text.isNotEmpty
+                            ? "${selectedPhoneCode!} ${phoneController.text}"
+                            : phoneController.text,
                         livesIn: livesIn!,
                         birthDate: birthDate,
                         countryFrom: countryFrom!,
@@ -657,7 +708,11 @@ class _CreateProfileState extends State<CreateProfile> {
                       "full_name": nameController.text,
                       "username":
                           controller.userInfo.value?.username ?? userName,
-                      "phone": phoneController.text,
+                      "phone":
+                          selectedPhoneCode != null &&
+                              phoneController.text.isNotEmpty
+                          ? "${selectedPhoneCode!} ${phoneController.text}"
+                          : phoneController.text,
                       "dob": birthDate != null
                           ? "${birthDate!.year.toString().padLeft(4, '0')}-"
                                 "${birthDate!.month.toString().padLeft(2, '0')}-"
@@ -717,16 +772,12 @@ class _CreateProfileState extends State<CreateProfile> {
         }
         return true;
       } else {
-        Get.snackbar(
-          "Error Occured",
-          "FlutterContacts couldn't get permission",
-        );
         return false;
       }
     } catch (e) {
-      Get.snackbar("Error Occured", "Error fetching contacts: $e");
+      debugPrint("Error fetching contacts: $e");
+
       return false;
     }
   }
-
 }

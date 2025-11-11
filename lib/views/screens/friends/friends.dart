@@ -113,8 +113,7 @@ class _FriendsState extends State<Friends> {
                           children: [
                             const SizedBox(width: 12),
                             ProfilePicture(
-                              image: avatar ??
-                                  "https://thispersondoesnotexist.com",
+                              image: avatar,
                               size: 40,
                               borderWidth: 2.5,
                               whiteBorder: true,
@@ -359,8 +358,7 @@ class _FriendsState extends State<Friends> {
                             ),
                           ),
                           ProfilePicture(
-                            image: avatar ??
-                                "https://thispersondoesnotexist.com",
+                            image: avatar,
                             size: 40,
                             borderWidth: 2.5,
                             whiteBorder: true,

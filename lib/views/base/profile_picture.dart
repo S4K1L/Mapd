@@ -33,8 +33,7 @@ class ProfilePicture extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTap: () async
-      {
+      onTap: () async {
         if (!isEditable) return;
 
         final XFile? x = await _picker.pickImage(source: ImageSource.gallery);
@@ -90,8 +89,13 @@ class ProfilePicture extends StatelessWidget {
                         return Container(
                           width: size,
                           height: size,
-                          color: Colors.white,
-                          child: Icon(Icons.error, color: Colors.blue),
+                          decoration: BoxDecoration(color: Colors.white),
+                          child: SvgPicture.asset(
+                            AppIcons.profile,
+                            height: size,
+                            width: size,
+                            fit: BoxFit.cover,
+                          ),
                         );
                       },
                       width: size,
@@ -109,10 +113,8 @@ class ProfilePicture extends StatelessWidget {
                       child: Center(
                         child: SvgPicture.asset(
                           AppIcons.profile,
-                          colorFilter: ColorFilter.mode(
-                            Colors.blue,
-                            BlendMode.srcIn,
-                          ),
+                          width: size,
+                          height: size,
                         ),
                       ),
                     ),

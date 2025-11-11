@@ -18,11 +18,15 @@ class ProfileSection extends StatelessWidget {
             controller.capital.value,
         controller.continent.value.isEmpty ? "" : "Continent":
             controller.continent.value,
-        controller.neighboursText.isEmpty ? "" : "Neighbouring Countries":
+        controller.neighboursText.isEmpty || controller.neighboursText == "—"
+                ? ""
+                : "Neighbouring Countries":
             controller.neighboursText,
         controller.officialLanguage.value.isEmpty ? "" : "Official Language":
             controller.officialLanguage.value,
-        controller.populationText.isEmpty ? "" : "Population":
+        controller.populationText.isEmpty || controller.populationText == "—"
+                ? ""
+                : "Population":
             controller.populationText,
         controller.status.value.isEmpty ? "" : "Status":
             controller.status.value,

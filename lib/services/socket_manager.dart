@@ -44,7 +44,7 @@ class SocketApi {
 
     final uri = Uri(
       scheme: 'ws',
-      host: '10.10.12.111',
+      host: '72.60.181.145',
       port: 8000,
       path: '/ws/chat/$roomId/',
       queryParameters: qp.isEmpty ? null : qp,
@@ -69,7 +69,7 @@ class SocketApi {
         pingInterval: const Duration(seconds: 20),
       );
       _connected = true;
-      _authorized = (_token?.isNotEmpty ?? false); // ✅ authorize immediately if we have a token
+      _authorized = (_token?.isNotEmpty ?? false);
       _retries = 0;
       _outbox.clear();
 
@@ -84,10 +84,6 @@ class SocketApi {
           _handleDisconnect(null);
         },
       );
-
-      // if you DO have a custom auth frame server-side, you can still send it:
-      // _channel!.sink.add(jsonEncode({"type":"auth","token":_token}));
-      // and optionally flip _authorized on 'auth_ok'
     } catch (e) {
       debugPrint('❗ WS connect failed: $e');
       _handleDisconnect(e);

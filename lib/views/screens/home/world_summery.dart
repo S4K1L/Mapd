@@ -66,8 +66,7 @@ class _WorldSummeryState extends State<WorldSummery> {
                         const SizedBox(width: 6),
                         ProfilePicture(
                           image:
-                              userController.getImageUrl() ??
-                              "https://thispersondoesnotexist.com",
+                              userController.getImageUrl(),
                           borderWidth: 0,
                           size: 50,
                         ),
@@ -220,8 +219,7 @@ class _WorldSummeryState extends State<WorldSummery> {
                       const SizedBox(width: 6),
                       ProfilePicture(
                         image:
-                            userController.getImageUrl() ??
-                            "https://thispersondoesnotexist.com",
+                            userController.getImageUrl(),
                         borderWidth: 0,
                         size: 50,
                       ),
