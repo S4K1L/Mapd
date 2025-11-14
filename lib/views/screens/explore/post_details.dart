@@ -7,7 +7,7 @@ import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/screens/settings/report_form.dart';
 
 class PostDetails extends StatefulWidget {
-  final Map<String, dynamic> photo; // full photo object
+  final Map<String, dynamic> photo;
   const PostDetails({super.key, required this.photo});
 
   @override

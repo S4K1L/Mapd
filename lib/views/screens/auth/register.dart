@@ -32,8 +32,6 @@ class _RegisterState extends State<Register> {
       final message = await controller.signup(email, password, confirmPassword);
       if (message == "success") {
         Get.to(() => CreateProfile(email: email));
-      } else {
-        customSnackBar("Validation failed.", message);
       }
     } else {
       customSnackBar(

@@ -18,9 +18,9 @@ class AddCountries extends StatefulWidget {
 }
 
 class _AddCountriesState extends State<AddCountries> {
-  final RecordCountryController recordCountryController = Get.put(
-    RecordCountryController(),
-  );
+  final RecordCountryController recordCountryController =
+      Get.put(RecordCountryController());
+
   Map<String, List<CountryWidget>> countries = {};
   List<String> selected = [];
   bool isLoading = false;
@@ -56,6 +56,11 @@ class _AddCountriesState extends State<AddCountries> {
   void onSubmit() {
     if (selected.isNotEmpty) {
       recordCountryController.submitCountries(selected);
+      onSwipeLeft();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please select at least one country")),
+      );
     }
   }
 
@@ -64,35 +69,53 @@ class _AddCountriesState extends State<AddCountries> {
     return CustomScaffold(
       hasAppbar: false,
       hasNavbar: false,
-      children: [
-        SafeArea(
-          child: GuideWidget(text: "Click on the Countries to\nadd them!"),
-        ),
-        const SizedBox(height: 20),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: CustomSearchBar(
-            height: 60,
-            iconSize: 24,
-            onChanged: (val) => setState(() {
-              getCountries(val);
-            }),
-          ),
-        ),
-        isLoading ? CustomLoading() : showCountries(),
-
-        // Submit Button
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 20,
-          child: Obx(
-            () => CustomButton(
-              isLoading: recordCountryController.isLoading.value,
-              text: "Next",
-              onTap: onSubmit,
+      bottomchild: [
+        Obx(
+              () => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: CustomButton(
+                  isLoading: recordCountryController.isLoading.value,
+                  text: "Next",
+                  onTap: onSubmit,
+                ),
+              ),
             ),
-          ),
+      ],
+      children: [
+        Stack(
+          children: [
+            // Scrollable area
+            Padding(
+              padding: const EdgeInsets.only(bottom: 90), // space for button
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    SafeArea(
+                      child: GuideWidget(
+                          text: "Click on the Countries to\nadd them!"),
+                    ),
+                    const SizedBox(height: 20),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: CustomSearchBar(
+                        height: 60,
+                        iconSize: 24,
+                        onChanged: (val) => setState(() {
+                          getCountries(val);
+                        }),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    isLoading ? CustomLoading() : showCountries(),
+                    const SizedBox(height: 100),
+                  ],
+                ),
+              ),
+            ),
+
+            // Fixed bottom button
+            
+          ],
         ),
       ],
     );
@@ -117,9 +140,7 @@ class _AddCountriesState extends State<AddCountries> {
                 } else {
                   selected.add(i);
                 }
-                getCountries(
-                  searchText,
-                ); // Refresh the list with updated selection
+                getCountries(searchText);
               });
             },
           ),
@@ -127,7 +148,6 @@ class _AddCountriesState extends State<AddCountries> {
     temp.sort((a, b) {
       String first = a.countryName.toLowerCase();
       String second = b.countryName.toLowerCase();
-
       return first.compareTo(second);
     });
 
@@ -156,11 +176,11 @@ class _AddCountriesState extends State<AddCountries> {
                     padding: const EdgeInsets.only(
                       left: 24,
                       top: 20,
-                      bottom: 20,
+                      bottom: 10,
                     ),
                     child: Text(
                       "#${start.toUpperCase()}",
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontWeight: FontWeight.w500,
                         fontSize: 18,
                         color: Color(0xff1C75BC),
@@ -176,16 +196,16 @@ class _AddCountriesState extends State<AddCountries> {
                     children: [
                       const SizedBox(width: 24),
                       countries[start]![(i * 3) + 0],
-                      Spacer(),
+                      const Spacer(),
                       if (countries[start]!.length > (i * 3) + 1)
                         countries[start]![(i * 3) + 1]
                       else
-                        SizedBox(width: 90),
-                      Spacer(),
+                        const SizedBox(width: 90),
+                      const Spacer(),
                       if (countries[start]!.length > (i * 3) + 2)
                         countries[start]![(i * 3) + 2]
                       else
-                        SizedBox(width: 90),
+                        const SizedBox(width: 90),
                       const SizedBox(width: 24),
                     ],
                   ),

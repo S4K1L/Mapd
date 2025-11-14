@@ -21,6 +21,7 @@ class CustomScaffold extends StatelessWidget {
   final bool? hasBottomNavBar;
   final bool enableBlur;
   final bool floatingBackButton;
+  final List<Widget>? bottomchild;
   const CustomScaffold({
     super.key,
     required this.children,
@@ -37,7 +38,7 @@ class CustomScaffold extends StatelessWidget {
     this.navbarPadding = true,
     this.sidePadding = 0,
     this.tabIndex = 0,
-    this.floatingBackButton = false, this.hasBottomNavBar = false,
+    this.floatingBackButton = false, this.hasBottomNavBar = false, this.bottomchild,
   });
 
   @override
@@ -154,6 +155,8 @@ class CustomScaffold extends StatelessWidget {
               ),
         ],
       ),
+    floatingActionButton: bottomchild != null ? bottomchild![0] : null,
+    floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );
   }
 }

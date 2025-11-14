@@ -14,7 +14,7 @@ import '../../base/tabs_bar.dart';
 import '../../base/title_meta.dart';
 
 class CountryDetails extends StatefulWidget {
-  final String countryCode; // REQUIRED
+  final String countryCode;
   const CountryDetails({super.key, required this.countryCode});
 
   @override
@@ -23,7 +23,7 @@ class CountryDetails extends StatefulWidget {
 
 class _CountryDetailsState extends State<CountryDetails> {
   final CountryDetailsController c = Get.put(CountryDetailsController());
-  final UserController userController = Get.put(UserController());
+  final UserController userController = Get.find<UserController>();
 
   int _carouselIndex = 0;
   int _tabIndex = 1;
@@ -59,6 +59,7 @@ class _CountryDetailsState extends State<CountryDetails> {
           // HEADER IMAGE + FLAG
           CountryHeaderHero(
             carouselIndex: _carouselIndex,
+            backgroundImage: userController.photos,
             onBack: () => setState(() => _carouselIndex = (_carouselIndex - 1).clamp(0, 999)),
             onForward: () => setState(() => _carouselIndex++),
             flagAssetBuilder: () => c.flagAsset,

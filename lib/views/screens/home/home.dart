@@ -22,167 +22,137 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  final HomeController controller = Get.put(HomeController());
-  final UserController userController = Get.put(UserController());
+  final HomeController controller = Get.find<HomeController>();
+  final UserController userController = Get.find<UserController>();
   Widget? overlay;
+
 
   @override
   void initState() {
     super.initState();
     userController.getInfo();
     controller.fetchTravelStats();
-    controller.fetchContinents();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => CustomModalSheet(
-        overlay: overlay,
-        showModal: overlay != null,
-        onTapOutside: () {
-          setState(() {
-            overlay = null;
-          });
-        },
-        child: CustomScaffold(
-          isScrollable: false,
-          hasLeading: false,
-          hasNavbar: !widget.demo,
-          showLogo: true,
-          leading: GestureDetector(
-            onTap: () {
-              Get.to(() => WorldSummery());
-            },
-            child: CustomSvg(asset: "assets/icons/share.svg"),
-          ),
-          trailing: GestureDetector(
-            onTap: () {
-              setState(() {
-                overlay = RecordACountry(
-                  onSubmit: (val) {
-                    setState(() {
-                      overlay = null;
-                    });
-                  },
-                );
-              });
-            },
-            child: Container(
-              height: 48,
-              width: 48,
-              decoration: BoxDecoration(
-                color: Colors.white.withAlpha(200),
-                border: Border.all(color: Colors.white.withAlpha(50)),
-                shape: BoxShape.circle,
-              ),
-              child: Center(child: CustomSvg(asset: AppIcons.addNew)),
-            ),
-          ),
-          sidePadding: 0,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: GestureDetector(
-                onTap: () {
-                  Get.off(() => Explore(autoFocus: true));
-                },
-                child: AbsorbPointer(child: CustomSearchBar()),
-              ),
-            ),
-            const SizedBox(height: 35),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: ProgressBar(
-                progress:
-                    controller.countriesVisited.value /
-                    controller.countriesTotal.value,
-              ),
-            ),
-            Expanded(
-              child: WorldMap(
-                myCountries: controller.visitedCountries.toList(),
-              ),
-            ),
-            Column(
-              children: [
-                SingleChildScrollView(
-                  clipBehavior: Clip.none,
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    spacing: 10,
-                    children: [
-                      progressCard(
-                        "Countries",
-                        controller.countriesVisited.value,
-                        controller.countriesTotal.value,
-                      ),
-                      progressCard(
-                        "Continents",
-                        controller.continentsVisited.value,
-                        controller.continentsTotal.value,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Obx(() {
-                  final continents = controller.continents;
-
-                  if (continents.isEmpty) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
-                  return SizedBox(
-                    height: 100,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      controller: ScrollController(initialScrollOffset: 1000),
-                      itemBuilder: (context, index) {
-                        final continent = continents[index % continents.length];
-                        final name = continent["name"];
-                        final population = continent["population"];
-                        final area = continent["area_sq_km"];
-
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: progressCard(
-                            name,
-                            population,
-                            area,
-                          ),
-                        );
-                      },
-                    ),
-                  );
-
-                  // return SingleChildScrollView(
-                  //   clipBehavior: Clip.none,
-                  //   scrollDirection: Axis.horizontal,
-                  //   child: Row(
-                  //     spacing: 10,
-                  //     children: continents.map((continent) {
-                  //       final name = continent["name"];
-                  //       final population = continent["population"];
-                  //       final area = continent["area_sq_km"];
-
-                  //       return progressCard(
-                  //         name,
-                  //         population, // just example values — you can replace
-                  //         area,
-                  //       );
-                  //     }).toList(),
-                  //   ),
-                  // );
-                }),
-                const SizedBox(height: 20),
-              ],
-            ),
-            if (widget.demo) const SizedBox(height: 70),
-          ],
+    return Obx(() => CustomModalSheet(
+      overlay: overlay,
+      showModal: overlay != null,
+      onTapOutside: () {
+        setState(() {
+          overlay = null;
+        });
+      },
+      child: CustomScaffold(
+        isScrollable: false,
+        hasLeading: false,
+        hasNavbar: !widget.demo,
+        showLogo: true,
+        leading: GestureDetector(
+          onTap: () {
+            Get.to(() => WorldSummery());
+          },
+          child: CustomSvg(asset: "assets/icons/share.svg"),
         ),
+        trailing: GestureDetector(
+          onTap: () {
+            setState(() {
+              overlay = RecordACountry(
+                onSubmit: (val) {
+                  setState(() {
+                    overlay = null;
+                  });
+                },
+              );
+            });
+          },
+          child: Container(
+            height: 48,
+            width: 48,
+            decoration: BoxDecoration(
+              color: Colors.white.withAlpha(200),
+              border: Border.all(color: Colors.white.withAlpha(50)),
+              shape: BoxShape.circle,
+            ),
+            child: Center(child: CustomSvg(asset: AppIcons.addNew)),
+          ),
+        ),
+        sidePadding: 0,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: GestureDetector(
+              onTap: () {
+                Get.off(() => Explore(autoFocus: true));
+              },
+              child: AbsorbPointer(child: CustomSearchBar()),
+            ),
+          ),
+          const SizedBox(height: 35),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: ProgressBar(progress: controller.countriesVisited.value /
+                controller.countriesTotal.value,),
+          ),
+          Expanded(
+              child: WorldMap(myCountries: controller.visitedCountries.toList())),
+          Column(
+            children: [
+              SingleChildScrollView(
+                clipBehavior: Clip.none,
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    progressCard(
+                      "Countries",
+                      controller.countriesVisited.value,
+                      controller.countriesTotal.value,
+                    ),
+                    progressCard(
+                      "Continents",
+                      controller.continentsVisited.value,
+                      controller.continentsTotal.value,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              SingleChildScrollView(
+                clipBehavior: Clip.none,
+                scrollDirection: Axis.horizontal,
+                controller: ScrollController(
+                  initialScrollOffset: MediaQuery.of(context).size.width / 5,
+                ),
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    progressCard(
+                      "Asia",
+                      controller.perContinent["Asia"]?["visited"] ?? 0,
+                      controller.perContinent["Asia"]?["total"] ?? 1,
+                    ),
+                    progressCard(
+                      "Europe",
+                      controller.perContinent["Europe"]?["visited"] ?? 0,
+                      controller.perContinent["Europe"]?["total"] ?? 1,
+                    ),
+                    progressCard(
+                      "Africa",
+                      controller.perContinent["Africa"]?["visited"] ?? 0,
+                      controller.perContinent["Africa"]?["total"] ?? 1,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
+          if (widget.demo) const SizedBox(height: 70),
+        ],
       ),
-    );
+    ));
   }
 
   Container progressCard(String title, int value, int total) {

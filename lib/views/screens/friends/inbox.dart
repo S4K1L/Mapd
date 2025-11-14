@@ -24,7 +24,7 @@ class _InboxState extends State<Inbox> {
   final _focus = FocusNode();
   final _textCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
-  final chatController = Get.find<ChatController>(); // singleton
+  final chatController = Get.find<ChatController>();
 
   StreamSubscription<MessageModel>? _rtSub;
 

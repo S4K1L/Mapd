@@ -9,6 +9,8 @@ import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/base/world_map.dart';
 import 'package:wanderlink/views/screens/explore/post_details.dart';
+import 'package:wanderlink/views/screens/friends/inbox.dart';
+import 'package:wanderlink/views/screens/settings/report_form.dart';
 import '../../../controllers/my_countries_controller.dart';
 import '../../../controllers/public_user_controller.dart';
 import '../../../controllers/user_controller.dart';
@@ -20,7 +22,11 @@ class PublicUserDetails extends StatefulWidget {
   final String userId;
   final bool? friend;
 
-  const PublicUserDetails({super.key, required this.userId, this.friend = false});
+  const PublicUserDetails({
+    super.key,
+    required this.userId,
+    this.friend = false,
+  });
 
   @override
   State<PublicUserDetails> createState() => _PublicUserDetailsState();
@@ -28,13 +34,16 @@ class PublicUserDetails extends StatefulWidget {
 
 class _PublicUserDetailsState extends State<PublicUserDetails> {
   final PublicUserController controller = Get.put(PublicUserController());
-  final MyCountriesController myCountriesController = Get.put(MyCountriesController(),);
-  final FriendsAndFollowersController friendController = Get.put(FriendsAndFollowersController());
+  final MyCountriesController myCountriesController = Get.put(
+    MyCountriesController(),
+  );
+  final FriendsAndFollowersController friendController = Get.put(
+    FriendsAndFollowersController(),
+  );
   List<String> get myCountries =>
       myCountriesController.travelLists.value?.visitedCountries ?? [];
 
-  List<String> get otherCountries =>
-      controller.visitedCountries.toList();
+  List<String> get otherCountries => controller.visitedCountries.toList();
 
   List<String> get commonCountries =>
       myCountries.where((c) => otherCountries.contains(c)).toList();
@@ -47,7 +56,9 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.loadAll(widget.userId);
-      myCountriesController.fetchTravelData(Get.find<UserController>().userInfo.value!.id.toString()); // my countries
+      myCountriesController.fetchTravelData(
+        Get.find<UserController>().userInfo.value!.id.toString(),
+      ); // my countries
     });
   }
 
@@ -61,31 +72,75 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
       trailing: Row(
         children: [
           GestureDetector(
-            onTap: () {
+            onTap: () async {
               int id = int.parse(widget.userId);
-              controller.createThread(id);
+
+              // Wait for API result
+              final res = await controller.createThread(id);
+
+              debugPrint("threadId response: $res");
+
+              if (res == null) {
+                debugPrint("Error: threadId is null");
+                return;
+              }
+
+              int threadId = int.parse(res.toString());
+              debugPrint("Parsed threadId: $threadId");
+
+              Get.to(
+                () => Inbox(
+                  threadId: threadId,
+                  username: controller.user.value!["username"].split(" ").first,
+                ),
+              );
             },
             child: Container(
               height: 48,
               width: 48,
-              decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-              child: Center(child: CustomSvg(asset: "assets/icons/message.svg")),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: CustomSvg(asset: "assets/icons/message.svg"),
+              ),
             ),
           ),
-          SizedBox(width: 10,),
+          SizedBox(width: 10),
           Container(
             height: 48,
             width: 48,
-            decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
             child: PopupMenuButton<int>(
               icon: CustomSvg(asset: "assets/icons/three_dot.svg"),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
               onSelected: (value) {
                 if (value == 1) {
                   int id = int.parse(widget.userId);
-                  showReportUserSheet(context,reportedUserId: id);
-                }else if (value == 2) {
-                  if(widget.friend == true){
+                  String userFullName = controller.user.value!["full_name"]
+                      .split(" ")
+                      .first;
+                  String userName = controller.user.value!["username"]
+                      .split(" ")
+                      .first;
+                  String userImage = controller.user.value!["profile_pic"];
+                  Get.to(
+                    () => ReportForm(
+                      reportedUserId: id,
+                      reportedUserImage: userImage,
+                      reportedUserName: userName,
+                      reporteduserFullName: userFullName,
+                    ),
+                  );
+                  // showReportUserSheet(context, reportedUserId: id);
+                } else if (value == 2) {
+                  if (widget.friend == true) {
                     friendController.blockUser(int.parse(widget.userId));
                   }
                 }
@@ -93,7 +148,8 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
               itemBuilder: (context) => [
                 PopupMenuItem(value: 1, child: Text("Report")),
                 // if(widget.friend == true) PopupMenuItem(value: 2, child: Text("Unfriend")),
-                if(widget.friend == true) PopupMenuItem(value: 2, child: Text("Block")),
+                if (widget.friend == true)
+                  PopupMenuItem(value: 2, child: Text("Block")),
               ],
             ),
           ),
@@ -229,17 +285,19 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
                 ],
               ),
               const SizedBox(height: 24),
-              if(widget.friend == false) Obx(()=>CustomButton(
-                onTap: () async {
-                  controller.success.value = await friendController.sendFollowRequest(
-                    widget.userId,
-                  );
-                },
-                text: controller.success.value ? 'Requested' : "Follow",
-                isDisabled: controller.success.value,
-                width: MediaQuery.of(context).size.width / 1.63,
-                leading: "assets/icons/follow.svg",
-              ),),
+              if (widget.friend == false)
+                Obx(
+                  () => CustomButton(
+                    onTap: () async {
+                      controller.success.value = await friendController
+                          .sendFollowRequest(widget.userId);
+                    },
+                    text: controller.success.value ? 'Requested' : "Follow",
+                    isDisabled: controller.success.value,
+                    width: MediaQuery.of(context).size.width / 1.63,
+                    leading: "assets/icons/follow.svg",
+                  ),
+                ),
               const SizedBox(height: 24),
 
               // Two-icon tabs (world / camera)
@@ -290,7 +348,7 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
                 ),
               ),
 
-              if (tab == 1) _photosGrid() else _mapAndStats(id,fullName),
+              if (tab == 1) _photosGrid() else _mapAndStats(id, fullName),
             ],
           );
         }),
@@ -369,20 +427,27 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
               ),
               const SizedBox(height: 30),
               if (compare)
-              Padding(
-              padding: const EdgeInsets.only(bottom: 22,left: 24,right: 24),
-              child: Row(
-              children: [
-              const SizedBox(width: 24),
-              _legendDot(Color(0xffFC9300), "My Countries"),
-              Spacer(),
-                _legendDot(Color(0xff6DA544), "${fullName.split(" ").first}'s Countries"),
-                Spacer(),
-              _legendDot(Color(0xffFF73C7), "Common Countries"),
-              const SizedBox(width: 24),
-              ],
-              ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: 22,
+                    left: 24,
+                    right: 24,
+                  ),
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 24),
+                      _legendDot(Color(0xffFC9300), "My Countries"),
+                      Spacer(),
+                      _legendDot(
+                        Color(0xff6DA544),
+                        "${fullName.split(" ").first}'s Countries",
+                      ),
+                      Spacer(),
+                      _legendDot(Color(0xffFF73C7), "Common Countries"),
+                      const SizedBox(width: 24),
+                    ],
+                  ),
+                ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -441,7 +506,6 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
     );
   }
 
-
   Widget _photosGrid() {
     return Padding(
       padding: const EdgeInsets.only(top: 28),
@@ -487,10 +551,15 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
         const SizedBox(width: 8),
         Text(
           label,
-          style: TextStyle(fontFamily: "Nunito", fontSize: 8,fontWeight: FontWeight.w600),
+          style: TextStyle(
+            fontFamily: "Nunito",
+            fontSize: 8,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ],
-    );}
+    );
+  }
 
   Widget _countryStrip(String title, RxList<String> codes) {
     return Padding(
@@ -614,9 +683,9 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
   }
 
   Future<void> showReportUserSheet(
-      BuildContext context, {
-        required int reportedUserId,
-      }) async {
+    BuildContext context, {
+    required int reportedUserId,
+  }) async {
     final reasonCtrl = TextEditingController(text: "misinformation");
     final detailsCtrl = TextEditingController();
 
@@ -628,7 +697,9 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
         return StatefulBuilder(
           builder: (ctx, setState) {
             return AnimatedPadding(
-              padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(ctx).viewInsets.bottom,
+              ),
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOut,
               child: CupertinoActionSheet(
@@ -637,7 +708,10 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: 8),
-                    const Text('Reason', style: TextStyle(fontWeight: FontWeight.w600)),
+                    const Text(
+                      'Reason',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     const SizedBox(height: 6),
                     CupertinoTextField(
                       controller: reasonCtrl,
@@ -645,7 +719,10 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
                       textInputAction: TextInputAction.next,
                     ),
                     const SizedBox(height: 12),
-                    const Text('Details', style: TextStyle(fontWeight: FontWeight.w600)),
+                    const Text(
+                      'Details',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     const SizedBox(height: 6),
                     CupertinoTextField(
                       controller: detailsCtrl,
@@ -665,7 +742,10 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
 
                       if (reason.isEmpty || details.isEmpty) {
                         // Use your existing snackbar helper if you prefer:
-                        customSnackBar("Missing info", "Please provide both reason and details.");
+                        customSnackBar(
+                          "Missing info",
+                          "Please provide both reason and details.",
+                        );
                         return;
                       }
 
@@ -678,11 +758,17 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
                       setState(() => submitting = false);
 
                       if (ok) {
-                        customSnackBar("Report sent", "Thanks for letting us know.");
+                        customSnackBar(
+                          "Report sent",
+                          "Thanks for letting us know.",
+                        );
                         // ignore: use_build_context_synchronously
                         Navigator.of(ctx).pop(true);
                       } else {
-                        customSnackBar("Error", "Could not send report. Please try again.");
+                        customSnackBar(
+                          "Error",
+                          "Could not send report. Please try again.",
+                        );
                       }
                     },
                     child: submitting

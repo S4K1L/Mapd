@@ -96,8 +96,8 @@ Future<void> addCountry(String selectedCountry) async {
     // base fields
     final data = <String, dynamic>{
       "country": selectedCountry,
-      "visited": visited.value,
-      "times_visited": int.tryParse(visitedCtrl.text.trim()).toString(),
+      "visited": true,
+      "times_visited": 1,
       "lived_here": livedHere.value,
       "bucket_list": bucketList.value,
       "favourite": favourite.value,

@@ -1,21 +1,28 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 
-class CountryHeaderHero extends StatelessWidget {
+class CountryHeaderHero extends StatefulWidget {
   const CountryHeaderHero({
     super.key,
     required this.carouselIndex,
     required this.onBack,
     required this.onForward,
-    required this.flagAssetBuilder,
+    required this.flagAssetBuilder, required this.backgroundImage,
   });
 
   final int carouselIndex;
   final VoidCallback onBack;
   final VoidCallback onForward;
   final String Function() flagAssetBuilder;
+  final List<Map<String, dynamic>>? backgroundImage;
 
+  @override
+  State<CountryHeaderHero> createState() => _CountryHeaderHeroState();
+}
+
+class _CountryHeaderHeroState extends State<CountryHeaderHero> {
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -25,8 +32,8 @@ class CountryHeaderHero extends StatelessWidget {
           height: MediaQuery.of(context).size.height / 3.75,
           width: MediaQuery.of(context).size.width,
           child: CachedNetworkImage(
-            imageUrl:
-                "https://picsum.photos/seed/country$carouselIndex/800/600",
+            imageUrl: widget.backgroundImage == null || widget.backgroundImage!.isEmpty ?
+                "https://picsum.photos/seed/country${widget.carouselIndex}/800/600" : widget.backgroundImage![widget.carouselIndex]['url'],
             fit: BoxFit.cover,
             progressIndicatorBuilder: (_, __, ___) => const Center(
               child: CircularProgressIndicator(color: Color(0xff007AFF)),
@@ -40,9 +47,9 @@ class CountryHeaderHero extends StatelessWidget {
           right: 26,
           child: Row(
             children: [
-              _ArrowBtn(onTap: onBack),
+              _ArrowBtn(onTap: widget.onBack),
               const Spacer(),
-              _ArrowBtn(isForward: true, onTap: onForward),
+              _ArrowBtn(isForward: true, onTap: widget.onForward),
             ],
           ),
         ),
@@ -66,7 +73,7 @@ class CountryHeaderHero extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
+              Obx(()=> Container(
                 height: 70,
                 width: 70,
                 decoration: const BoxDecoration(
@@ -77,12 +84,12 @@ class CountryHeaderHero extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(4), // fixed type
                     child: CustomSvg(
-                      asset: flagAssetBuilder(), // dynamic (Obx in parent)
+                      asset: widget.flagAssetBuilder(), // dynamic (Obx in parent)
                       width: 52,
                     ),
                   ),
                 ),
-              ),
+              ),)
             ],
           ),
         ),

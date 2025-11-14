@@ -89,12 +89,12 @@ class ProfilePicture extends StatelessWidget {
                         return Container(
                           width: size,
                           height: size,
-                          decoration: BoxDecoration(color: Colors.white),
+                          color: Colors.white,
                           child: SvgPicture.asset(
                             AppIcons.profile,
-                            height: size,
-                            width: size,
-                            fit: BoxFit.cover,
+                            // height: size,
+                            // width: size,
+                            fit: BoxFit.fill,
                           ),
                         );
                       },

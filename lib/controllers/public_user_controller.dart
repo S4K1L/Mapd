@@ -172,8 +172,8 @@ class PublicUserController extends GetxController {
     }
   }
 
-  Future<bool> createThread(int userId) async {
-    if (isActioning.value) return false;
+  Future<int> createThread(int userId) async {
+    if (isActioning.value) return 0;
     isActioning.value = true;
 
     try {
@@ -183,15 +183,16 @@ class PublicUserController extends GetxController {
         authReq: true,
       );
       if (res.statusCode == 201 || res.statusCode == 200) {
-        customSnackBar("Added to Messages", "New chat created. Say hi 👋");
-        return true;
+        final body = jsonDecode(res.body);
+        int threadId = body["thread_id"];
+        
+        return threadId;
       }
 
-      return false;
+      return 0;
     } catch (e) {
       debugPrint("error: $e");
-      customSnackBar("Network error", "Something went wrong. Please try again.");
-      return false;
+      return 0;
     } finally {
       isActioning.value = false;
     }

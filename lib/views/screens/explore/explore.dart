@@ -17,15 +17,80 @@ class Explore extends StatefulWidget {
 }
 
 class _ExploreState extends State<Explore> {
-  final UserController userController = Get.put(UserController());
+  final UserController userController = Get.find<UserController>();
+
+  /// COMPLETE LIST OF ALL COUNTRIES (LOADED ONCE)
+  List<CountryWidget> allCountries = [];
+
+  /// FILTERED LIST BASED ON SEARCH
+  List<CountryWidget> filteredCountries = [];
+
+  /// GROUPED MAP FOR DISPLAY
+  Map<String, List<CountryWidget>> groupedCountries = {};
+
   int sort = 2;
   bool blurEnabled = false;
-  Map<String, List<CountryWidget>> countries = {};
 
   @override
   void initState() {
     super.initState();
-    getCountries("", userController.visitedCountries.value as List<String>);
+    loadCountriesOnce(); // Load everything once
+  }
+
+  void loadCountriesOnce() {
+    allCountries.clear();
+
+    final visitedList = userController.visitedCountries.value!.map((e) => e).toList();
+
+    for (var code in AppConstants.countryNames.keys) {
+      allCountries.add(
+        CountryWidget(
+          countryCode: code,
+          isSelected: false,
+          isVisited: visitedList.contains(code),
+          onClick: () => Get.to(() => CountryDetails(countryCode: code)),
+        ),
+      );
+    }
+
+    // SORT A–Z ONCE
+    allCountries.sort(
+      (a, b) => a.countryName.toLowerCase().compareTo(b.countryName.toLowerCase()),
+    );
+
+    // INITIAL FILTER = ALL
+    filteredCountries = List.from(allCountries);
+
+    groupCountries();
+  }
+
+  void onSearch(String query) {
+    query = query.trim().toLowerCase();
+
+    if (query.isEmpty) {
+      filteredCountries = List.from(allCountries);
+    } else {
+      filteredCountries = allCountries.where(
+        (c) => c.countryName.toLowerCase().contains(query),
+      ).toList();
+    }
+
+    groupCountries();
+    setState(() {});
+  }
+
+  void groupCountries() {
+    groupedCountries.clear();
+
+    for (var country in filteredCountries) {
+      String letter = country.countryName.substring(0, 1).toUpperCase();
+
+      if (!groupedCountries.containsKey(letter)) {
+        groupedCountries[letter] = [];
+      }
+
+      groupedCountries[letter]!.add(country);
+    }
   }
 
   @override
@@ -42,59 +107,12 @@ class _ExploreState extends State<Explore> {
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: CustomSearchBar(
             autoFocus: widget.autoFocus,
-            onChanged: (val) => setState(() {
-              getCountries(
-                val,
-                userController.visitedCountries.value as List<String>,
-              );
-            }),
+            onChanged: onSearch,
           ),
         ),
         showCountries(),
       ],
     );
-  }
-
-  void getCountries(String? searchText, List<String> visitedCountries) {
-    List<CountryWidget> temp = [];
-    temp.clear();
-
-    // Add all countries based on the searchText and check if it's visited
-    temp.addAll([
-      for (var i in AppConstants.countryNames.keys)
-        if (AppConstants.countryNames[i]!.toLowerCase().contains(
-          searchText?.toLowerCase() ?? "",
-        ))
-          CountryWidget(
-            countryCode: i,
-            isSelected: false,
-            // Update the 'isVisited' field based on whether the country code is in the visitedCountries list
-            isVisited: visitedCountries.contains(i),
-            onClick: () {
-              Get.to(() => CountryDetails(countryCode: i));
-            },
-          ),
-    ]);
-
-    // Sort the countries by their name alphabetically
-    temp.sort((a, b) {
-      final first = a.countryName.toLowerCase();
-      final second = b.countryName.toLowerCase();
-      return first.compareTo(second);
-    });
-
-    String? start;
-    countries.clear();
-
-    // Group countries by their first letter
-    for (int i = 0; i < temp.length; i++) {
-      if (temp[i].countryName[0].toLowerCase() != start) {
-        start = temp[i].countryName[0].toLowerCase();
-        countries[start!] = [temp[i]];
-      } else {
-        countries[start!]!.add(temp[i]);
-      }
-    }
   }
 
   PopupMenuButton<dynamic> sortButton() {
@@ -103,18 +121,20 @@ class _ExploreState extends State<Explore> {
         setState(() {
           sort = value;
           blurEnabled = false;
+
+          if (value == 2) {
+            // A-Z sort
+            allCountries.sort((a, b) =>
+                a.countryName.toLowerCase().compareTo(b.countryName.toLowerCase()));
+          }
+
+          // Future: continent sorting if needed
+          filteredCountries = List.from(allCountries);
+          groupCountries();
         });
       },
-      onOpened: () {
-        setState(() {
-          blurEnabled = true;
-        });
-      },
-      onCanceled: () {
-        setState(() {
-          blurEnabled = false;
-        });
-      },
+      onOpened: () => setState(() => blurEnabled = true),
+      onCanceled: () => setState(() => blurEnabled = false),
       itemBuilder: (context) => <PopupMenuEntry>[
         PopupMenuItem<int>(
           value: 1,
@@ -152,40 +172,7 @@ class _ExploreState extends State<Explore> {
               ),
             ),
           ),
-        ),
-        PopupMenuItem(
-          height: 7,
-          enabled: false,
-          child: Container(
-            width: double.infinity,
-            height: 1,
-            color: Color(0xffc4c4c4),
-          ),
-        ),
-        PopupMenuItem<int>(
-          value: 3,
-          height: 25,
-          child: Container(
-            width: double.infinity,
-            height: 25,
-            padding: EdgeInsets.only(left: 6),
-            decoration: BoxDecoration(
-              color: sort == 3 ? Color(0xff2F80ED).withAlpha(25) : null,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'By Continent',
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 10,
-                  color: Color(0xB81B1F26),
-                ),
-              ),
-            ),
-          ),
-        ),
+        )
       ],
       child: Container(
         height: 48,
@@ -197,59 +184,53 @@ class _ExploreState extends State<Explore> {
   }
 
   Widget showCountries() {
-    return Column(
-      children: [
-        for (String start in countries.keys)
-          Column(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: groupedCountries.keys.map((letter) {
+          final items = groupedCountries[letter]!;
+      
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (countries[start]!.isNotEmpty)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: 24,
-                      top: 20,
-                      bottom: 20,
-                    ),
-                    child: Text(
-                      "#${start.toUpperCase()}",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 18,
-                        color: Color(0xff1C75BC),
-                      ),
+              if (items.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(left: 24, top: 16, bottom: 20),
+                  child: Text(
+                    "#$letter",
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 18,
+                      color: Color(0xff1C75BC),
                     ),
                   ),
                 ),
-              for (int i = 0; i < (countries[start]!.length / 3).ceil(); i++)
+      
+              // ROWS OF 3 ITEMS PER ROW
+              for (int i = 0; i < (items.length / 3).ceil(); i++)
                 Padding(
-                  padding: const EdgeInsets.only(
-                    bottom: 20,
-                    left: 20,
-                    right: 20,
-                  ),
+                  padding: const EdgeInsets.only(left: 20,right: 20,bottom: 22),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const SizedBox(width: 24),
-                      countries[start]![(i * 3) + 0],
+                      items[(i * 3)],
                       Spacer(),
-                      if (countries[start]!.length > (i * 3) + 1)
-                        countries[start]![(i * 3) + 1]
+                      if (items.length > (i * 3) + 1)
+                        items[(i * 3) + 1]
                       else
                         SizedBox(width: 90),
                       Spacer(),
-                      if (countries[start]!.length > (i * 3) + 2)
-                        countries[start]![(i * 3) + 2]
+                      if (items.length > (i * 3) + 2)
+                        items[(i * 3) + 2]
                       else
                         SizedBox(width: 90),
-                      const SizedBox(width: 24),
                     ],
                   ),
-                ),
+                )
             ],
-          ),
-      ],
+          );
+        }).toList(),
+      ),
     );
   }
 }

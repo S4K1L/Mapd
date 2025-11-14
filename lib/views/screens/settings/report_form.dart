@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/friend_and_followers_controller.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/profile_picture.dart';
@@ -7,13 +8,26 @@ import 'package:wanderlink/views/screens/settings/report_form_confirmation.dart'
 
 class ReportForm extends StatefulWidget {
   final bool isPost;
-  const ReportForm({super.key, this.isPost = false});
+  final int? reportedUserId;
+  final String? reportedUserName;
+  final String? reporteduserFullName;
+  final String? reportedUserImage;
+  const ReportForm({
+    super.key,
+    this.isPost = false,
+    this.reportedUserId,
+    this.reportedUserName,
+    this.reporteduserFullName,
+    this.reportedUserImage,
+  });
 
   @override
   State<ReportForm> createState() => _ReportFormState();
 }
 
 class _ReportFormState extends State<ReportForm> {
+  final friendController = Get.find<FriendsAndFollowersController>();
+  final TextEditingController des = TextEditingController();
   List<String> reasons = [
     "Spams or Scams",
     "Harassment or Bullying",
@@ -49,7 +63,7 @@ class _ReportFormState extends State<ReportForm> {
               Row(
                 children: [
                   ProfilePicture(
-                    image: "Https://thispersondoesnotexist.com",
+                    image: widget.reportedUserName,
                     size: 40,
                     borderWidth: 1.5,
                   ),
@@ -58,7 +72,7 @@ class _ReportFormState extends State<ReportForm> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Derek’s ${widget.isPost ? "Post" : "Profile"}",
+                        "${widget.reporteduserFullName} ${widget.isPost ? "Post" : "Profile"}",
                         style: TextStyle(
                           fontWeight: FontWeight.w500,
                           fontSize: 22,
@@ -66,7 +80,7 @@ class _ReportFormState extends State<ReportForm> {
                         ),
                       ),
                       Text(
-                        "@derektravels",
+                        "@${widget.reportedUserName}",
                         style: TextStyle(
                           fontWeight: FontWeight.w500,
                           fontSize: 12,
@@ -167,6 +181,7 @@ class _ReportFormState extends State<ReportForm> {
               ],
             ),
             child: TextField(
+              controller: des,
               maxLines: 4,
               decoration: InputDecoration(
                 border: InputBorder.none,
@@ -177,14 +192,26 @@ class _ReportFormState extends State<ReportForm> {
           ),
         ),
         const SizedBox(height: 50),
-        Padding(
-          padding: EdgeInsetsGeometry.symmetric(horizontal: 60),
-          child: CustomButton(
-            onTap: () {
-              Get.to(() => ReportFormConfirmation());
-            },
-            text: "Submit",
-            trailing: "assets/icons/arrow_right.svg",
+        Obx(
+          () => Padding(
+            padding: EdgeInsetsGeometry.symmetric(horizontal: 60),
+            child: CustomButton(
+              isLoading: friendController.isLoading.value,
+              onTap: () async {
+                final isOkay = await friendController.reportUserApi(
+                  reportedUserId: widget.reportedUserId!,
+                  reason: reasons[index!],
+                  details: des.text,
+                );
+                if (isOkay) {
+                  Get.to(() => ReportFormConfirmation());
+                } else {
+                  Get.snackbar("Error", "Something went wrong");
+                }
+              },
+              text: "Submit",
+              trailing: "assets/icons/arrow_right.svg",
+            ),
           ),
         ),
       ],

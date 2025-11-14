@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/controllers/friend_and_followers_controller.dart';
+import 'package:wanderlink/controllers/user_controller.dart';
+import 'package:wanderlink/models/user.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/custom_search_bar.dart';
@@ -8,6 +10,7 @@ import 'package:wanderlink/views/base/profile_picture.dart';
 import 'package:wanderlink/views/screens/friends/follow_request.dart';
 import 'package:wanderlink/views/screens/friends/leaderboard.dart';
 import 'package:wanderlink/views/screens/friends/messages.dart';
+import 'package:wanderlink/views/screens/friends/user_profile.dart';
 import 'package:wanderlink/views/screens/friends/user_profile_locked.dart';
 import '../../../controllers/leader_board_controller.dart';
 import 'public_user_details.dart';
@@ -23,6 +26,7 @@ class _FriendsState extends State<Friends> {
   final FriendsAndFollowersController controller = Get.put(
     FriendsAndFollowersController(),
   );
+  final uc = Get.find<UserController>();
   final LeaderboardController lb = Get.put(LeaderboardController());
 
   String _query = "";
@@ -100,18 +104,23 @@ class _FriendsState extends State<Friends> {
                       children: List.generate(results.length, (i) {
                         final item = results[i];
                         final avatar = lb.getImageUrl(item['profile_pic']);
-                        final id = lb.getImageUrl(item['id']);
+                        final id = item['id'].toString();
                         final name = lb.displayName(item);
                         final fraction = lb.progressFraction(item);
                         final percent = lb.progressPercent(item);
+                        final loggedInUser = uc.userInfo.value?.id;
+
+                        debugPrint("====>Friend id: $id");
 
                         return Column(
                           children: [
                             GestureDetector(
                               onTap: () {
-                                Get.to(
-                                  () => PublicUserDetails(userId: id!),
-                                );
+                                if (id == loggedInUser) {
+                                  Get.to(() => UserProfile(myProfile: true,));
+                                } else {
+                                  Get.to(() => PublicUserDetails(userId: id));
+                                }
                               },
                               behavior: HitTestBehavior.translucent,
                               child: Row(
@@ -187,8 +196,7 @@ class _FriendsState extends State<Friends> {
     final query = q.toLowerCase();
     final fullName = (item['full_name'] ?? "").toString().toLowerCase();
     final username = (item['username'] ?? "").toString().toLowerCase();
-    return fullName.contains(query) ||
-        username.contains(query);
+    return fullName.contains(query) || username.contains(query);
   }
 
   Widget card(String name, Widget link, int unreadCount) {
