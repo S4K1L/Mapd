@@ -36,9 +36,16 @@ class _ReportFormState extends State<ReportForm> {
     "Misinformation",
     "Intellectual Property Violation",
     "Impersonation",
-    "Other . . .",
+    "Other",
   ];
   int? index;
+
+  @override
+  void dispose() {
+    super.dispose();
+    des.dispose();
+    index = null;
+  }
 
   @override
   Widget build(BuildContext context) {

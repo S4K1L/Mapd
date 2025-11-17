@@ -202,12 +202,11 @@ class FriendsAndFollowersController extends GetxController {
       if (ok) {
         customSnackBar("Success", "User reported");
       } else {
-        customSnackBar("Error", "Could not submit report (${res.statusCode})");
+        debugPrint("reportUserApi error: ${res.statusCode}");
       }
       return ok;
     } catch (e) {
       debugPrint("reportUserApi error: $e");
-      customSnackBar("Network error", "Please try again.");
       return false;
     }
   }

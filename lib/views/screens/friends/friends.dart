@@ -103,13 +103,11 @@ class _FriendsState extends State<Friends> {
                       children: List.generate(results.length, (i) {
                         final item = results[i];
                         final avatar = lb.getImageUrl(item['profile_pic']);
-                        final id = item['id'].toString();
+                        final id = item['id'];
                         final name = lb.displayName(item);
                         final fraction = lb.progressFraction(item);
                         final percent = lb.progressPercent(item);
                         final loggedInUser = uc.userInfo.value?.id;
-
-                        debugPrint("====>Friend id: $id");
 
                         return Column(
                           children: [
@@ -117,7 +115,7 @@ class _FriendsState extends State<Friends> {
                               onTap: () {
                                 // ignore: unrelated_type_equality_checks
                                 if (id == loggedInUser) {
-                                  Get.to(() => UserProfile(myProfile: true,));
+                                  Get.to(() => UserProfile(myProfile: true));
                                 } else {
                                   Get.to(() => PublicUserDetails(userId: id));
                                 }
@@ -347,6 +345,8 @@ class _FriendsState extends State<Friends> {
                   final name = lb.displayName(item);
                   final fraction = lb.progressFraction(item);
                   final percent = lb.progressPercent(item);
+                  final logeedInUserId = uc.userInfo.value!.id;
+
                   final row = Padding(
                     padding: const EdgeInsets.only(bottom: 4.0),
                     child: GestureDetector(
@@ -354,14 +354,18 @@ class _FriendsState extends State<Friends> {
                         bool? isPublic = await lb.getUserPublicProfile(
                           item['id'].toString(),
                         );
-                        if (isPublic == true) {
-                          Get.to(
-                            () => PublicUserDetails(userId: id.toString()),
-                          );
+                        if (id == logeedInUserId) {
+                          Get.to(() => UserProfile(myProfile: true));
                         } else {
-                          Get.to(
-                            () => UserProfileLocked(userId: id.toString()),
-                          );
+                          if (isPublic == true) {
+                            Get.to(
+                              () => PublicUserDetails(userId: id.toString()),
+                            );
+                          } else {
+                            Get.to(
+                              () => UserProfileLocked(userId: id.toString()),
+                            );
+                          }
                         }
                       },
                       behavior: HitTestBehavior.translucent,
