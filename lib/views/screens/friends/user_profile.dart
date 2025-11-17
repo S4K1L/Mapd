@@ -26,8 +26,8 @@ class UserProfile extends StatefulWidget {
 }
 
 class _UserProfileState extends State<UserProfile> {
-  final UserController userController = Get.put(UserController());
-  final HomeController homeController = Get.put(HomeController());
+  final UserController userController = Get.find<UserController>();
+  final HomeController homeController = Get.find<HomeController>();
   final MyCountriesController myController = Get.put(MyCountriesController());
 
   int index = 0;

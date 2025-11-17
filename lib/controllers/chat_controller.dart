@@ -19,7 +19,7 @@ import '../services/socket_manager.dart';
 
 class ChatController extends GetxController {
   final api = ApiService();
-  final UserController userController = Get.put(UserController());
+  final UserController userController = Get.find<UserController>();
 
   // ---------- state ----------
   final messages = <MessageModel>[].obs;

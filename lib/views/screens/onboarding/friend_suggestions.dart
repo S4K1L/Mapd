@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/friend_suggetion_controller.dart';  // Import the controller
+import 'package:wanderlink/controllers/public_user_controller.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
+import 'package:wanderlink/views/base/profile_picture.dart';
+import 'package:wanderlink/views/screens/onboarding/demo_home.dart';
 import 'package:wanderlink/views/base/custom_button.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/guide_widget.dart';
-import 'package:wanderlink/views/base/profile_picture.dart';
-import 'package:wanderlink/views/screens/onboarding/demo_home.dart';
-import '../../../controllers/leader_board_controller.dart';
-import '../friends/public_user_details.dart';
+import 'package:wanderlink/views/screens/friends/public_user_details.dart';
 
 class FriendSuggestions extends StatefulWidget {
   const FriendSuggestions({super.key});
@@ -20,11 +21,18 @@ class _FriendSuggestionsState extends State<FriendSuggestions> {
   final double swipeThreshold = 20.0;
   double _initialX = 0;
   final List<int> selected = [];
+  final FriendSuggetionController controller = Get.put(FriendSuggetionController());
+  final PublicUserController publicUserController = Get.put(PublicUserController());
 
-  final LeaderboardController controller = Get.put(LeaderboardController());
+  // Function to create threads for all selected contacts
+  void addFriend() {
+    for (int selectedIndex in selected) {
+      final user = controller.matchedUsers[selectedIndex];
+      publicUserController.createThread(user.id);
+    }
+  }
 
-  void onSwipeLeft() => Get.to(() => const FriendSuggestions(),
-      transition: Transition.rightToLeft);
+  void onSwipeLeft() => Get.to(() => const FriendSuggestions(), transition: Transition.rightToLeft);
   void onSwipeRight() => Get.back();
 
   @override
@@ -51,36 +59,23 @@ class _FriendSuggestionsState extends State<FriendSuggestions> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: GuideWidget(
-                text:
-                "If you’ve connected your contacts, why don’t you add a few suggested friends?",
+                text: "If you’ve connected your contacts, why don’t you add a few suggested friends?",
               ),
             ),
           ),
           const SizedBox(height: 20),
           SizedBox(
-            height: MediaQuery.of(context).size.height/1.7,
+            height: MediaQuery.of(context).size.height / 1.7,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 40),
               child: Obx(() {
-                if (controller.isLoading.value && controller.users.isEmpty) {
+                if (controller.isLoading.value) {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                final items = controller.users;
+                final items = controller.matchedUsers;
                 if (items.isEmpty) {
-                  return GridView.count(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: List.generate(9, (i) {
-                      return _tile(
-                        i,
-                        imageUrl: "https://thispersondoesnotexist.com",
-                        userId: null,
-                      );
-                    }),
-                  );
+                  return const Center(child: Text("No friend suggestions found"));
                 }
 
                 return GridView.builder(
@@ -92,9 +87,9 @@ class _FriendSuggestionsState extends State<FriendSuggestions> {
                     crossAxisSpacing: 10,
                   ),
                   itemBuilder: (_, i) {
-                    final u = items[i];
-                    final avatar = controller.avatarUrl(u) ?? "https://thispersondoesnotexist.com";
-                    final id = (u['id'] ?? u['user_id'] ?? u['user']?['id'])?.toString();
+                    final user = items[i];
+                    final avatar = user.profilePic;
+                    final id = user.id.toString();
                     return _tile(i, imageUrl: avatar, userId: id);
                   },
                 );
@@ -105,20 +100,18 @@ class _FriendSuggestionsState extends State<FriendSuggestions> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: GuideWidget(
-              text:
-              "Long press to peek at the profile. Click their faces to add or request to follow them!",
+              text: "Long press to peek at the profile. Click their faces to add or request to follow them!",
             ),
           ),
           const SizedBox(height: 20),
           Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewPadding.bottom,
-              left: 60,
-              right: 60,
-            ),
+            padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewPadding.bottom, left: 60, right: 60),
             child: CustomButton(
               text: "Next / Skip",
-              onTap: () => Get.to(() => const DemoHome()),
+              onTap: () {
+                addFriend();
+                Get.offAll(() => const DemoHome());
+              },
             ),
           ),
         ],
@@ -126,7 +119,7 @@ class _FriendSuggestionsState extends State<FriendSuggestions> {
     );
   }
 
-  Widget _tile(int i, {required String imageUrl, required String? userId}) {
+  Widget _tile(int i, {required String imageUrl, required String userId}) {
     final isSelected = selected.contains(i);
 
     return Container(
@@ -151,7 +144,7 @@ class _FriendSuggestionsState extends State<FriendSuggestions> {
                 });
               },
               onLongPress: () {
-                if (userId == null || userId.isEmpty) {
+                if (userId.isEmpty) {
                   Get.snackbar(
                     "Profile",
                     "User details not available",

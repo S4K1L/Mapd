@@ -12,7 +12,7 @@ import 'package:wanderlink/views/screens/settings/preferences.dart';
 
 class Settings extends StatelessWidget {
   Settings({super.key});
-  final AuthController controller = Get.put(AuthController());
+  final AuthController controller = Get.find<AuthController>();
 
   @override
   Widget build(BuildContext context) {

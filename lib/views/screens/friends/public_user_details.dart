@@ -80,11 +80,6 @@ class _PublicUserDetailsState extends State<PublicUserDetails> {
 
               debugPrint("threadId response: $res");
 
-              if (res == null) {
-                debugPrint("Error: threadId is null");
-                return;
-              }
-
               int threadId = int.parse(res.toString());
               debugPrint("Parsed threadId: $threadId");
 

@@ -17,10 +17,12 @@ Future<Map<String, Map<String, String>>> init() async {
   // Core
   final sharedPreferences = await SharedPreferences.getInstance();
   Get.lazyPut(() => sharedPreferences);
-  Get.put(AuthController());
-  Get.put(HomeController());
-  Get.put(UserController());
-  Get.put(ChatController());
+  
+  // Controllers Initialization
+  Get.lazyPut(() => AuthController());
+  Get.lazyPut(() => HomeController());
+  Get.lazyPut(() => ChatController());
+  Get.lazyPut(() => UserController());
 
   // Repository
 

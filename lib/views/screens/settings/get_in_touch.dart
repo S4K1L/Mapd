@@ -14,7 +14,7 @@ class GetInTouch extends StatefulWidget {
 }
 
 class _GetInTouchState extends State<GetInTouch> {
-  final UserController controller = Get.put(UserController());
+  final UserController controller = Get.find<UserController>();
   final subjectCtrl = TextEditingController();
   final messageCtrl = TextEditingController();
 

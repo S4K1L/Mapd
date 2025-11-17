@@ -5,7 +5,6 @@ import 'package:wanderlink/controllers/user_controller.dart';
 import 'package:wanderlink/services/api_service.dart';
 
 class HomeController extends GetxController {
-  final UserController userController = Get.put(UserController());
   // Loading state
   var isLoading = true.obs;
 
@@ -38,7 +37,7 @@ class HomeController extends GetxController {
 
   /// Fetch travel stats from API
   Future<void> fetchTravelStats() async {
-    String id = userController.userInfo.value!.id.toString();
+    String id = Get.find<UserController>().userInfo.value!.id.toString();
     try {
       isLoading.value = true;
       final response = await getTravelStats(id);
@@ -90,7 +89,7 @@ class HomeController extends GetxController {
   }
 
   /// API call to get travel stats
-  static Future<Map<String, dynamic>> getTravelStats(String id) async {
+  Future<Map<String, dynamic>> getTravelStats(String id) async {
     try {
       final api = ApiService();
       final response =
@@ -121,7 +120,7 @@ class HomeController extends GetxController {
         throw Exception("Failed to load continents: ${response.statusCode}");
       }
     } catch (e) {
-      print("❗ Error fetching continents: $e");
+      debugPrint("❗ Error fetching continents: $e");
     }
   }
   

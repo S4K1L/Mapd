@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:wanderlink/controllers/home_controller.dart';
 import 'package:wanderlink/utils/handle_error_response.dart';
 import '../models/user.dart';
 import '../services/api_service.dart';
@@ -9,6 +10,7 @@ import '../services/api_service.dart';
 class UserController extends GetxController {
   final userInfo = Rxn<User>();
   final api = ApiService();
+  final controller = Get.find<HomeController>();
   final photos = <Map<String, dynamic>>[].obs;
   final userPhotos = <Map<String, dynamic>>[].obs;
   // final visitedCountries = <Map<String, dynamic>>[].obs;
@@ -28,6 +30,23 @@ class UserController extends GetxController {
     fetchAllPhotos();
   }
 
+
+   Future<void> getTravelStatsAndStoreVisitedCountries(String id) async {
+    try {
+      final data = await controller.getTravelStats(id);
+
+      // Safely assign the visited_countries list from the API response
+      visitedCountries.value = List<String>.from(
+        data['data']['travel_lists']['visited_countries'] ?? [],
+      );
+
+      debugPrint("Visited Countries: ${visitedCountries.value}");
+
+    } catch (e) {
+      debugPrint('Error fetching travel stats: $e');
+    }
+  }
+
 Future<String> getInfo() async {
   isLoading.value = true;
   try {
@@ -43,11 +62,12 @@ Future<String> getInfo() async {
 
       // Fetch country names immediately after loading user
       _loadCountryNames();
+      getTravelStatsAndStoreVisitedCountries(userInfo.value!.id.toString());
 
-      // Safely assign the visited_countries list
-      visitedCountries.value = List<String>.from(
-        body['data']['user']['travel_lists']['visited_countries'] ?? [],
-      );
+      // // Safely assign the visited_countries list
+      // visitedCountries.value = List<String>.from(
+      //   body['data']['user']['travel_lists']['visited_countries'] ?? [],
+      // );
 
       isLoading.value = false;
       return "success";

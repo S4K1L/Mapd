@@ -16,7 +16,7 @@ class ResetPassword extends StatefulWidget {
 }
 
 class _ResetPasswordState extends State<ResetPassword> {
-  final AuthController controller = Get.put(AuthController());
+  final AuthController controller = Get.find<AuthController>();
   final passCtrl = TextEditingController();
   final conPassCtrl = TextEditingController();
 

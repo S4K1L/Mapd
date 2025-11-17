@@ -7,15 +7,13 @@ import 'package:wanderlink/utils/show_snackbar.dart';
 
 class FriendsAndFollowersController extends GetxController {
   final api = ApiService();
-  final UserController userController = Get.put(UserController());
+  final UserController userController = Get.find<UserController>();
 
-  // state
   final isLoading = false.obs;
   final isActioning = false.obs;
 
-  // data
   final followerRequest = <Map<String, dynamic>>[].obs;
-  final friends        = <Map<String, dynamic>>[].obs; // filtered friends (blocked removed)
+  final friends        = <Map<String, dynamic>>[].obs;
   final followers      = <Map<String, dynamic>>[].obs;
   final blocked        = <Map<String, dynamic>>[].obs;
 
@@ -29,7 +27,6 @@ class FriendsAndFollowersController extends GetxController {
 
 
   /// Fetch friends & block list together, then filter ONLY the friends list.
-  /// NOTE: We don't touch `blocked` observable here.
   Future<void> fetchFriends() async {
     isLoading.value = true;
     try {

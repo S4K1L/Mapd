@@ -25,7 +25,6 @@ class _AddCountriesState extends State<AddCountries> {
   List<String> selected = [];
   bool isLoading = false;
   final double swipeThreshold = 20.0;
-  double _initialX = 0;
 
   @override
   void initState() {

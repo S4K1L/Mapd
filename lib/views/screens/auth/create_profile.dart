@@ -35,7 +35,7 @@ class CreateProfile extends StatefulWidget {
 }
 
 class _CreateProfileState extends State<CreateProfile> {
-  final UserController controller = Get.put(UserController());
+  final UserController controller = Get.find<UserController>();
   final TextEditingController nameController = TextEditingController();
   final TextEditingController usernameController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
@@ -143,6 +143,7 @@ class _CreateProfileState extends State<CreateProfile> {
                   setState(() {
                     _image = image;
                   });
+                  debugPrint("====>Image: $_image");
                 },
               ),
               Spacer(),

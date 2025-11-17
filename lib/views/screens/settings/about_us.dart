@@ -11,7 +11,7 @@ class AboutUs extends StatefulWidget {
 }
 
 class _AboutUsState extends State<AboutUs> {
-  final UserController controller = Get.put(UserController());
+  final UserController controller = Get.find<UserController>();
 
   String des = "";
   String story = "";

@@ -20,7 +20,7 @@ class OtpVerification extends StatefulWidget {
 
 class _OtpVerificationState extends State<OtpVerification> {
   final FocusNode _focusNode = FocusNode();
-  final AuthController controller = Get.put(AuthController());
+  final AuthController controller = Get.find<AuthController>();
   final TextEditingController otpController = TextEditingController();
 
   void onClick() async {

@@ -4,8 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/services/api_service.dart';
 
-import '../utils/show_snackbar.dart';
-
 class PublicUserController extends GetxController {
   final api = ApiService();
 

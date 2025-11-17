@@ -3,10 +3,9 @@ import 'package:get/get.dart';
 import 'package:wanderlink/controllers/user_controller.dart';
 import '../models/photo_model.dart';
 import '../services/api_service.dart';
-import '../utils/show_snackbar.dart';
 
 class RecordCountryController extends GetxController {
-  final UserController userController = Get.put(UserController());
+  final UserController userController = Get.find<UserController>();
   final visited = false.obs;
   final livedHere = false.obs;
   final bucketList = false.obs;

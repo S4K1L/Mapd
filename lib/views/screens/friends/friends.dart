@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:wanderlink/controllers/friend_and_followers_controller.dart';
 import 'package:wanderlink/controllers/user_controller.dart';
-import 'package:wanderlink/models/user.dart';
 import 'package:wanderlink/utils/custom_svg.dart';
 import 'package:wanderlink/views/base/custom_scaffold.dart';
 import 'package:wanderlink/views/base/custom_search_bar.dart';
@@ -116,6 +115,7 @@ class _FriendsState extends State<Friends> {
                           children: [
                             GestureDetector(
                               onTap: () {
+                                // ignore: unrelated_type_equality_checks
                                 if (id == loggedInUser) {
                                   Get.to(() => UserProfile(myProfile: true,));
                                 } else {

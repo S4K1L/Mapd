@@ -64,6 +64,8 @@ class _CreateUsernameState extends State<CreateUsername> {
                 return;
               }
 
+              debugPrint("=====>Profile Picture: ${widget.image}");
+
               final message = await Get.find<UserController>().updateInfo(
                 {
                   "email": widget.email,

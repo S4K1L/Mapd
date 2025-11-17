@@ -22,7 +22,7 @@ class _HelpCenterState extends State<HelpCenter> {
     "Payment Queries",
   ];
 
-  final UserController controller = Get.put(UserController());
+  final UserController controller = Get.find<UserController>();
 
   String data = "";
   String account = "";

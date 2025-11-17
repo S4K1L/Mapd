@@ -17,7 +17,7 @@ class MyCountries extends StatefulWidget {
 class _MyCountriesState extends State<MyCountries> {
   int index = 0;
   final MyCountriesController controller = Get.put(MyCountriesController());
-  final UserController userController = Get.put(UserController());
+  final UserController userController = Get.find<UserController>();
 
   @override
   void initState() {

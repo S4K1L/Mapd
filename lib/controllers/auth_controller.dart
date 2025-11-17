@@ -17,7 +17,7 @@ class AuthController extends GetxController {
   final api = ApiService();
   final user = Rxn<User>();
 
-  final UserController controller = Get.put(UserController());
+  final UserController controller = Get.find<UserController>();
   String sha256of(String input) =>
       sha256.convert(utf8.encode(input)).toString();
 
